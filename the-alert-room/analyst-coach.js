@@ -29,8 +29,38 @@ function feedback(q){
  '• Neutrality: '+(absolute?'Remove unproven assertions of criminal intent.':'Keep facts separate from hypotheses.')+'\n'+
  '• Revision: state the customer baseline, trigger, IDs, reasonable alternative explanation, uncertainties and justified next action.';
 }
+function caseQuery(q,c){
+ const rows=c.transactions,lower=q.toLowerCase(),ids=[...new Set(q.toUpperCase().match(/\bTX-\d+\b/g)||[])],docs=c.documents||[];
+ const requestedDocs=[...new Set(q.toUpperCase().match(/\bAR-\d+-DOC-\d+\b/g)||[])];
+ const scope=/\b(alert|trigger|recent|focused)\b/i.test(q)&&!/\b(all|entire|whole)\b/i.test(q)?'alert':/\b(history|historical|baseline|prior)\b/i.test(q)?'history':'all';
+ const subset=rows.filter(t=>scope==='all'||t.scope===scope),sum=dir=>subset.filter(t=>t.direction===dir).reduce((n,t)=>n+t.amount,0);
+ const lines=['ATTACHED FICTIONAL CASE · '+c.id];
+ if(ids.length){for(const id of ids){const t=rows.find(t=>t.id===id);lines.push(t?record(t)+' · '+t.scope+' · '+t.note:id+': not present in this case ledger.');}return lines.join('\n');}
+ if(requestedDocs.length||/document|source record|invoice|authorization|supporting record|missing evidence/i.test(lower)){
+  for(const d of requestedDocs.length?requestedDocs.map(id=>docs.find(d=>d.id===id)||{id,status:'Not found',summary:'Not supplied for this case.',transactionIds:[]}):docs)lines.push(d.id+' · '+(d.title||'')+' · '+d.status+'\n'+d.summary+(d.transactionIds.length?'\nRelated ledger IDs: '+d.transactionIds.join(', '):''));
+  return lines.join('\n')+'\nAn incomplete or missing record is a question to investigate, not proof of crime.';
+ }
+ if(/total|sum|balance|net|how much|how many|summari|summary|compare/i.test(lower)){
+  lines.push(scope+' scope: '+subset.length+' records; credits '+money(sum('Credit'))+'; debits '+money(sum('Debit'))+'; net movement '+money(sum('Credit')-sum('Debit'))+'. Net movement is not the account balance.');
+  lines.push('Customer baseline: '+c.expected+'. '+c.baseline+'.');
+  const alert=rows.filter(t=>t.scope==='alert'),hist=rows.filter(t=>t.scope==='history');
+  for(const [label,set] of [['Historical',hist],['Alert',alert]])lines.push(label+': '+set.length+' records; credits '+money(set.filter(t=>t.direction==='Credit').reduce((n,t)=>n+t.amount,0))+'; debits '+money(set.filter(t=>t.direction==='Debit').reduce((n,t)=>n+t.amount,0)));
+  lines.push('Example alert records:\n'+alert.slice(0,3).map(record).join('\n'));
+  return lines.join('\n');
+ }
+ if(/counterpart|beneficiar|payee|payer/i.test(lower)){
+  const groups=new Map();for(const t of subset){const name=t.counterparty.split(' / ').at(-1),x=groups.get(name)||{credit:0,debit:0,ids:[]};x[t.direction.toLowerCase()]+=t.amount;x.ids.push(t.id);groups.set(name,x);}
+  lines.push(...[...groups].sort((a,b)=>(b[1].credit+b[1].debit)-(a[1].credit+a[1].debit)).slice(0,6).map(([name,x])=>name+' · in '+money(x.credit)+' · out '+money(x.debit)+' · '+x.ids.join(', ')));
+  return lines.join('\n');
+ }
+ if(/chronolog|timeline|sequence|when|first|last/i.test(lower)){
+  lines.push(...subset.slice(0,24).map(record));return lines.join('\n');
+ }
+ return '';
+}
 function respond(input,shared){
  const q=plain(input).slice(0,3000),lower=q.toLowerCase(),c=parse(shared),a=c?summarize(c):null;
+ if(c){const result=caseQuery(q,c);if(result)return result+'\n\nLOCAL CASE COACH · Computed from fictional records, not generative AI.';}
  let opening='';
  if(/^(hi|hello|hey|yo|help|what can you do)\W*$/i.test(q)){
   opening='I can help investigate fictional alerts, choose evidence, challenge a rationale and structure a neutral case narrative. Try “What should I review first?” or attach a fictional case for exact transaction IDs.';
