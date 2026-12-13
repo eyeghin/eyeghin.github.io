@@ -3,6 +3,18 @@ const {chromium}=require('playwright-core');
 const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
 const BASE='http://127.0.0.1:8000/the-alert-room/';const OUT=path.join(__dirname,'../visual-qa');
 fs.mkdirSync(OUT,{recursive:true});
+async function fillEventEvidence(page,ids,decision){
+ const values=await page.evaluate(ids=>{
+   const c=window.AR_CASES.find(x=>x.id==='AR-3002'),a=c.transactions.filter(t=>t.scope==='alert');
+   return {claims:c.transactions.filter(t=>ids.includes(t.id)).map(t=>[t.id,t.date,t.amount,t.direction].join(' | ')).join('\n'),sourceRefs:c.documents.map(x=>x.id).join(' '),group0:String(a.filter(t=>t.note==='Ticket order').reduce((n,t)=>n+t.amount,0)),group1:String(a.filter(t=>t.direction==='Debit').reduce((n,t)=>n+t.amount,0))};
+ },ids);
+ for(const [key,value] of Object.entries(values))await page.locator('[data-case-field="'+key+'"]').fill(value);
+ await page.locator('[data-case-field="assessment"]').selectOption('reconciled');
+ await page.locator('[data-case-field="gap"]').selectOption('verification');
+ await page.locator('[data-case-field="nextAction"]').selectOption(decision);
+ await page.locator('[data-case-field="rationale"]').fill('The supplied ticket and expense records reconcile the ledger entries '+ids.join(', ')+'; the event explanation is supported, although independent verification is still a limitation.');
+ await page.locator('[data-case-field="rfi"]').fill('Confirm the event register and venue invoice independently and reassess any discrepancies.');
+}
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',args:['--no-sandbox']});const errors=[];
  const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
@@ -267,7 +279,7 @@ fs.mkdirSync(OUT,{recursive:true});
   await page.locator('[data-claim-case]').click();
   await page.waitForSelector('[data-claim-case]:disabled');
   const ids=[];
-  for(let i=0;i<3;i++){const e=page.locator('[data-evidence]').nth(i);ids.push(await e.getAttribute('data-evidence'));await e.check();}
+  for(const i of [15,16,22]){const e=page.locator('[data-evidence]').nth(i);ids.push(await e.getAttribute('data-evidence'));await e.check();}
   assert.match(await page.locator('[data-case-status]').innerText(),/In progress/);
   assert.equal(await page.locator('[data-evidence-count]').innerText(),'3');
   assert.match(await page.locator('[data-case-status-summary]').innerText(),/In progress/);
@@ -280,11 +292,13 @@ fs.mkdirSync(OUT,{recursive:true});
   await page.locator('[data-case-field="context"]').fill('This fictional event organizer has a customer baseline involving event ticket payments and supplier expenditure. I reviewed incoming P2P payments and compared them with known activity and possible legitimate explanations. Further documentation could change the conclusion.');
   await page.locator('[data-case-field="decision"]').selectOption('close');
   await page.locator('[data-case-field="narrative"]').fill('From October 1 through October 25, 2026, the account was reviewed for a weekend burst of payments. Transaction IDs '+ids.join(', ')+' demonstrate selected entries from the fictional ledger. Because the customer is an event organizer, the activity may be consistent with ticket collections and a documented venue expense. The assessment compares amounts, timing, counterparties, expected activity, and unresolved risk before recommending closure. The case should be closed based on the available fictional context.');
+  await fillEventEvidence(page,ids,'close');
   await page.locator('#case-attest').check();
   page.once('dialog',dialog=>dialog.accept());
   await page.locator('[data-submit-case]').click();
   await page.waitForURL(/#qa\/QA-/, {timeout:12000});
   await page.waitForSelector('.qa-score',{timeout:10000});assert.ok(await page.locator('.qa-score').count()>0,'QA score missing');
+  assert.match(await page.locator('#view').innerText(),/Automated evidence checks satisfied/);
   const layout=await page.locator('.qa-score').evaluate(el=>{const ran=document.createRange();ran.selectNodeContents(el.firstChild);const score=ran.getBoundingClientRect(),tail=el.querySelector('small').getBoundingClientRect();return {scoreRight:score.right,tailLeft:tail.left}});
   assert.ok(layout.tailLeft>=layout.scoreRight-2,'QA denominator overlaps numerical score');
   assert.ok(await page.locator('[data-download-qa]').count()>0,'Exportable QA report missing');
@@ -379,24 +393,27 @@ fs.mkdirSync(OUT,{recursive:true});
   await mobile.goto(BASE+'#case/AR-3002',{waitUntil:'networkidle'});
   await mobile.locator('[data-mark-reviewed="kyc"]').click();
   await mobile.locator('.ops-case-next').click();
-  const mids=[];for(let i=0;i<3;i++){const el=mobile.locator('[data-evidence]').nth(i);mids.push(await el.getAttribute('data-evidence'));await el.check();}
+  const mids=[];for(const i of [15,16,22]){const el=mobile.locator('[data-evidence]').nth(i);mids.push(await el.getAttribute('data-evidence'));await el.check();}
   assert.equal(await mobile.locator('[data-evidence-count]').innerText(),'3');
   await mobile.locator('[data-mark-reviewed="ledger"]').click();
   await mobile.locator('[data-case-tab="workpaper"]').click();
   await mobile.locator('[data-case-field="context"]').fill('The fictional customer is an event organizer. Compare expected ticket collections and venue expenses against the observed payment dates and counterparties; documents are not independently verified.');
   await mobile.locator('[data-case-field="decision"]').selectOption('rfi');
   await mobile.locator('[data-case-field="narrative"]').fill('Review of October 2026 payments, including '+mids.join(', ')+', identifies incoming ticket-sized credits and outgoing payments. The customer baseline supports an event explanation, but an event ledger and venue invoice remain unverified. Request these records to reconcile dates, amounts and beneficiaries before deciding whether closure is supported.');
+  await fillEventEvidence(mobile,mids,'rfi');
+  await mobile.locator('[data-case-field="group0"]').fill('1');
   await mobile.locator('#case-attest').check();mobile.once('dialog',d=>d.accept());await mobile.locator('[data-submit-case]').click();
   await mobile.waitForURL(/#qa\/QA-/);await mobile.waitForSelector('.qa-score');
+  assert.match(await mobile.locator('#view').innerText(),/Reconcile the activity totals/);
   await mobile.screenshot({path:path.join(OUT,'12-qa-report-mobile.jpg'),type:'jpeg',quality:80,fullPage:true});
   await mobile.locator('a[href="#case/AR-3002"]').first().click();
   await mobile.locator('[data-case-tab="workpaper"]').click();
   assert.match(await mobile.locator('[data-case-field="narrative"]').inputValue(),new RegExp(mids[0]));
-  await mobile.locator('[data-case-field="rfi"]').fill('Obtain the event ledger and venue invoice, then reconcile them against the selected payment IDs.');
+  await fillEventEvidence(mobile,mids,'rfi');
   await mobile.locator('#case-attest').check();mobile.once('dialog',d=>d.accept());await mobile.locator('[data-submit-case]').click();
   await mobile.waitForURL(/#qa\/QA-/);await mobile.waitForSelector('.qa-score');
   const submissions=await mobile.evaluate(()=>JSON.parse(localStorage.getItem('tar-public-release-v2')).submissions);
-  assert.equal(submissions.length,2);assert.equal(submissions[1].cycle,2);
+  assert.equal(submissions.length,2);assert.equal(submissions[1].cycle,2);assert.equal(submissions[0].outcome,'returned');assert.equal(submissions[1].outcome,'passed');assert.equal(submissions[1].review.alternative,true);assert.match(await mobile.locator('#view').innerText(),/Alternative disposition accepted/);
   console.log('MOBILE_SUBMISSION_REVISION_OK');
   const unsupported=await browser.newPage({viewport:{width:390,height:844}});
   await unsupported.addInitScript(()=>Object.defineProperty(navigator,'gpu',{get:()=>undefined,configurable:true}));
