@@ -229,7 +229,9 @@ async function fillEventEvidence(page,ids,decision){
   const localFacts=await page.locator('.analyst-message.coach').last().innerText();
   assert.match(localFacts,/ATTACHED FICTIONAL CASE · AR-3002/,'Local coach must use explicitly attached case');
   assert.match(localFacts,/TX-\d{4,}/,'Local coach must cite real synthetic transaction records');
-  assert.match(localFacts,/Credits: \d+|Debits: \d+/,'Local coach must calculate totals from transactions');
+  assert.match(localFacts,/credits \$[\d,.]+; debits \$[\d,.]+/i,'Local coach must calculate totals from transactions');
+  await page.locator('#analyst-attach').uncheck();
+  assert.equal(await page.locator('.analyst-message').count(),0,'Detaching must clear earlier case discussion');
 
   await page.locator('#ag-close').click();
   await page.goto(BASE+'#workspace',{waitUntil:'networkidle'});
@@ -462,16 +464,19 @@ async function fillEventEvidence(page,ids,decision){
   // Mocked transport checks prove client behavior; no live-provider inference claim.
   const hosted=await browser.newPage({viewport:{width:390,height:844}});
   await hosted.route('**/analyst-config.js',route=>route.fulfill({contentType:'application/javascript',body:'window.AR_HOSTED_ANALYST={endpoint:"'+BASE+'test-api"};'}));
-  let sent;await hosted.route('**/test-api',async route=>{sent=route.request().postDataJSON();await route.fulfill({json:{answer:'Test response: compare the customer baseline. <img src=x onerror=alert(1)>'}})});
+  let sent,calls=0;await hosted.route('**/test-api',async route=>{calls++;sent=route.request().postDataJSON();await route.fulfill({json:{answer:'Test response: compare the customer baseline. <img src=x onerror=alert(1)>'}})});
   await hosted.goto(BASE+'#case/AR-3002',{waitUntil:'networkidle'});await hosted.locator('#ag-launcher').click();
+  await hosted.locator('#analyst-input').fill('Local question before hosted consent');await hosted.locator('#analyst-send').click();await hosted.waitForSelector('.analyst-message.coach');assert.equal(calls,0);
+  await hosted.locator('#analyst-host-consent').check();assert.equal(await hosted.locator('.analyst-message').count(),0,'Switching mode clears local conversation');
   await hosted.locator('#analyst-input').fill('What should I compare?');await hosted.locator('#analyst-send').click();
   await hosted.waitForSelector('.analyst-message.assistant');
-  assert.equal(sent.syntheticCase,'','Case context must be opt-in');
+  assert.equal(sent.caseId,'','Case context must be opt-in');assert.equal(sent.revision,'');assert.equal(sent.messages.length,1);
   assert.equal(await hosted.locator('.analyst-message.assistant img').count(),0,'Response is rendered as text, not executable HTML');
   await hosted.locator('#analyst-attach').check();await hosted.locator('#analyst-input').fill('Compare the fictional case');await hosted.locator('#analyst-send').click();
-  await hosted.waitForFunction(()=>document.querySelectorAll('.analyst-message.assistant').length===2);
-  assert.match(sent.syntheticCase,/AR-3002/);
+  await hosted.waitForSelector('.analyst-message.assistant');
+  assert.equal(sent.caseId,'AR-3002');assert.equal(sent.revision,'2026-12-v2');assert.deepEqual(Object.keys(sent).sort(),['caseId','messages','revision']);assert.equal(sent.messages.length,1,'Attaching begins fresh conversation');
   await hosted.screenshot({path:path.join(OUT,'19-chat-transport-test.jpg'),type:'jpeg',quality:85});
+  await hosted.locator('#analyst-attach').uncheck();assert.equal(await hosted.locator('.analyst-message').count(),0);
   await hosted.unroute('**/test-api');await hosted.route('**/test-api',route=>route.fulfill({status:503,json:{error:'Unavailable'}}));
   await hosted.locator('#analyst-input').fill('Another question');await hosted.locator('#analyst-send').click();
   await hosted.waitForSelector('.analyst-message.error');assert.match(await hosted.locator('.analyst-message.error').innerText(),/temporarily unavailable/);
