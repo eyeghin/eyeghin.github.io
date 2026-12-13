@@ -1,24 +1,20 @@
-# Hosted Analyst service
+# Analyst service — private release candidate
 
-The frontend no longer downloads a model, requires WebGPU, asks visitors for keys or presents device settings. It sends messages to the configured HTTPS endpoint when that service is available. The prewritten practice guide remains separately labeled.
+The local Case Coach runs deterministic ledger calculations, transaction/source lookups and educational guidance in the browser. Optional WebGPU generation is a separate opt-in model download. Hosted generation requires separate explicit consent and an authorized server-side provider. **No hosted endpoint is enabled in this draft.**
 
-## Current release status
+## Runtime and privacy
+- OPENAI_API_KEY: runtime secret only, never in source, browser configuration, logs or chat.
+- RATE_LIMITER: mandatory Cloudflare binding; failures close the service.
+- OPENAI_MODEL: optional configured model override.
+- ALLOWED_ORIGIN: exact approved HTTPS origin, in addition to the official origin.
+- Hosted requests contain bounded user/assistant messages and optionally caseId + dataset revision. The worker resolves canonical fictional data, excludes reference outcomes and private workpapers, and rejects unknown fields/IDs/stale revisions. No raw case JSON is accepted.
+- The frontend defaults to local mode, clears prior messages when attachment/mode changes and aborts active work when closed. Already transmitted requests cannot be recalled.
+- The provider request sets store:false. Provider abuse-monitoring or security retention may still apply. CORS is not authentication; before public release review abuse controls, rate limits, budget and provider privacy terms.
 
-The server implementation and its mocked tests are ready. **Live generation is not active.** Live provider verification has not succeeded; owner-side service activation is required. No generated-answer claim is made in the public UI. The deployed endpoint is deliberately empty until a working hosted service is verified.
+## Verification
+`node --test the-alert-room/analyst-context.test.cjs analyst-worker/server.test.mjs` from repository root tests real local calculations and server boundaries, with mocked hosted inference. Browser QA exercises opt-in, case isolation and mocked transport/model integration. No mock proves real model quality.
 
-## Runtime requirements
-
-- `OPENAI_API_KEY`: server secret, never source or browser configuration.
-- `RATE_LIMITER`: Cloudflare rate-limit binding; the service fails closed if absent.
-- `OPENAI_MODEL`: optional model override; defaults to `gpt-4.1-mini`.
-- `ALLOWED_ORIGIN`: optional additional exact HTTPS origin. The public GitHub Pages origin is included explicitly. Preview-host origins are intentionally excluded.
-
-Deploy this Worker through an authorized Cloudflare runtime, configure its secret and rate-limit binding, verify the public Worker URL and HTTPS/TLS, and make a real end-to-end request after API billing is active. Apply an API spending cap and review abuse protection before enabling public chat. Set only its public `/chat` address in `the-alert-room/analyst-config.js`. No visitor setup is required.
-
-`node --test analyst-worker/server.test.mjs` checks origin restrictions, missing infrastructure, rate limits, request-size bounds, role validation, response extraction, secret isolation and upstream failure. Tests mock provider calls; they are not evidence that the hosted provider is available.
-
-The service stores no conversation. Request context is fictional and explicitly opt-in; input is bounded, only user/assistant roles are accepted and generation is capped. CORS is a browser boundary, not authentication or a substitute for server rate limits. Configure provider spending limits before enabling public generation.
+For a private real-provider smoke test, use `node analyst-worker/live-smoke.mjs` with an authorized OPENAI_API_KEY supplied securely through the runtime environment. This makes one potentially billable request using only fictional data. No deployment or public configuration changes are performed. Keep the key out of chat and source. Review output quality beyond this one smoke test before enabling the service.
 
 ## Publication gate
-
-Public website identity: **The Alert Room**, at `https://eyeghin.github.io/the-alert-room/` (GitHub Pages HTTPS). Website deployment and an operational AI provider are separate releases. The branded website can be public while hosted generation remains clearly unavailable. Do **not** point the frontend at an unverified or third-party public proxy, and never add an API key, token or authorization header to the repository or browser code. The Worker accepts only exact approved production HTTPS origins and JSON requests and fails closed if the service secret or rate limiter is missing. Origin restrictions are a browser defense, not proof of user identity. Before switching live generation on, verify real provider output, deployment security, spending limits, and abuse protection.
+Do not deploy or enable the frontend endpoint until provider inference, model quality, authorized runtime, abuse protection, spending limits, origin restrictions and privacy are verified. Set only the public HTTPS /chat URL in analyst-config.js after separate approval.
