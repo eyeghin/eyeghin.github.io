@@ -134,6 +134,22 @@ async function fillEventEvidence(page,ids,decision){
   await page.screenshot({path:path.join(OUT,'01-home-desktop.jpg'),type:'jpeg',quality:90,fullPage:false,animations:'disabled'});
   await page.locator('.skip').focus();await page.keyboard.press('Enter');
   assert.match(page.url(),/#home$/);assert.equal(await page.locator('#main').evaluate(el=>el===document.activeElement),true);
+  // Shared product system must be installed, not just present in source.
+  await page.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+  await page.waitForSelector('.ar-product-shell');
+  const product=await page.evaluate(()=>({route:document.body.dataset.arRoute,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,rail:getComputedStyle(document.querySelector('.ops-rail-link.active')).backgroundColor,card:getComputedStyle(document.querySelector('.ops-table-frame')).borderTopLeftRadius,overflow:document.documentElement.scrollWidth-innerWidth}));
+  assert.equal(product.route,'workspace');assert.equal(product.nav,'rgb(16, 16, 16)');assert.equal(product.rail,'rgb(226, 248, 236)');assert.equal(product.card,'14px');assert.ok(product.overflow<=2);
+  await page.goto(BASE+'#case/AR-3002/ledger',{waitUntil:'networkidle'});
+  await page.waitForSelector('.ar-ledger-table');
+  assert.equal(await page.locator('.ar-tx-row[data-scope="alert"]').count(),9);
+  assert.equal(await page.locator('.ar-tx-row[data-scope="history"]').count(),15);
+  assert.equal(await page.locator('.ar-ledger-scroll').getAttribute('tabindex'),'0');
+  assert.equal(await page.locator('.ar-credit').first().evaluate(el=>getComputedStyle(el).color),'rgb(7, 93, 67)');
+  assert.equal(await page.locator('.ar-debit').first().evaluate(el=>getComputedStyle(el).color),'rgb(160, 45, 56)');
+  await page.goto(BASE+'#learn',{waitUntil:'networkidle'});
+  await page.waitForSelector('.ar-module-track');
+  assert.equal(await page.locator('.ar-module-track').count(),6);
+  assert.ok(await page.locator('.ar-module-track i').first().evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(7, 93, 67)'));
   const pages=[
    ['learn','.learning-grid .learning-tile',6],
    ['quiz','.quiz-card',1],
@@ -293,6 +309,8 @@ async function fillEventEvidence(page,ids,decision){
   await page.waitForURL(/#qa\/QA-/, {timeout:12000});
   await page.waitForSelector('.qa-score',{timeout:10000});assert.ok(await page.locator('.qa-score').count()>0,'QA score missing');
   assert.match(await page.locator('#view').innerText(),/Automated evidence checks satisfied/);
+  assert.ok(await page.locator('.ar-score-pass').isVisible());
+  assert.ok(await page.locator('.ar-finding-index').count()>0);
   const layout=await page.locator('.qa-score').evaluate(el=>{const ran=document.createRange();ran.selectNodeContents(el.firstChild);const score=ran.getBoundingClientRect(),tail=el.querySelector('small').getBoundingClientRect();return {scoreRight:score.right,tailLeft:tail.left}});
   assert.ok(layout.tailLeft>=layout.scoreRight-2,'QA denominator overlaps numerical score');
   assert.ok(await page.locator('[data-download-qa]').count()>0,'Exportable QA report missing');
@@ -340,6 +358,8 @@ async function fillEventEvidence(page,ids,decision){
   assert.ok(Math.abs(agentMobile.width-agentMobile.viewport)<=2,'Agent must fill mobile viewport without overflow');
   await mobile.screenshot({path:path.join(OUT,'11-analyst-agent-mobile.jpg'),type:'jpeg',quality:75,fullPage:false,animations:'disabled'});
   assert.equal(await mobile.locator('#analyst-drawer').getAttribute('aria-modal'),'true');
+  assert.equal(await mobile.locator('.ag-drawer-header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(16, 16, 16)');
+  assert.equal(await mobile.locator('.ag-drawer-header .ag-avatar').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(124, 255, 196)');
   assert.equal(await mobile.locator('main').getAttribute('inert'),'');
   await mobile.keyboard.press('Escape');
   assert.equal(await mobile.locator('main').getAttribute('inert'),null);
