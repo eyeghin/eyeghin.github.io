@@ -108,7 +108,8 @@ window.AR_CASES = Array.from({length:40},function(_,i){
  var party=(a.type==="Business cash deposits"&&dir==="Credit")?"Store register / "+String(1+(t%3))
    :a.type==="Payroll correction batch"?"Payroll / "+who
    :(dir==="Credit"?(seenParties.has(who)?"Returning payer / ":"First observed payer / "):(seenParties.has(who)?"Known payee / ":"First observed payee / "))+who;
- seenParties.add(who);
+ // Cash deposits display store registers, not the unused generated name.
+ if(!(a.type==="Business cash deposits"&&dir==="Credit"))seenParties.add(who);
  tx.push({id:"TX-"+String(26000+n*100+t),date:"2026-10-"+day,time:String(8+(t%12)).padStart(2,"0")+":"+String((11+t*7)%60).padStart(2,"0"),direction:dir,method:method,counterparty:party,amount:v,note:focused?"Activity within monitoring alert scope":"Routine historical account activity"});
  }
  tx.sort((x,y)=>(x.date+" "+x.time).localeCompare(y.date+" "+y.time));
