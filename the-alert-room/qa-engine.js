@@ -19,6 +19,8 @@ const tokens=s=>String(s||'').toUpperCase().match(/\b(?:TX-\d+|AR-\d+-DOC-\d+)\b
 const uniq=a=>[...new Set(a)];
 const words=s=>String(s||'').trim().split(/\s+/).filter(Boolean).length;
 const validAmount=s=>/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(s)?Number(s.replace(/,/g,'')):NaN;
+function groupRows(c,match){return c.transactions.filter(t=>match(t)&&(c.kind==='Dormant account reactivation'||t.scope==='alert'));}
+function groupNames(c){return (policies[c.kind]?.groups||[]).map(([name])=>name);}
 function score(c,d){
  const p=policies[c.kind],ledger=new Map(c.transactions.map(t=>[t.id,t])),documents=new Map((c.documents||[]).map(x=>[x.id,x]));
  if(!p)throw Error('No QA policy for '+c.kind);
@@ -42,22 +44,25 @@ function score(c,d){
  const validDocs=docRefs.filter(id=>documents.has(id)),linkedDocs=validDocs.filter(id=>{const doc=documents.get(id);return doc.transactionIds.length===0||doc.transactionIds.some(t=>verified.has(t))});
  const rows=[...verified.values()],matched=p.groups.filter(([_,match])=>rows.some(t=>match(t)&&(c.kind==='Dormant account reactivation'||t.scope==='alert')));
  const missing=p.groups.filter(x=>!matched.includes(x)).map(x=>x[0]);
+ const totals=p.groups.map(([name,match],i)=>{const expected=groupRows(c,match).reduce((sum,t)=>sum+t.amount,0);const given=validAmount(String(d['group'+i]||'').trim());return {name,expected,correct:given===expected};});
+ const totalsOK=totals.every(t=>t.correct);
  const alertCount=rows.filter(t=>t.scope==='alert').length,historyCount=rows.filter(t=>t.scope==='history').length;
  const factual=d.assessment===p.fact,gap=d.gap===p.gap,action=d.nextAction===d.decision;
  const allowed=p.actions.includes(d.decision),alternative=d.decision!==c.outcome;
  const rationaleOK=words(rationale)>=12&&rationaleTokens.length>0&&rationaleTokens.every(id=>verified.has(id)||linkedDocs.includes(id));
  const rfiOK=words(rfi)>=8,contextOK=words(context)>=12,narrativeOK=words(narrative)>=25;
  const factIntegrity=!unknown.length&&!unselected.length&&!errors.length&&!unknownDocs.length;
- const sourceOK=linkedDocs.length>=1&&linkedDocs.some(id=>documents.get(id).status!=='Available')===((c.documents||[]).some(x=>x.status!=='Available'));
- const fit=allowed&&factual&&gap&&action&&rationaleOK&&(!alternative||rfiOK)&&missing.length===0&&sourceOK;
- const scores=[(allowed?8:0)+(factual?7:0)+(action?4:0)+(rationaleOK?6:0),Math.min(15,verified.size*5)+(factIntegrity&&verified.size>=3?5:0),(factual?8:0)+(gap?6:0)+(sourceOK?6:0),(contextOK?5:0)+(narrativeOK?5:0)+(rationaleOK?5:0),Math.round(7*matched.length/p.groups.length)+(alertCount>=2?3:0),(gap?5:0)+(rfiOK?5:0)];
+ const sourceOK=documents.size>0&&linkedDocs.length===documents.size;
+ const fit=allowed&&factual&&gap&&action&&rationaleOK&&(!alternative||rfiOK)&&missing.length===0&&sourceOK&&totalsOK;
+ const scores=[(allowed?8:0)+(factual?7:0)+(action?4:0)+(rationaleOK?6:0),Math.min(15,verified.size*5)+(factIntegrity&&verified.size>=3?5:0),(factual?6:0)+(gap?4:0)+(sourceOK?6:0)+Math.round(4*totals.filter(t=>t.correct).length/totals.length),(contextOK?5:0)+(narrativeOK?5:0)+(rationaleOK?5:0),Math.round(7*matched.length/p.groups.length)+(alertCount>=2?3:0),(gap?5:0)+(rfiOK?5:0)];
  const total=scores.reduce((a,b)=>a+b,0),passed=total>=78&&fit&&factIntegrity&&verified.size>=3&&alertCount>=2&&contextOK&&narrativeOK&&rfiOK;
  if(unknown.length)add('Unknown transaction references',unknown.join(', '));
  if(unselected.length)add('Citations not selected in ledger',unselected.join(', '));
  if(errors.length)add('Ledger claim corrections',errors.join('; '));
  if(verified.size<3)add('Verify three ledger claims','Enter distinct selected and cited transaction IDs with exact ISO date, USD amount and direction.');
  if(unknownDocs.length)add('Unknown source references',unknownDocs.join(', '));
- if(!sourceOK)add('Source record coverage','Reference a source record tied to your verified transactions. Where the case contains incomplete or missing records, include that limitation.');
+ if(!sourceOK)add('Source record coverage','Reference both relevant source records; link transaction-backed records to verified claims, including incomplete or missing records where present.');
+ if(!totalsOK)add('Reconcile the activity totals',totals.filter(t=>!t.correct).map(t=>t.name+': expected USD '+t.expected).join('; '));
  if(missing.length)add('Missing material evidence',missing.join('; ')+'. '+p.note);
  if(!factual)add('Reconsider the observed facts',p.note);
  if(!gap||!rfiOK)add('Clarify the outstanding question','Identify a case-specific gap and describe a targeted next check in your own words.');
@@ -68,7 +73,7 @@ function score(c,d){
  if(alternative&&passed)add('Alternative disposition accepted','Your recommendation differs from the reference but satisfies the published evidence, uncertainty and action criteria.');
  if(passed)add('Automated evidence checks satisfied','The structured claims reconcile to this ledger. A human must still assess the narrative, competing explanations and professional judgment.');
  add('Case-specific review guidance',p.note);
- return {version,labels:labels.slice(),max:max.slice(),total,scores,passed,findings,expected:c.outcome,reason:c.why,citations:verified.size,verifiedIds:[...verified.keys()],linkedDocs,alternative,historyCount,alertCount,criteria:{allowed,factual,gap,action,rationaleOK,sourceOK,factIntegrity,missing}};
+ return {version,labels:labels.slice(),max:max.slice(),total,scores,passed,findings,expected:c.outcome,reason:c.why,citations:verified.size,verifiedIds:[...verified.keys()],linkedDocs,alternative,historyCount,alertCount,groupTotals:totals,criteria:{allowed,factual,gap,action,rationaleOK,sourceOK,factIntegrity,missing,totalsOK}};
 }
-root.AR_QA=Object.freeze({version,max,labels,facts,gaps,nextActions,score});
+root.AR_QA=Object.freeze({version,max,labels,facts,gaps,nextActions,groupNames,score});
 })(typeof window==='object'?window:globalThis);
