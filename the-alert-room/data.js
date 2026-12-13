@@ -88,30 +88,58 @@ window.AR_CUSTOMER_ALIASES=[
  ["Cedar Goods Online","Northstar Retail Web","Kestrel Home Goods","Evergreen Market Online","Brightlane Merchants"]
 ];
 window.AR_COUNTERPARTIES=["Rowan Ellis","Camden Hale","Ari Mercer","Samira Park","Elliot Rhodes","Noah Soren","Kira Vale","Mina Bell","Jules Moreno","Drew Linden","Casey Bloom","Riley Arden","Haven Supply","Stonebridge Venue","North Vale Services","Juniper Logistics"];
-window.AR_CASES = Array.from({length:40},function(_,i){
- var a=window.AR_ARCHETYPES[i%8],n=i+1,order=Math.floor(i/8),id="AR-"+String(3000+n),alias=window.AR_CUSTOMER_ALIASES[i%8][order],amt=Math.round((a.level===3?300:1200)+(n*137)%9000),tx=[],seenParties=new Set(),startDay=1+(i%7);
- for(var t=0;t<24;t++){
-   var dir=t%7<4?"Credit":"Debit";
-   var focused=t>=15;
-   if(focused && (a.answer==="escalate" || a.answer==="rfi"))dir=(t%3===0)?"Debit":"Credit";
-   var v=focused?Math.round(amt*(.45+(t%5)*.18)):Math.round((65+((i*19+t*43)%780))*(dir==="Credit"?1.15:.88));
-   if(a.type==="Business cash deposits" && focused)v=7600+((t*173+i*91)%2050);
-   // Review window: historical activity first, then the alert scope, all before opening.
-   var day=String(startDay+t).padStart(2,"0");
-   var method=a.type==="Business cash deposits"?(dir==="Credit"?"Cash deposit":"ACH")
-   :a.type==="Payroll correction batch"?"ACH"
-   :a.type==="Refund destination changes"?(dir==="Debit"?"Card refund":"Card settlement")
-   :a.type==="Weekend ticket collections"?(dir==="Credit"?"P2P":"ACH")
-   :a.type==="New-beneficiary wire"?(focused?"Wire":"ACH")
-   :(t%3===0?"ACH":t%3===1?"P2P":"Wire");
- var who=window.AR_COUNTERPARTIES[(i*3+t+(focused?7:0))%window.AR_COUNTERPARTIES.length];
- var party=(a.type==="Business cash deposits"&&dir==="Credit")?"Store register / "+String(1+(t%3))
-   :a.type==="Payroll correction batch"?"Payroll / "+who
-   :(dir==="Credit"?(seenParties.has(who)?"Returning payer / ":"First observed payer / "):(seenParties.has(who)?"Known payee / ":"First observed payee / "))+who;
- // Cash deposits display store registers, not the unused generated name.
- if(!(a.type==="Business cash deposits"&&dir==="Credit"))seenParties.add(who);
- tx.push({id:"TX-"+String(26000+n*100+t),date:"2026-10-"+day,time:String(8+(t%12)).padStart(2,"0")+":"+String((11+t*7)%60).padStart(2,"0"),direction:dir,method:method,counterparty:party,amount:v,note:focused?"Activity within monitoring alert scope":"Routine historical account activity"});
+
+window.AR_DATA_REVISION='2026-12-v2';
+function buildCase(a,alias,i){
+ const n=i+1,k=i%8,v=Math.floor(i/8),id="AR-"+(3000+n),factor=1+v*.12;
+ const row=(direction,method,party,amount,note)=>({direction,method,party,amount,note});
+ const C=(m,p,x,n)=>row("Credit",m,p,x,n),D=(m,p,x,n)=>row("Debit",m,p,x,n);
+ const customerSuffix=["North","East","Central","West","South"][v];
+ const buyer=j=>"Ticket buyer "+customerSuffix+" "+j, sender=j=>"Sender "+customerSuffix+" "+j;
+ const payroll="Payroll processor "+customerSuffix,venue="Stonebridge Venue "+customerSuffix,processor="Merchant processor "+customerSuffix;
+ const history=[
+ [C("ACH","Design client A",480,"Invoice payment"),D("ACH","Studio rent",140,"Workspace expense"),D("Card","Software supplier",45,"Subscription")],
+ [C("P2P",buyer("prior"),90,"Prior booking"),D("ACH",venue,65,"Prior venue expense"),D("Card","Event supplies",18,"Event supplies")],
+ [C("ACH","Employer payroll",900,"Regular income"),D("ACH","Housing provider",480,"Rent contribution"),D("Card","Grocery merchant",85,"Household expense")],
+ [C("Cash deposit","Store register 1",4800,"Recorded cash takings"),D("ACH","Food supplier",1200,"Inventory"),D("ACH","Utility provider",340,"Operating cost")],
+ [C("ACH","Consulting client A",350,"Historical invoice"),D("Card","Office supplier",65,"Historical expense"),D("ACH","Savings account",80,"Historical transfer")],
+ [C("ACH","Established buyer",4200,"Inventory sale"),D("ACH","Established supplier",3000,"Inventory purchase"),D("ACH","Freight provider",270,"Freight charge")],
+ [C("ACH","Business receipts",1900,"Operating revenue"),D("ACH",payroll,1250,"Payroll funding"),D("ACH","Tax authority",250,"Tax remittance")],
+ [C("Card settlement",processor,480,"Card sales settlement"),D("ACH","Inventory supplier",260,"Inventory payment"),D("Card refund",processor,45,"Refund through original processor")]
+ ][k];
+ const focus=[
+ [C("P2P",sender(1),520,"Incoming transfer"),C("P2P",sender(2),680,"Incoming transfer"),C("P2P",sender(3),410,"Incoming transfer"),D("P2P","Outside recipient "+customerSuffix,1490,"Outgoing transfer"),C("P2P",sender(4),720,"Incoming transfer"),C("P2P",sender(5),440,"Incoming transfer"),D("ACH","Outside recipient "+customerSuffix,1110,"Outgoing transfer"),C("P2P",sender(6),370,"Incoming transfer"),D("P2P","Outside recipient "+customerSuffix,350,"Outgoing transfer")],
+ [C("P2P",buyer(1),240,"Ticket order"),C("P2P",buyer(2),240,"Ticket order"),C("P2P",buyer(3),360,"Ticket order"),C("P2P",buyer(4),480,"Ticket order"),C("P2P",buyer(5),240,"Ticket order"),C("P2P",buyer(6),360,"Ticket order"),C("P2P",buyer(7),240,"Ticket order"),D("ACH",venue,1200,"Venue invoice"),D("Card","Event supplies",180,"Event supplies invoice")],
+ [C("ACH","Employer payroll",2250,"Payroll"),D("Card","Grocery merchant",45,"Household expense"),D("Card","Fuel merchant",35,"Fuel"),D("ACH","Housing provider",500,"Rent"),D("Card","Pharmacy merchant",24,"Routine purchase"),C("ACH","Savings account",1600,"Own-account transfer"),D("Wire","First-time beneficiary "+customerSuffix,3000,"New beneficiary wire"),D("Card","Grocery merchant",33,"Household expense"),D("Card","Transit provider",20,"Transit")],
+ [C("Cash deposit","Store register 1",8900,"Cash receipts batch"),D("ACH","Food supplier",1400,"Supplier payment"),D("ACH","Payroll processor",950,"Payroll funding"),C("Cash deposit","Store register 1",9100,"Cash receipts batch"),D("ACH","Food supplier",1100,"Supplier payment"),D("ACH","Utility provider",380,"Operating cost"),C("Cash deposit","Store register 1",8500,"Cash receipts batch"),D("ACH","Food supplier",1250,"Supplier payment"),D("ACH","Housing provider",900,"Premises rent")],
+ [C("ACH","New client "+customerSuffix,1600,"Incoming transfer"),C("ACH","Second client "+customerSuffix,2150,"Incoming transfer"),D("ACH","New payee "+customerSuffix,900,"Outgoing transfer"),C("P2P","Third client "+customerSuffix,450,"Incoming transfer"),D("Wire","New payee "+customerSuffix,1600,"Outgoing transfer"),D("Card","Office supplier",95,"Office expense"),C("ACH","New client "+customerSuffix,1100,"Incoming transfer"),D("ACH","New payee "+customerSuffix,2000,"Outgoing transfer"),D("Card","Fuel merchant",40,"Fuel")],
+ [C("Wire","Third-party buyer A "+customerSuffix,8200,"Third-party receipt"),C("ACH","Third-party buyer B "+customerSuffix,6600,"Third-party receipt"),D("Wire","Unverified payee "+customerSuffix,14200,"Outgoing settlement"),C("ACH","Established buyer",3200,"Regular invoice"),D("ACH","Established supplier",2100,"Inventory purchase"),C("Wire","Third-party buyer C "+customerSuffix,7400,"Third-party receipt"),D("Wire","Unverified payee "+customerSuffix,7100,"Outgoing settlement"),D("ACH","Freight provider",300,"Freight"),C("ACH","Established buyer",1600,"Regular invoice")],
+ [C("ACH",payroll,410,"Returned payroll item"),C("ACH",payroll,520,"Returned payroll item"),C("ACH",payroll,360,"Returned payroll item"),C("ACH",payroll,630,"Returned payroll item"),D("ACH",payroll,410,"Corrected payroll funding"),D("ACH",payroll,520,"Corrected payroll funding"),D("ACH",payroll,360,"Corrected payroll funding"),D("ACH",payroll,630,"Corrected payroll funding"),D("ACH","Tax authority",90,"Payroll tax")],
+ [C("Card settlement",processor,1250,"Sales settlement"),C("Card settlement",processor,980,"Sales settlement"),D("Card refund",processor,65,"Original payment refund"),D("Card refund","Alternate refund account A "+customerSuffix,180,"Changed destination"),C("Card settlement",processor,1100,"Sales settlement"),D("Card refund","Alternate refund account B "+customerSuffix,220,"Changed destination"),D("Card refund",processor,55,"Original payment refund"),D("Card refund","Alternate refund account A "+customerSuffix,120,"Changed destination"),D("ACH","Inventory supplier",330,"Inventory payment")]
+ ][k];
+ const tx=[],seen=new Set(),base= k===4?"2026-01-":"2026-09-";
+ [...Array.from({length:15},(_,j)=>history[j%3]),...focus].forEach((r,j)=>{
+   const scope=j>=15,p=scope?j-15:j;
+   const date=scope?"2026-10-"+String(23+(k===1?Math.floor(p/7):k===6?0:Math.floor(p/3))).padStart(2,"0"):base+String(j+1).padStart(2,"0");
+   const time=scope?String(9+(p%9)).padStart(2,"0")+":00":"10:00";
+   const label=r.direction==="Credit"?(seen.has(r.party)?"Returning payer":"First observed payer"):(seen.has(r.party)?"Known payee":"First observed payee");
+   seen.add(r.party);
+   tx.push({id:"TX-"+(36000+n*100+j),date,time,direction:r.direction,method:r.method,counterparty:label+" / "+r.party,amount:Math.round(r.amount*factor),note:r.note,scope:scope?"alert":"history"});
+ });
+ const records=tx.slice(15), doc=(suffix,title,status,summary,indices)=>({id:id+"-DOC-"+suffix,title,status,dated:"2026-10-26",summary,transactionIds:indices.map(j=>records[j].id)});
+ const total=(indices)=>indices.reduce((sum,j)=>sum+records[j].amount,0);
+ const fmt=x=>"$"+x.toLocaleString("en-US");
+ let documents,why;
+ switch(k){
+ case 0:documents=[doc("01","Customer profile extract","Available","Freelance design services; expected incoming activity "+a.expected+". Named design client is the established payer.",[]),doc("02","Payment-purpose review","Incomplete","Six alert-scope credits total "+fmt(total([0,1,2,4,5,7]))+". No invoices or documented relationship for these senders were supplied. Three outbound transfers total "+fmt(total([3,6,8]))+".",[0,1,2,3,4,5,6,7,8])];why="The payment-purpose review documents a significant change from established design-client payments and closely following outflows; economic purpose remains unverified. Escalation for further review is the reference, not a finding of crime.";break;
+ case 1:documents=[doc("01","Ticket order register","Available","Seven ticket orders for the booked event reconcile to "+fmt(total([0,1,2,3,4,5,6]))+" in ledger receipts.",[0,1,2,3,4,5,6]),doc("02","Venue and supplies invoices","Available","Venue invoice "+fmt(records[7].amount)+" and event supplies invoice "+fmt(records[8].amount)+" identify the same payees and amounts as the ledger.",[7,8])];why="The ticket order register and supplier invoices reconcile with the observed event receipts and expenses. Closure is a defensible training reference if no other concern remains.";break;
+ case 2:documents=[doc("01","Account access event log","Available","New device registered before the wire at "+records[6].date+" "+records[6].time+"; customer authorization is not independently confirmed.",[6]),doc("02","Beneficiary verification record","Incomplete","First observed wire beneficiary and amount "+fmt(records[6].amount)+". Customer contact and authorization verification are outstanding.",[6])];why="The access log and new-beneficiary record establish unusual account activity, not unauthorized use. Follow urgent simulated security escalation procedures and verify authorization; further information is the training reference.";break;
+ case 3:documents=[doc("01","Cash reconciliation extract","Available","Register batch summaries reconcile the three cash deposits to "+fmt(total([0,3,6]))+" in total.",[0,3,6]),doc("02","Operating expense register","Available","Supplier, payroll, utility and premises expenses reconcile to the six listed outflows. October trading records support the reported cash takings.",[1,2,4,5,7,8])];why="Cash records and operating expenses support the legitimate restaurant explanation. The monitoring pattern alone does not establish intent to evade reporting; closure is the reference if no unresolved concern remains.";break;
+ case 4:documents=[doc("01","Account activity history","Available","Last recorded historical transaction "+tx[14].date+"; activity resumed "+records[0].date+". No transactions appear in the intervening fictional ledger window.",[0]),doc("02","Source-of-funds and purpose request","Missing","No new client contracts or payee explanation supplied for the resumed activity; source of funds and customer purpose require clarification.",[0,1,2,4,6,7])];why="The ledger confirms extended dormancy and material reactivation; supporting contracts and payment purpose are missing. Request additional information before final disposition.";break;
+ case 5:documents=[doc("01","Established trading relationship record","Available","Established buyer and supplier invoices correspond to the ordinary inventory and freight activity; the unrelated receipts are not recorded as approved third-party settlements.",[3,4,7,8]),doc("02","Third-party settlement review","Incomplete","Three third-party receipts total "+fmt(total([0,1,5]))+" and transfers to an unverified payee total "+fmt(total([2,6]))+". No supporting settlement agreement was supplied.",[0,1,2,5,6])];why="Unverified third-party receipts and outward payments differ from established trade relationships. Escalation is the training reference for unresolved economic purpose, not proof of misconduct.";break;
+ case 6:documents=[doc("01","Payroll return and correction register","Available","Four returned items total "+fmt(total([0,1,2,3]))+"; four matching corrected funding entries total "+fmt(total([4,5,6,7]))+". The same processor is recorded for both sets.",[0,1,2,3,4,5,6,7]),doc("02","Payroll tax payment record","Available","Tax payment "+fmt(records[8].amount)+" matches the recorded remittance.",[8])];why="The payroll correction register reconciles returned and replacement funding items; the tax record supports normal operations. Closure is the reference if other concerns are absent.";break;
+ case 7:documents=[doc("01","Merchant settlement and refund register","Available","Regular settlement and original-processor refund records are present. Three alternate-destination refunds total "+fmt(total([3,5,7]))+".",[0,1,2,3,4,5,6,7]),doc("02","Refund authorization and order linkage","Incomplete","Original payment linkage and authorization for the alternate refund destinations are not supplied.",[3,5,7])];why="The alternate refund destinations require reconciliation to the original orders and authorization records. Further information is the reference; an unusual refund is not proof of fraud.";break;
  }
- tx.sort((x,y)=>(x.date+" "+x.time).localeCompare(y.date+" "+y.time));
- return {id:id,title:a.type,sector:a.sector,expected:a.expected,trigger:a.risk,reference:alias,accountSuffix:String(4300+n),opened:"2026-10-"+String(startDay+24).padStart(2,"0"),priority:a.level,outcome:a.answer,why:a.why,transactions:tx,kind:a.type,description:"Illustrative fictional review. Compare activity with expected account purpose, assess counterparties and timing, then document your own conclusion.",riskIndicators:[a.risk,"Transaction activity should be assessed against customer profile","Additional details may change the final determination"],baseline:order===0?"Stable prior month":order===1?"Moderate growth":order===2?"Several quiet weeks":order===3?"New account relationship":"Recent profile review"};
-});
+ return {id,title:a.type,sector:a.sector,expected:k===4?"Previously consulting; dormant approximately nine months":a.expected,trigger:a.risk,reference:alias,accountSuffix:String(4300+n),opened:"2026-10-27",priority:a.level,outcome:a.answer,why,transactions:tx,documents,kind:a.type,dataRevision:"2026-12-v2",description:"Fictional review. Compare the ledger with supplied records, assess information gaps and document your own conclusion.",riskIndicators:[a.risk,"Consider alternative explanations and missing records"],baseline:k===4?"No recorded activity from January 16 until October 23": "Prior activity shown in September ledger"};
+}
+window.AR_CASES=Array.from({length:40},(_,i)=>buildCase(window.AR_ARCHETYPES[i%8],window.AR_CUSTOMER_ALIASES[i%8][Math.floor(i/8)],i));
