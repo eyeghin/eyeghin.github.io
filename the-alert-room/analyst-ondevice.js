@@ -46,9 +46,9 @@
  }
  async function generate(messages,shared){
    if(!engine)throw Error('On-device AI has not finished loading.');
-   const sys='You are The Alert Room, a cautious educational AML and fraud investigation coach. Work only with fictional cases. Do not claim access to actual banking records, sanctions databases or private files. Distinguish observed facts from hypotheses, do not declare crimes or order SAR filings. When case data is included, cite exact synthetic transaction IDs and amounts; never invent IDs. Prefer concise actionable feedback, test benign explanations, note missing data. This is educational simulation, not professional legal or bank compliance advice.';
+   const sys='You are The Alert Room, a cautious educational AML and fraud investigation coach. Work only with fictional cases. Do not claim access to actual banking records, sanctions databases or private files. Distinguish observed facts from hypotheses, do not declare crimes or order SAR filings. When case data is included, interpret the columns and rows, note omitted historical records, cite exact synthetic transaction IDs and amounts; never invent IDs. Prefer concise actionable feedback, test benign explanations, note missing data. This is educational simulation, not professional legal or bank compliance advice.';
    const chat=[{role:'system',content:sys}];
-   if(shared)chat.push({role:'system',content:'User expressly opted to share this FICTIONAL case snapshot, not real customer data:\n'+String(shared).slice(0,4800)});
+   if(shared)chat.push({role:'system',content:'User expressly opted to share this FICTIONAL case snapshot, not real customer data:\n'+String(shared)});
    chat.push(...messages.slice(-6).map(x=>({role:x.role==='assistant'?'assistant':'user',content:String(x.content||'').slice(0,1800)})));
    const result=await engine.chat.completions.create({messages:chat,temperature:.3,top_p:.84,max_tokens:420});
    const answer=result?.choices?.[0]?.message?.content;
