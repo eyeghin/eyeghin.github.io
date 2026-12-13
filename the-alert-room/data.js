@@ -1,6 +1,6 @@
 /* The Alert Room: fictional editorial learning materials.
    Educational examples, not real customer records or compliance advice. */
-window.AR_COURSES = [
+globalThis.AR_COURSES = [
  {id:"foundations",tag:"01",name:"Financial-crime foundations",desc:"Understand the purpose, limits and everyday language of AML and BSA controls.",lessons:[
   ["What an analyst actually does","An analyst does not investigate whether a person is guilty of a crime. The daily task is to assess unusual activity against what the institution knows about the customer, decide what remains unexplained and document a defensible next step.","An alert is a lead, not proof. Start with the triggering transactions. Read the customer's profile and expected activity. Review the wider pattern, historical behavior, relevant counterparties and any prior work. Then determine whether there is a reasonable, documented explanation or a need for additional review.","Professional habits: separate facts from assumptions; use dates, amounts and transaction IDs; avoid treating geography or occupation as guilt; follow the employer's procedures and escalation standards.","Practice: two customers each receive ten transfers. One is a ticket seller collecting payments for an event and paying a venue. The other receives similar funds and rapidly forwards them to unrelated beneficiaries. Explain what information changes the risk assessment."],
   ["Risk-based thinking","Risk-based review means applying greater scrutiny where facts justify it, while avoiding unnecessary escalation of ordinary activity.","Customer risk is not a verdict. Consider business purpose, product use, expected turnover, counterparties, funding sources, transaction size, frequency and direction. Compare what is happening against what was reasonably expected.","A good conclusion states what was reviewed, why it matters and where uncertainty remains. A red flag should be explored, not simply listed.","Practice: write a closure rationale for a cash-intensive restaurant with consistent weekend deposits that match sales records. List the missing information that could change your decision."],
@@ -32,7 +32,7 @@ window.AR_COURSES = [
   ["Build a learning plan","You do not have to master every product or typology at once. Repeated, deliberate practice helps connect theory with daily casework.","Choose one topic; study its mechanics; work multiple fictional cases, including legitimate explanations; write your own decisions; compare feedback; repeat with a new variation.","Use primary regulatory resources and employer-approved materials for current rules. Peer feedback should challenge evidence constructively without exposing confidential work.","Practice: schedule two sessions: one for transaction review, one for narrative revision and QA feedback."]
  ]}
 ];
-window.AR_QUESTIONS = [
+globalThis.AR_QUESTIONS = [
  ["An alert fires for rapid P2P credits. What is the strongest first step?",["Submit a SAR immediately","Compare the credits with KYC context and full account activity","Close because the amounts are small"],1,"An alert is a lead. Customer context and transaction patterns support a defensible decision.","monitoring"],
  ["A restaurant deposits cash every weekend near a threshold. What matters most?",["Whether the pattern matches verified business activity","The exact number alone","Whether the customer is new to banking"],0,"A cash pattern should be assessed against economic purpose and documented evidence.","foundations"],
  ["What is a case narrative for?",["A factual, reproducible record of the assessment","To prove criminal guilt","To repeat the system alert verbatim"],0,"Document facts, context, evidence and rationale.","investigations"],
@@ -65,7 +65,7 @@ window.AR_QUESTIONS = [
  ["Which issue might justify more scrutiny of source of funds?",["A documented recurring payroll payment","A large unexplained credit inconsistent with the stated profile","A consistent grocery payment"],1,"Material differences from expected activity warrant contextual inquiry.","kyc"],
  ["What is the best next step when evidence conflicts?",["Mention the conflict and investigate it","Hide conflicting facts","Treat the newest source as automatically true"],0,"Good casework preserves uncertainty and resolves meaningful contradictions.","investigations"]
 ];
-window.AR_ARCHETYPES = [
+globalThis.AR_ARCHETYPES = [
  {type:"Rapid P2P pass-through",sector:"Freelance services",expected:"$2,200 monthly incoming",risk:"Inflow from unrelated senders with quick outward transfers",answer:"escalate",level:1,why:"Unexplained rapid pass-through after a marked deviation from a modest expected activity baseline."},
  {type:"Weekend ticket collections",sector:"Event organizer",expected:"$2,000–$5,000 around booked events",risk:"Multiple small incoming payments during an announced event",answer:"close",level:3,why:"Ticket-sized collections and documented venue payments are consistent with legitimate event activity."},
  {type:"New-beneficiary wire",sector:"Salaried employee",expected:"$4,500 payroll monthly",risk:"New device and a transfer to a first-time beneficiary",answer:"rfi",level:1,why:"Potential account-compromise indicators require verification; context does not yet establish intent."},
@@ -77,7 +77,7 @@ window.AR_ARCHETYPES = [
 ];
 /* All names and relationships below are invented for practice, not bank data.
    Five distinct synthetic customers per monitoring typology (8 x 5 = 40). */
-window.AR_CUSTOMER_ALIASES=[
+globalThis.AR_CUSTOMER_ALIASES=[
  ["Northline Creative","Pine Street Studio","Arbor Freelance","Meridian Design Desk","Cobalt Media Works"],
  ["Lantern Nights Co.","Morrow Event Group","Lumen Live Events","Crescent Gatherings","Horizon Concerts"],
  ["Maya Arden","Jonah Vale","Nora Ellis","Avery Quinn","Leo Mercer"],
@@ -87,9 +87,9 @@ window.AR_CUSTOMER_ALIASES=[
  ["Oakline Services","Summit Admin Co.","Brightbrook Studio","Elm Ledger Services","Harborline Office Co."],
  ["Cedar Goods Online","Northstar Retail Web","Kestrel Home Goods","Evergreen Market Online","Brightlane Merchants"]
 ];
-window.AR_COUNTERPARTIES=["Rowan Ellis","Camden Hale","Ari Mercer","Samira Park","Elliot Rhodes","Noah Soren","Kira Vale","Mina Bell","Jules Moreno","Drew Linden","Casey Bloom","Riley Arden","Haven Supply","Stonebridge Venue","North Vale Services","Juniper Logistics"];
+globalThis.AR_COUNTERPARTIES=["Rowan Ellis","Camden Hale","Ari Mercer","Samira Park","Elliot Rhodes","Noah Soren","Kira Vale","Mina Bell","Jules Moreno","Drew Linden","Casey Bloom","Riley Arden","Haven Supply","Stonebridge Venue","North Vale Services","Juniper Logistics"];
 
-window.AR_DATA_REVISION='2026-12-v2';
+globalThis.AR_DATA_REVISION='2026-12-v2';
 function buildCase(a,alias,i){
  const n=i+1,k=i%8,v=Math.floor(i/8),id="AR-"+(3000+n),factor=1+v*.12;
  const row=(direction,method,party,amount,note)=>({direction,method,party,amount,note});
@@ -142,4 +142,4 @@ function buildCase(a,alias,i){
  }
  return {id,title:a.type,sector:a.sector,expected:k===4?"Previously consulting; dormant approximately nine months":a.expected,trigger:a.risk,reference:alias,accountSuffix:String(4300+n),opened:"2026-10-27",priority:a.level,outcome:a.answer,why,transactions:tx,documents,kind:a.type,dataRevision:"2026-12-v2",description:"Fictional review. Compare the ledger with supplied records, assess information gaps and document your own conclusion.",riskIndicators:[a.risk,"Consider alternative explanations and missing records"],baseline:k===4?"No recorded activity from January 16 until October 23": "Prior activity shown in September ledger"};
 }
-window.AR_CASES=Array.from({length:40},(_,i)=>buildCase(window.AR_ARCHETYPES[i%8],window.AR_CUSTOMER_ALIASES[i%8][Math.floor(i/8)],i));
+globalThis.AR_CASES=Array.from({length:40},(_,i)=>buildCase(globalThis.AR_ARCHETYPES[i%8],globalThis.AR_CUSTOMER_ALIASES[i%8][Math.floor(i/8)],i));
