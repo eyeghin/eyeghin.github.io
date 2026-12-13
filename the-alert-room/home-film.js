@@ -13,7 +13,8 @@ function mount(){
  if(stage===current)return;
  cleanup();current=stage;if(!stage)return;
  const video=stage.querySelector('video'),play=stage.querySelector('.ar-film-play'),label=stage.querySelector('.ar-film-play-label'),icon=stage.querySelector('.ar-film-icon'),seek=stage.querySelector('.ar-film-seek'),time=stage.querySelector('.ar-film-time'),status=stage.querySelector('.ar-film-status'),caption=stage.querySelector('.ar-film-caption-text'),skip=stage.querySelector('.ar-film-skip'),buttons=[...stage.querySelectorAll('[data-film-chapter]')];
- let alive=true,visible=false,wanted=!preference.matches&&!navigator.connection?.saveData&&!location.hash.includes('/'),sourceSet=false,pendingSeek=null,failed=false;
+ let alive=true,visible=false,wanted=!preference.matches&&!navigator.connection?.saveData&&!location.hash.includes('/'),sourcePromise=null,mediaURL='',pendingSeek=null,failed=false;
+ const mediaAbort=new AbortController();
  const fmt=n=>'0:'+String(Math.max(0,Math.floor(n||0))).padStart(2,'0');
  function sync(){
   const playing=!video.paused&&!video.ended;
@@ -28,11 +29,28 @@ function mount(){
   caption.textContent=chapters[chapter].text;
   buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===chapter)));
  }
- function source(){if(!sourceSet&&!failed){sourceSet=true;video.src='./assets/opening-film.mp4';video.muted=true;video.load();}}
+ function source(){
+  if(failed||!alive)return Promise.resolve(false);
+  if(!sourcePromise){
+   // The original film is 2.33 MB. Buffer it once on demand for reliable local seeking,
+   // including static hosts without HTTP byte-range support. No third-party media calls.
+   sourcePromise=(async()=>{
+    try{
+     const response=await fetch('./assets/opening-film.mp4',{signal:mediaAbort.signal,credentials:'omit',redirect:'error'});
+     if(!response.ok)throw Error('Film request failed');
+     const blob=await response.blob();if(!alive)return false;
+     if(blob.size<1000||blob.size>5*1024*1024)throw Error('Unexpected film size');
+     mediaURL=URL.createObjectURL(new Blob([blob],{type:'video/mp4'}));
+     video.preload='auto';video.src=mediaURL;video.muted=true;video.load();return true;
+    }catch{if(alive&&!mediaAbort.signal.aborted)onError();return false;}
+   })();
+  }
+  return sourcePromise;
+ }
  function stop(){video.pause();sync();}
  async function requestPlay(){
   if(!alive||failed||!wanted||!visible||document.hidden)return;
-  source();
+  if(!await source()||!alive||!wanted||!visible||document.hidden)return;
   if(video.ended)video.currentTime=0;
   try{await video.play();if(!alive||!wanted||!visible||document.hidden){video.pause();return;}status.textContent='Film playing · silent';}
   catch{if(alive&&wanted&&!failed){wanted=false;status.textContent='Press play to start the film.';}}
@@ -41,7 +59,7 @@ function mount(){
  function toggle(){if(failed)return;if(!video.paused&&!video.ended||wanted){wanted=false;stop();status.textContent='Film paused.';}else{wanted=true;visible=true;requestPlay();}}
  function onSkip(){wanted=false;stop();status.textContent='Film skipped. Start investigating whenever you are ready.';const headline=stage.querySelector('h1');headline.tabIndex=-1;headline.focus({preventScroll:true});}
  function choose(n){
-  if(failed)return;wanted=false;stop();pendingSeek=chapters[n].time;source();if(video.readyState>=1){video.currentTime=Math.min(pendingSeek,video.duration||12);pendingSeek=null;}sync();status.textContent='Chapter '+(n+1)+' selected. Press play to continue.';
+  if(failed)return;wanted=false;stop();pendingSeek=chapters[n].time;source().then(ok=>{if(ok&&alive&&pendingSeek!==null&&video.readyState>=1){video.currentTime=Math.min(pendingSeek,video.duration||12);pendingSeek=null;sync();}});status.textContent='Chapter '+(n+1)+' selected. Press play to continue.';
  }
  function onMetadata(){if(pendingSeek!==null){video.currentTime=Math.min(pendingSeek,video.duration||12);pendingSeek=null;}sync();}
  function onEnded(){wanted=false;status.textContent='Film complete. Explore the investigation lab.';sync();}
@@ -54,7 +72,7 @@ function mount(){
  events.forEach(([event,fn])=>video.addEventListener(event,fn));play.addEventListener('click',toggle);skip.addEventListener('click',onSkip);seek.addEventListener('input',onSeek);stage.addEventListener('click',onChapter);document.addEventListener('visibilitychange',onVisibility);preference.addEventListener('change',onPreference);
  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)requestPlay();else stop();},{threshold:.15});observer.observe(video);
  if(!wanted)status.textContent=preference.matches?'Motion preference respected. Play is optional.':'Film ready to play.';
- sync();cleanup=()=>{alive=false;wanted=false;observer.disconnect();video.pause();events.forEach(([event,fn])=>video.removeEventListener(event,fn));play.removeEventListener('click',toggle);skip.removeEventListener('click',onSkip);seek.removeEventListener('input',onSeek);stage.removeEventListener('click',onChapter);document.removeEventListener('visibilitychange',onVisibility);preference.removeEventListener('change',onPreference);};
+ sync();cleanup=()=>{alive=false;wanted=false;observer.disconnect();mediaAbort.abort();video.pause();if(mediaURL){video.removeAttribute('src');video.load();URL.revokeObjectURL(mediaURL);}events.forEach(([event,fn])=>video.removeEventListener(event,fn));play.removeEventListener('click',toggle);skip.removeEventListener('click',onSkip);seek.removeEventListener('input',onSeek);stage.removeEventListener('click',onChapter);document.removeEventListener('visibilitychange',onVisibility);preference.removeEventListener('change',onPreference);};
 }
 function boot(){mount();const view=document.getElementById('view');if(view)new MutationObserver(mount).observe(view,{childList:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
