@@ -25,7 +25,8 @@ function score(c,d){
  const findings=[],add=(a,b)=>findings.push([a,b]);
  const narrative=String(d.narrative||''),context=String(d.context||''),rfi=String(d.rfi||''),rationale=String(d.rationale||'');
  const cited=uniq(tokens(narrative).filter(id=>id.startsWith('TX-'))),selected=uniq(Array.isArray(d.evidence)?d.evidence:[]);
- const unknown=uniq([...selected,...cited].filter(id=>!ledger.has(id)));
+ const rationaleTokens=tokens(rationale);
+ const unknown=uniq([...selected,...cited,...rationaleTokens.filter(id=>id.startsWith('TX-'))].filter(id=>!ledger.has(id)));
  const unselected=cited.filter(id=>ledger.has(id)&&!selected.includes(id));
  const verified=new Map(),seen=new Set(),errors=[];
  for(const line of String(d.claims||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)){
@@ -37,17 +38,17 @@ function score(c,d){
   verified.set(id,t);
  }
  const docRefs=uniq(tokens(String(d.sourceRefs||'')).filter(id=>id.includes('-DOC-')));
- const unknownDocs=uniq([...docRefs,...tokens(narrative).filter(id=>id.includes('-DOC-'))].filter(id=>!documents.has(id)));
+ const unknownDocs=uniq([...docRefs,...tokens(narrative).filter(id=>id.includes('-DOC-')),...rationaleTokens.filter(id=>id.includes('-DOC-'))].filter(id=>!documents.has(id)));
  const validDocs=docRefs.filter(id=>documents.has(id)),linkedDocs=validDocs.filter(id=>{const doc=documents.get(id);return doc.transactionIds.length===0||doc.transactionIds.some(t=>verified.has(t))});
  const rows=[...verified.values()],matched=p.groups.filter(([_,match])=>rows.some(t=>match(t)&&(c.kind==='Dormant account reactivation'||t.scope==='alert')));
  const missing=p.groups.filter(x=>!matched.includes(x)).map(x=>x[0]);
  const alertCount=rows.filter(t=>t.scope==='alert').length,historyCount=rows.filter(t=>t.scope==='history').length;
  const factual=d.assessment===p.fact,gap=d.gap===p.gap,action=d.nextAction===d.decision;
  const allowed=p.actions.includes(d.decision),alternative=d.decision!==c.outcome;
- const rationaleOK=words(rationale)>=12&&tokens(rationale).some(id=>verified.has(id)||linkedDocs.includes(id));
+ const rationaleOK=words(rationale)>=12&&rationaleTokens.length>0&&rationaleTokens.every(id=>verified.has(id)||linkedDocs.includes(id));
  const rfiOK=words(rfi)>=8,contextOK=words(context)>=12,narrativeOK=words(narrative)>=25;
  const factIntegrity=!unknown.length&&!unselected.length&&!errors.length&&!unknownDocs.length;
- const sourceOK=linkedDocs.length>=1&&validDocs.some(id=>documents.get(id).status!=='Available')===((c.documents||[]).some(x=>x.status!=='Available'));
+ const sourceOK=linkedDocs.length>=1&&linkedDocs.some(id=>documents.get(id).status!=='Available')===((c.documents||[]).some(x=>x.status!=='Available'));
  const fit=allowed&&factual&&gap&&action&&rationaleOK&&(!alternative||rfiOK)&&missing.length===0&&sourceOK;
  const scores=[(allowed?8:0)+(factual?7:0)+(action?4:0)+(rationaleOK?6:0),Math.min(15,verified.size*5)+(factIntegrity&&verified.size>=3?5:0),(factual?8:0)+(gap?6:0)+(sourceOK?6:0),(contextOK?5:0)+(narrativeOK?5:0)+(rationaleOK?5:0),Math.round(7*matched.length/p.groups.length)+(alertCount>=2?3:0),(gap?5:0)+(rfiOK?5:0)];
  const total=scores.reduce((a,b)=>a+b,0),passed=total>=78&&fit&&factIntegrity&&verified.size>=3&&alertCount>=2&&contextOK&&narrativeOK&&rfiOK;
