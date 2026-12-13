@@ -43,6 +43,8 @@ async function fillEventEvidence(page,ids,decision){
   await page.waitForFunction(()=>document.querySelector('#ar-opening-video').paused);
   const paused=await film.evaluate(v=>v.currentTime);
   await page.waitForTimeout(500);assert.equal(await film.evaluate(v=>v.currentTime),paused,'Pause holds frame');
+  await page.locator('.ar-film-seek').evaluate(el=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(()=>Math.abs(document.querySelector('#ar-opening-video').currentTime-5)<.2);
   await page.locator('[data-film-chapter="2"]').click();
   await page.waitForFunction(()=>Math.abs(document.querySelector('#ar-opening-video').currentTime-8)<.2);
   assert.equal(await page.locator('[data-film-chapter="2"]').getAttribute('aria-pressed'),'true');
