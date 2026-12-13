@@ -22,51 +22,40 @@ async function fillEventEvidence(page,ids,decision){
  page.on('console',m=>{if(m.type()==='error')errors.push('CONSOLE: '+m.text())});
  try{
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
-  await page.waitForFunction(()=>document.querySelector('#ar-motion-stage')?.dataset.ar3Mounted==='true');
-  assert.equal(await page.locator('video').count(),0,'Animated intro must not use video player');
-  assert.equal(await page.locator('#ar-motion-stage .ar3-intro').count(),1,'Film-like fullscreen intro exists');
-  assert.equal(await page.locator('#ar-motion-stage canvas').count(),1,'Intro network is original Canvas animation');
-  assert.equal(await page.locator('h1').count(),1);
-  assert.equal((await page.locator('#home-title').innerText()).replace(/\s+/g,' ').trim(),'FOLLOW THE MONEY.');
+  const film=page.locator('#ar-opening-video');
+  await film.waitFor();
+  await page.waitForFunction(()=>{const v=document.querySelector('#ar-opening-video');return v?.readyState>=2&&!v.paused&&v.currentTime>.15});
+  const media=await film.evaluate(v=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration,muted:v.muted,inline:v.playsInline,current:v.currentTime}));
+  assert.equal(media.width,1280);assert.equal(media.height,720);
+  assert.ok(Math.abs(media.duration-12)<.2,'Actual original twelve-second MP4');
+  assert.ok(media.muted&&media.inline,'Autoplay is silent and inline');
+  await page.waitForFunction(old=>document.querySelector('#ar-opening-video').currentTime>old+.2,media.current);
+  assert.equal(await page.locator('#view h1').count(),1);
+  assert.match((await page.locator('#home-title').innerText()).replace(/\s+/g,' '),/Follow the money\./i);
   assert.equal(await page.locator('.resource-links a').count(),3);
   assert.equal(await page.locator('.case-grid article').count(),3);
-  const heroMetrics=await page.locator('#ar-motion-stage').evaluate(el=>({
-    width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,
-    viewportWidth:innerWidth,viewportHeight:innerHeight
-  }));
-  assert.ok(Math.abs(heroMetrics.width-heroMetrics.viewportWidth)<2,'Cinematic intro must fill screen width');
-  assert.ok(Math.abs(heroMetrics.height-heroMetrics.viewportHeight)<3,'Cinematic intro must fill screen height');
-  assert.equal(await page.locator('.ar3-art-svg').count(),1,'Massive sculptural object is installed');
-  assert.equal(await page.locator('#ar-motion-stage .ar-account').count(),0,'No old floating account frames');
-  assert.notEqual(await page.locator('#home-title .ar3-headline-not-here').count(),1);
-  const brand=await page.locator('#ar-motion-stage').evaluate(el=>({
-    bg:getComputedStyle(el).backgroundColor,
-    cta:getComputedStyle(el.querySelector('.ar3-primary')).backgroundColor
-  }));
-  assert.equal(brand.bg,'rgb(8, 10, 26)','Midnight stage must be visibly different from old white split layout');
-  assert.equal(brand.cta,'rgb(248, 248, 255)','Light CTA must have sufficient contrast against midnight stage');
-  assert.equal(await page.locator('#ar-motion-stage .ar6-ledger-scene').count(),1,'A real AML transfer diagram must animate behind the centered titles');
-  assert.equal(await page.locator('#ar-motion-stage .ar6-skip').count(),1,'Visitors can skip the cinematic intro');
-  assert.equal(await page.locator('.ar3-intro').getAttribute('aria-hidden'),null,'Skip button cannot be hidden from screen readers');
-  assert.doesNotMatch(await page.locator('.ar3-film-top').innerText(),/OPENING SCENE|ORIGINAL CINEMATIC/i);
-  await page.waitForTimeout(3100);
-  const introCenter=await page.locator('.ar3-film-title').evaluate(el=>{
-    const r=el.getBoundingClientRect();
-    const lines=[...el.querySelectorAll('span')].map(n=>n.getBoundingClientRect());
-    return {cx:r.x+r.width/2,viewport:innerWidth,gap:lines[1].top-lines[0].bottom};
-  });
-  assert.ok(Math.abs(introCenter.cx-introCenter.viewport/2)<12,'Film titles must be horizontally centered');
-  assert.ok(introCenter.gap>=-3,'Film title lines must not overlap');
+  const geometry=await page.evaluate(()=>{const f=document.querySelector('.ar-film-screen').getBoundingClientRect(),a=document.querySelector('.ar-premiere-primary').getBoundingClientRect();return {w:f.width,h:f.height,ctaTop:a.top,ctaBottom:a.bottom,vh:innerHeight,sw:document.documentElement.scrollWidth,vw:innerWidth};});
+  assert.ok(Math.abs(geometry.w/geometry.h-16/9)<.05,'Original film aspect ratio retained');
+  assert.ok(geometry.ctaTop>=0&&geometry.ctaBottom<geometry.vh,'Investigation CTA available while film plays');
+  assert.ok(geometry.sw<=geometry.vw+2,'No desktop overflow');
   await page.screenshot({path:path.join(OUT,'00-opening-desktop.jpg'),type:'jpeg',quality:85,fullPage:false,animations:'allow'});
-  await page.locator('.ar6-skip').click();
-  assert.equal(await page.locator('#ar-motion-stage').getAttribute('data-ar3-ready'),'true','Skip intro must reveal the homepage immediately');
-  assert.ok(await page.locator('#home-title').isVisible(),'Skip intro reveals the centered headline');
-  const finale=await page.locator('#home-title').evaluate(el=>{
-    const r=el.getBoundingClientRect();const spans=[...el.querySelectorAll('span')].map(n=>n.getBoundingClientRect());
-    return {cx:r.x+r.width/2,vw:innerWidth,gap:spans[1].top-spans[0].bottom};
-  });
-  assert.ok(Math.abs(finale.cx-finale.vw/2)<12,'Settled home title must also be centered');
-  assert.ok(finale.gap>=-3,'Settled home title must not collide');
+  await page.locator('.ar-film-play').click();
+  await page.waitForFunction(()=>document.querySelector('#ar-opening-video').paused);
+  const paused=await film.evaluate(v=>v.currentTime);
+  await page.waitForTimeout(500);assert.equal(await film.evaluate(v=>v.currentTime),paused,'Pause holds frame');
+  await page.locator('[data-film-chapter="2"]').click();
+  await page.waitForFunction(()=>Math.abs(document.querySelector('#ar-opening-video').currentTime-8)<.2);
+  assert.equal(await page.locator('[data-film-chapter="2"]').getAttribute('aria-pressed'),'true');
+  await page.locator('.ar-film-play').click();
+  await page.waitForFunction(()=>document.querySelector('#ar-opening-video').currentTime>8.2);
+  await page.locator('.ar-film-skip').click();
+  assert.equal(await film.evaluate(v=>v.paused),true);
+  assert.equal(await page.locator('#home-title').evaluate(el=>el===document.activeElement),true,'Skip moves focus to heading');
+  assert.ok(await page.locator('.ar-premiere-primary').isVisible());
+  await page.locator('.ar-premiere-primary').click();
+  await page.waitForURL(/#workspace$/);await page.waitForSelector('#queue-body');
+  assert.equal(await page.locator('video').count(),0,'Leaving homepage disposes film');
+  await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.locator('a[href="#home/about"]').first().click();
   await page.waitForURL(/#home\/about$/);
   assert.ok(await page.locator('#about').isVisible());
@@ -138,7 +127,8 @@ async function fillEventEvidence(page,ids,decision){
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.evaluate(()=>window.scrollTo(0,0));
   assert.equal(await page.evaluate(()=>Math.round(window.scrollY)),0,'Home must start at the full-screen cinematic opening');
-  await page.waitForFunction(()=>document.querySelector('#ar-motion-stage')?.dataset.ar3Ready==='true',{timeout:12000});
+  await page.waitForSelector('#ar-film-home');
+  assert.ok(await page.locator('.ar-premiere-primary').isVisible());
   await page.screenshot({path:path.join(OUT,'01-home-desktop.jpg'),type:'jpeg',quality:90,fullPage:false,animations:'disabled'});
   await page.locator('.skip').focus();await page.keyboard.press('Enter');
   assert.match(page.url(),/#home$/);assert.equal(await page.locator('#main').evaluate(el=>el===document.activeElement),true);
@@ -325,37 +315,16 @@ async function fillEventEvidence(page,ids,decision){
   mobile.on('pageerror',e=>errors.push('MOBILE: '+e.message));
   await mobile.goto(BASE+'#home',{waitUntil:'networkidle'});
   await mobile.waitForSelector('#home-title',{timeout:12000});
-  await mobile.waitForTimeout(2900);
-  const mobileIntro=await mobile.locator('.ar3-film-title').evaluate(el=>{
-    const r=el.getBoundingClientRect();
-    const lines=[...el.querySelectorAll('span')].map(n=>n.getBoundingClientRect());
-    return {cx:r.x+r.width/2,vw:innerWidth,gap:lines[1].top-lines[0].bottom,
-      lineWidth:lines[1].width};
-  });
-  assert.ok(Math.abs(mobileIntro.cx-mobileIntro.vw/2)<8,'Mobile film title must be centered');
-  assert.ok(mobileIntro.gap>=-3,'Mobile film lines must not overlap');
+  assert.ok(await mobile.locator('.ar-premiere-primary').isVisible(),'Mobile CTA available without waiting');
+  await mobile.locator('.ar-film-screen').scrollIntoViewIfNeeded();
+  await mobile.waitForFunction(()=>{const v=document.querySelector('#ar-opening-video');return v?.readyState>=2&&v.currentTime>.15});
+  assert.equal(await mobile.locator('#ar-opening-video').evaluate(v=>v.playsInline&&v.muted),true);
+  const mobileFilm=await mobile.locator('.ar-film-screen').evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right,vw:innerWidth};});
+  assert.ok(Math.abs(mobileFilm.w/mobileFilm.h-16/9)<.05&&mobileFilm.left>=0&&mobileFilm.right<=mobileFilm.vw,'Mobile video is not cropped or overflowing');
   await mobile.screenshot({path:path.join(OUT,'00-opening-mobile.jpg'),type:'jpeg',quality:85,fullPage:false,animations:'allow'});
-
-  
+  await mobile.locator('.ar-film-skip').click();
+  assert.equal(await mobile.locator('#ar-opening-video').evaluate(v=>v.paused),true);
   await mobile.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-  await mobile.waitForFunction(()=>document.querySelector('#ar-motion-stage')?.dataset.ar3Ready==='true',{timeout:12000});
-  const mobileFinal=await mobile.locator('#home-title').evaluate(el=>{
-    const r=el.getBoundingClientRect();const spans=[...el.querySelectorAll('span')].map(n=>n.getBoundingClientRect());
-    return {cx:r.x+r.width/2,vw:innerWidth,gap:spans[1].top-spans[0].bottom,
-      right:spans[1].right};
-  });
-  assert.ok(Math.abs(mobileFinal.cx-mobileFinal.vw/2)<8,'Mobile settled headline must remain centered');
-  assert.ok(mobileFinal.gap>=-3,'Mobile settled headline lines must not overlap');
-  assert.ok(mobileFinal.right<=mobileFinal.vw-8,'Mobile title must not clip at the right edge');
-  const copyOverlay=await mobile.locator('.ar3-copy').evaluate(el=>({
-    beforeDisplay:getComputedStyle(el,'::before').display,
-    afterDisplay:getComputedStyle(el,'::after').display,
-    deck:getComputedStyle(el.querySelector('.ar3-deck')).color
-  }));
-  assert.equal(copyOverlay.beforeDisplay,'none','Remove inherited bright gradient over the midnight hero');
-  assert.equal(copyOverlay.afterDisplay,'none','Do not render ghost overlays behind centered hero');
-  assert.equal(copyOverlay.deck,'rgb(209, 217, 241)','Mobile copy should have deliberate high contrast');
-
   await mobile.screenshot({path:path.join(OUT,'05-home-mobile.jpg'),type:'jpeg',quality:70,fullPage:true,animations:'disabled'});
   const overflow=await mobile.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:window.innerWidth}));
   console.log('MOBILE_OVERFLOW',JSON.stringify(overflow));
@@ -453,12 +422,13 @@ async function fillEventEvidence(page,ids,decision){
 
   const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await reduced.goto(BASE+'#home',{waitUntil:'networkidle'});
-  assert.equal(await reduced.locator('video').count(),0,'Reduced-motion opening has no embedded video');
-  assert.equal(await reduced.locator('#home-title .ar3-headline span').count(),0);
-  assert.equal(await reduced.locator('#home-title span').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.equal(await reduced.locator('#ar-opening-video').evaluate(v=>v.paused&&!v.getAttribute('src')),true,'Reduced motion shows poster and does not load video automatically');
   assert.ok(await reduced.locator('#home-title').isVisible(),'Reduced-motion headline visible immediately');
-  assert.ok(await reduced.locator('.ar3-primary').isVisible(),'Reduced-motion CTA visible immediately');
-  assert.equal(await reduced.locator('.ar3-intro').evaluate(el=>getComputedStyle(el).display),'none','Reduced motion skips cinematic intro');
+  assert.ok(await reduced.locator('.ar-premiere-primary').isVisible(),'Reduced-motion CTA visible immediately');
+  await reduced.locator('.ar-film-play').click();
+  await reduced.waitForFunction(()=>document.querySelector('#ar-opening-video').currentTime>.15);
+  await reduced.locator('.ar-film-skip').click();
+  assert.ok(await reduced.locator('#ar-opening-video').evaluate(v=>v.paused));
   await reduced.screenshot({path:path.join(OUT,'15-home-reduced-motion-mobile.jpg'),type:'jpeg',quality:85,fullPage:false});
   await reduced.close();
   // Mocked transport checks prove client behavior; no live-provider inference claim.
