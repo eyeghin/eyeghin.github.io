@@ -51,6 +51,8 @@ jobs:
           chrome-version: stable
       - name: Install browser testing library
         run: npm install --no-save playwright-core
+      - name: Validate synthetic ledger integrity
+        run: node --test the-alert-room/data-integrity.test.cjs
       - name: Check hosted service boundaries
         run: node --test analyst-worker/server.test.mjs
       - name: Serve static site
