@@ -461,6 +461,27 @@ fs.mkdirSync(OUT,{recursive:true});
   await hosted.locator('#ag-close').click();await hosted.locator('#ag-launcher').click();
   assert.equal(await hosted.locator('.analyst-message').count(),0,'Close clears questions and responses');
   await hosted.close();console.log('HOSTED_CHAT_MOCKED_TRANSPORT_OK');
+  const legacy=await browser.newPage({viewport:{width:1000,height:800},acceptDownloads:true});
+  await legacy.addInitScript(()=>{
+    if(!sessionStorage.getItem('legacy-fixture')){
+      localStorage.setItem('tar-public-release-v1',JSON.stringify({lessons:{'foundations-0':true},notes:{},quizHistory:[],casework:{'AR-3002':{narrative:'Earlier fictional narrative',evidence:['TX-26222']}},submissions:[{id:'OLD-QA',caseId:'AR-3002'}]}));
+      sessionStorage.setItem('legacy-fixture','1');
+    }
+  });
+  await legacy.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  await legacy.waitForSelector('[data-export-legacy]');
+  const dlPromise=legacy.waitForEvent('download');
+  await legacy.locator('[data-export-legacy]').click();
+  const dl=await dlPromise, file=await dl.path(), saved=JSON.parse(fs.readFileSync(file,'utf8'));
+  assert.equal(saved.records['tar-public-release-v1'].casework['AR-3002'].narrative,'Earlier fictional narrative');
+  await legacy.goto(BASE+'#case/AR-3002/ledger',{waitUntil:'networkidle'});
+  assert.equal(await legacy.locator('[data-evidence]:checked').count(),0,'Legacy evidence must not attach to revised ledger');
+  await legacy.waitForFunction(()=>!!localStorage.getItem('tar-public-release-v2'));
+  const migrated=await legacy.evaluate(()=>({old:JSON.parse(localStorage.getItem('tar-public-release-v1')),current:JSON.parse(localStorage.getItem('tar-public-release-v2'))}));
+  assert.equal(migrated.old.submissions[0].id,'OLD-QA');
+  assert.equal(migrated.current.submissions.length,0);
+  assert.equal(migrated.current.lessons['foundations-0'],true);
+  await legacy.close();console.log('LEGACY_CASEWORK_ISOLATION_OK');
   assert.deepEqual(errors,[],'Browser errors: '+errors.join('; '));
   console.log('VISUAL_QA_PASS All routes, case submissions, QA, manual review and mobile navigation');
  }finally{await browser.close()}
