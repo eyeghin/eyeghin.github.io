@@ -25,6 +25,9 @@ on:
       - "the-alert-room/floating-agent.css"
       - "the-alert-room/analyst.css"
       - "the-alert-room/data.js"
+      - "the-alert-room/qa-engine.js"
+      - "the-alert-room/qa-engine.test.cjs"
+      - "the-alert-room/data-integrity.test.cjs"
       - "the-alert-room/index.html"
       - "the-alert-room/browser-qa.cjs"
       - ".github/workflows/alert-room-qa.yml"
@@ -53,6 +56,8 @@ jobs:
         run: npm install --no-save playwright-core
       - name: Validate synthetic ledger integrity
         run: node --test the-alert-room/data-integrity.test.cjs
+      - name: Validate evidence QA scoring
+        run: node --test the-alert-room/qa-engine.test.cjs
       - name: Check hosted service boundaries
         run: node --test analyst-worker/server.test.mjs
       - name: Serve static site
