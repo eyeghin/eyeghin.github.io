@@ -48,7 +48,7 @@ function mount(){
  function onError(){failed=true;wanted=false;stop();play.disabled=true;buttons.forEach(b=>b.disabled=true);seek.disabled=true;status.textContent='Film unavailable. The investigation desk remains open.';}
  function onVisibility(){if(document.hidden)stop();else requestPlay();}
  function onPreference(){if(preference.matches){wanted=false;stop();status.textContent='Motion preference respected. Play is optional.';}}
- function onSeek(){wanted=false;stop();video.currentTime=Number(seek.value);sync();}
+ function onSeek(){const target=Number(seek.value);wanted=false;video.pause();video.currentTime=target;sync();status.textContent='Film position selected. Press play to continue.';}
  function onChapter(e){const button=e.target.closest('[data-film-chapter]');if(button)choose(Number(button.dataset.filmChapter));}
  const events=[['loadedmetadata',onMetadata],['timeupdate',sync],['play',sync],['pause',sync],['ended',onEnded],['error',onError]];
  events.forEach(([event,fn])=>video.addEventListener(event,fn));play.addEventListener('click',toggle);skip.addEventListener('click',onSkip);seek.addEventListener('input',onSeek);stage.addEventListener('click',onChapter);document.addEventListener('visibilitychange',onVisibility);preference.addEventListener('change',onPreference);
