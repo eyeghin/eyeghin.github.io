@@ -19,6 +19,10 @@ on:
       - "the-alert-room/cinema.js"
       - "the-alert-room/cinema.css"
       - "the-alert-room/analyst.js"
+      - "the-alert-room/analyst-context.js"
+      - "the-alert-room/analyst-context.test.cjs"
+      - "the-alert-room/analyst-coach.js"
+      - "the-alert-room/analyst-ondevice.js"
       - "the-alert-room/analyst-config.js"
       - "analyst-worker/**"
       - "the-alert-room/floating-agent.js"
@@ -58,6 +62,8 @@ jobs:
         run: node --test the-alert-room/data-integrity.test.cjs
       - name: Validate evidence QA scoring
         run: node --test the-alert-room/qa-engine.test.cjs
+      - name: Verify case-aware local analysis and context
+        run: node --test the-alert-room/analyst-context.test.cjs
       - name: Check hosted service boundaries
         run: node --test analyst-worker/server.test.mjs
       - name: Serve static site
