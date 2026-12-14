@@ -38,6 +38,10 @@ async function fillEventEvidence(page,ids,decision){
   assert.ok(Math.abs(geometry.w/geometry.h-16/9)<.05,'Original film aspect ratio retained');
   assert.ok(geometry.ctaTop>=0&&geometry.ctaBottom<geometry.vh,'Investigation CTA available while film plays');
   assert.ok(geometry.sw<=geometry.vw+2,'No desktop overflow');
+  const aligned=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect(),mid=r=>r.left+r.width/2;return {heading:mid(rect('#home-title')),film:mid(rect('.ar-film-screen')),buttons:mid(rect('.ar-premiere-actions')),screen:innerWidth/2,copy:getComputedStyle(document.querySelector('#home-title')).textAlign,palette:['#ar-film-home','.ar-premiere-path','.ar-premiere-cases','#about','#contact'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor)};});
+  assert.equal(aligned.copy,'center');for(const x of [aligned.heading,aligned.film,aligned.buttons])assert.ok(Math.abs(x-aligned.screen)<3,'Homepage composition must be centered');
+  assert.ok(aligned.palette.every(x=>x==='rgb(16, 16, 16)'),JSON.stringify(aligned.palette));
+
   await page.screenshot({path:path.join(OUT,'00-opening-desktop.jpg'),type:'jpeg',quality:85,fullPage:false,animations:'allow'});
   await page.locator('.ar-film-play').click();
   await page.waitForFunction(()=>document.querySelector('#ar-opening-video').paused);
@@ -62,8 +66,8 @@ async function fillEventEvidence(page,ids,decision){
   await page.waitForURL(/#home\/about$/);
   assert.ok(await page.locator('#about').isVisible());
   // Hash navigation recreates the home template; wait for the connected styled section.
-  const why=await (await page.waitForFunction(()=>{const el=document.querySelector('#about');if(!el?.isConnected||getComputedStyle(el).backgroundColor!=='rgb(16, 19, 33)')return false;return {bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,title:el.querySelector('#about-title')?.innerText,why:el.querySelector('.ar4-kicker')?.innerText,oldSkills:el.querySelectorAll('.skills li').length,width:el.getBoundingClientRect().width};})).jsonValue();
-  assert.equal(why.bg,'rgb(16, 19, 33)','Founder rationale must use deep cinematic background, not boxed white section');
+  const why=await (await page.waitForFunction(()=>{const el=document.querySelector('#about');if(!el?.isConnected||getComputedStyle(el).backgroundColor!=='rgb(16, 16, 16)')return false;return {bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,title:el.querySelector('#about-title')?.innerText,why:el.querySelector('.ar4-kicker')?.innerText,oldSkills:el.querySelectorAll('.skills li').length,width:el.getBoundingClientRect().width};})).jsonValue();
+  assert.equal(why.bg,'rgb(16, 16, 16)','Founder rationale uses the same charcoal as the homepage');
   assert.equal(why.border,'0px','Founder rationale must have no framed border');
   assert.match(why.title,/An alert doesn't/);
   assert.match(why.why,/Why I created The Alert Room/i);
