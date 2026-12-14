@@ -1,5 +1,5 @@
 /* Original November homepage palette, restored from centered-film-v4.css. Solid surfaces only; no animation, film, texture or parallel panels. */
-body[data-ar-route="home"]{--ar-canvas:#080A1A;--ar-paper:#151931;--ar-ink:#F9FAFF;--ar-muted:#C6CEE4;--ar-line:#3A4168;--ar-green:#B8B7FF;--ar-soft:#272F6D;--ar-violet:#BDC2FF;}
+body[data-ar-route="home"]{--ar-mint:#B8B7FF;--ar-canvas:#080A1A;--ar-paper:#151931;--ar-ink:#F9FAFF;--ar-muted:#C6CEE4;--ar-line:#3A4168;--ar-green:#B8B7FF;--ar-soft:#272F6D;--ar-violet:#BDC2FF;}
 body[data-ar-route="home"],body[data-ar-route="home"] #main,body[data-ar-route="home"] #view{background:var(--ar-canvas)!important;color:var(--ar-ink)!important}
 body[data-ar-route="home"] #view{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
 body[data-ar-route="home"] #view .ar-home{box-sizing:border-box;width:min(760px,calc(100% - 64px));margin:0 auto;padding:0 0 64px;font-family:Inter,system-ui,sans-serif;color:var(--ar-ink);text-align:left}
@@ -50,11 +50,11 @@ body[data-ar-route="home"] #view .ar-home{box-sizing:border-box;width:min(760px,
 #view .ar-home-card .ar-home-index{margin-bottom:8px}
 
 /* The original header, CTA and footer colors are scoped to Home only. */
-body[data-ar-route="home"] .nav-shell{background:#080A1A!important;border-color:#3A4168!important;color:#F9FAFF!important}
+html body[data-ar-route="home"]:not(:has(#ar-motion-stage)) .nav-shell{background:#080A1A!important;border-color:#3A4168!important;color:#F9FAFF!important}
 body[data-ar-route="home"] .nav-shell :is(.brand,.brand-word,.brand-dot,.top-links a,.site-back){color:#F7F8FF!important}
 body[data-ar-route="home"] .nav-shell .top-links a.active{color:#B8B7FF!important}
 body[data-ar-route="home"] .nav-shell .nav-cta{background:#F4F4FF!important;color:#12142F!important;border-color:#F4F4FF!important}
-body[data-ar-route="home"] .nav-shell.open .top-links{background:#151931!important;border-color:#3A4168!important}
+html body[data-ar-route="home"] .nav-shell.open .top-links{background:#151931!important;border-color:#3A4168!important}
 body[data-ar-route="home"] :focus-visible{outline-color:#BDC2FF!important}
 body[data-ar-route="home"] .footer{background:#080A1A!important;color:#F9FAFF!important;border-color:#3A4168!important}
 body[data-ar-route="home"] .footer :is(p,small,a,span,b){color:#C6CEE4!important}
