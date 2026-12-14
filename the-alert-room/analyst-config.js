@@ -1,3 +1,2 @@
-/* Public endpoint only. Server credentials never belong in this file.
-   Live generation awaits API billing and deployment of the secure service. */
-window.AR_HOSTED_ANALYST=Object.freeze({endpoint:''});
+/* Release gates. Never place server credentials here. External model code and hosted inference remain disabled pending isolated runtime review. */
+window.AR_HOSTED_ANALYST=Object.freeze({endpoint:'',onDeviceEnabled:false});
