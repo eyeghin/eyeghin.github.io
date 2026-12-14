@@ -30,10 +30,11 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await page.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0,'No film or decorative network on homepage');
   assert.equal(await page.locator('script[src*="home-film.js"]').count(),0);
   const homeStyle=await page.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect(),a=document.querySelector('.ar-home-actions').getBoundingClientRect(),nav=document.querySelector('.nav-shell'),card=document.querySelector('.ar-home-card');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(nav).backgroundColor,card:getComputedStyle(card).backgroundColor,heading:r.left+r.width/2,actions:a.left+a.width/2,center:innerWidth/2,align:getComputedStyle(document.querySelector('#home-title')).textAlign,overflow:document.documentElement.scrollWidth-innerWidth,cta:document.querySelector('.ar-home-primary').getBoundingClientRect().bottom,vh:innerHeight};});
-  assert.equal(homeStyle.canvas,'rgb(245, 245, 243)');
-  assert.equal(homeStyle.nav,'rgb(16, 16, 16)');
-  assert.equal(homeStyle.card,'rgb(255, 255, 255)');
+  assert.equal(homeStyle.canvas,'rgb(8, 10, 26)');
+  assert.equal(homeStyle.nav,'rgb(8, 10, 26)');
+  assert.equal(homeStyle.card,'rgb(21, 25, 49)');
   assert.equal(homeStyle.align,'center');
+  assert.equal(await page.locator('#home-title em').evaluate(el=>getComputedStyle(el).color),'rgb(184, 183, 255)');
   assert.ok(Math.abs(homeStyle.heading-homeStyle.center)<3&&Math.abs(homeStyle.actions-homeStyle.center)<3);
   assert.ok(homeStyle.overflow<=2&&homeStyle.cta<=homeStyle.vh);
   const singleColumn=await page.evaluate(()=>{const stacked=selector=>{const rows=[...document.querySelectorAll(selector)].map(e=>e.getBoundingClientRect());return rows.length>1&&rows.every((r,i)=>i===0||(Math.abs(r.left-rows[0].left)<2&&Math.abs(r.width-rows[0].width)<2&&r.top>=rows[i-1].bottom-1));};return {modules:stacked('.ar-home-grid[aria-label="Training resources"] a'),cases:stacked('.ar-home-cases a'),about:stacked('.ar-home-about>div'),actions:stacked('.ar-home-actions>a'),metrics:document.querySelector('.ar-home-metrics').children.length};});
@@ -42,7 +43,7 @@ async function fillEventEvidence(page,ids,decision){
 
   await page.screenshot({path:path.join(OUT,'00-opening-desktop.jpg'),type:'jpeg',quality:90,fullPage:false});
   await page.locator('.ar-home-primary').click();await page.waitForURL(/#workspace$/);await page.waitForSelector('#queue-body');
-  assert.equal(await page.locator('#view .console-main').evaluate(el=>getComputedStyle(el).backgroundColor),homeStyle.canvas,'Home matches investigation canvas');
+  assert.equal(await page.locator('#view .console-main').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 245, 243)','Homepage palette must not alter the investigation canvas');
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.locator('a[href="#home/about"]').first().click();await page.waitForURL(/#home\/about$/);await page.waitForSelector('#about-title');
   assert.match(await page.locator('#about-title').innerText(),/Built for better judgment/);
