@@ -134,10 +134,14 @@ jobs:
           npm audit --prefix "$RUNNER_TEMP/ar-release" --audit-level=high
           echo "NODE_PATH=$RUNNER_TEMP/ar-release/node_modules" >> "$GITHUB_ENV"
           node "$RUNNER_TEMP/ar-release/node_modules/playwright-core/cli.js" install --with-deps ${{ matrix.browser }}
-      - name: Serve static release candidate locally
+      - name: Serve static release candidate over loopback HTTPS
         run: |
-          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/alert-room-release-server.log 2>&1 &
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout "$RUNNER_TEMP/ar-key.pem" -out "$RUNNER_TEMP/ar-cert.pem" -subj "/CN=127.0.0.1" -addext "subjectAltName=IP:127.0.0.1"
+          AR_CERT="$RUNNER_TEMP/ar-cert.pem" AR_KEY="$RUNNER_TEMP/ar-key.pem" python3 -u -c 'import http.server, ssl, os; server=http.server.ThreadingHTTPServer(("127.0.0.1",8000),http.server.SimpleHTTPRequestHandler); ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.load_cert_chain(os.environ["AR_CERT"],os.environ["AR_KEY"]); server.socket=ctx.wrap_socket(server.socket,server_side=True); server.serve_forever()' > /tmp/alert-room-release-server.log 2>&1 &
           echo $! > /tmp/alert-room-release-server.pid
+          for i in $(seq 1 30); do if curl -kfsS https://127.0.0.1:8000/the-alert-room/ -o /dev/null; then break; fi; sleep 1; done
+          curl -kfsS https://127.0.0.1:8000/the-alert-room/ -o /dev/null
+          echo "AR_QA_BASE=https://127.0.0.1:8000/the-alert-room/" >> "$GITHUB_ENV"
       - name: Run release route and browser checks
         env:
           AR_BROWSER: ${{ matrix.browser }}
