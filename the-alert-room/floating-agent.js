@@ -15,7 +15,7 @@ function greetingText(){
 }
 function dismissGreeting(){
  clearTimeout(greetingTimer);greeting.classList.remove('is-visible');
- try{sessionStorage.setItem('ar-analyst-welcome-seen','1')}catch(e){}
+
 }
 function caseContext(id){
  const candidate=(window.AR_CASES||[]).find(x=>x.id===id);
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  panel.setAttribute('inert','');
  const part=decode(location.hash.replace(/^#/,'')).split('/');
  if(part[0]==='analyst'){setTimeout(()=>openAgent(part[1]||''),180);return}
- let seen=false;try{seen=sessionStorage.getItem('ar-analyst-welcome-seen')==='1'}catch(e){}
+
  // The assistant opens only when requested. No unsolicited popup.
 });
 window.AlertRoomAgent={open:openAgent,close:closeAgent,isOpen:()=>open};
