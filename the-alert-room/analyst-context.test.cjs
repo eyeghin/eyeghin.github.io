@@ -27,3 +27,12 @@ test('real local case coach computes totals, retrieves exact transaction and doc
 test('case coach computes a different answer for different cases, and scope totals match independently',()=>{
  for(const c of window.AR_CASES){const s=context.snapshot(c.id),answer=coach.respond('Total alert credits and debits',JSON.stringify(s));assert.ok(answer.includes(c.id));const fmt=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});for(const dir of ['Credit','Debit'])assert.ok(answer.includes(fmt(c.transactions.filter(t=>t.scope==='alert'&&t.direction===dir).reduce((n,t)=>n+t.amount,0))),c.id);}
 });
+
+test('Analyst follow-ups honor the new ledger scope and short educational topics',()=>{
+ const shared=JSON.stringify(context.snapshot('AR-3002'));
+ const question=coach.followUp('What about historical transactions?','Total alert credits and debits');
+ assert.match(coach.respond(question,shared),/history scope: 15 records/);
+ assert.equal(coach.followUp('What about supporting documents?','Total alert credits and debits'),'What about supporting documents?');
+ assert.match(coach.respond('What is CDD?',''),/CDD establishes expected activity and risk/);
+ assert.match(coach.respond('What does QA assess?',''),/QA checks whether your decision follows from the evidence/);
+});
