@@ -230,3 +230,13 @@ html body[data-ar-route] .nav-shell .top-links a.active{color:var(--ar-mint)!imp
 #view .ar-performance-privacy p{font-size:13px;line-height:1.6}
 body[data-ar-route="progress"] #view .metric-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:760px){#view .ar-performance-grid{grid-template-columns:1fr}body[data-ar-route="progress"] #view .metric-strip{grid-template-columns:repeat(2,minmax(0,1fr))}#view .ar-performance-filter-row .tool-actions{width:100%}}
+
+/* Release QA: axe findings 2026-12-14. Override inherited legacy colors on dark surfaces. */
+body[data-ar-route="home"] #view #ar-film-home .ar-premiere-kicker{color:#7cffc4!important}
+body[data-ar-route="home"] #view #ar-film-home #home-title{color:#f5f4f1!important}
+body[data-ar-route="home"] #view #ar-film-home #home-title em{color:#7cffc4!important}
+body[data-ar-route="home"] #view #ar-film-home .ar-premiere-deck{color:#c0c1c2!important}
+body[data-ar-route="home"] #view #ar-film-home .ar-premiere-fine{color:#b9b9b9!important}
+body[data-ar-route] #ag-launcher > .ag-avatar{background:#101010!important;color:#7cffc4!important}
+#view #queue-count{color:#515955!important}
+body[data-ar-route="home"] #view #ar-film-home :focus-visible{outline-color:#7cffc4!important}
