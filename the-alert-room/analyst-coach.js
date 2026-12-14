@@ -58,12 +58,28 @@ function caseQuery(q,c){
  }
  return '';
 }
+function followUp(input,previous){
+ const q=plain(input),p=plain(previous);
+ if(!p||!/^(and\b|what about\b|how about\b|why\b|explain more\b|tell me more\b|what else\b)/i.test(q))return q;
+ // Keep a requested follow-up's own scope and subject rather than concatenating
+ // earlier keywords (which could incorrectly select the earlier alert window).
+ const scope=/\b(history|historical|baseline|prior)\b/i.test(q)?'historical':/\b(alert|trigger|recent)\b/i.test(q)?'alert':/\b(history|historical|baseline|prior)\b/i.test(p)?'historical':/\b(alert|trigger|recent)\b/i.test(p)?'alert':'';
+ if(/\b(total|sum|balance|net|credit|debit|how much|how many)\b/i.test(p)&&/\b(history|historical|baseline|prior|alert|trigger|recent)\b/i.test(q)&&!/\b(document|counterpart|beneficiar|transaction id|timeline)\b/i.test(q))return 'Total credits and debits for '+scope+' transactions';
+ if(/^(why|explain more|tell me more|what else)[?.!\s]*$/i.test(q))return 'Explain the next investigative step for '+p.slice(0,250);
+ return q;
+}
 function respond(input,shared){
  const q=plain(input).slice(0,3000),lower=q.toLowerCase(),c=parse(shared),a=c?summarize(c):null;
  if(c){const result=caseQuery(q,c);if(result)return result+'\n\nCalculated from the fictional ledger.';}
  let opening='';
  if(/^(hi|hello|hey|yo|help|what can you do)\W*$/i.test(q)){
   opening='I can help investigate fictional alerts, choose evidence, challenge a rationale and structure a neutral case narrative. Try “What should I review first?” or attach a fictional case for exact transaction IDs.';
+ }else if(/\b(kyc|cdd|edd|cip|beneficial ownership|customer due diligence)\b/i.test(lower)){
+  opening='KYC establishes who the customer is. CDD establishes expected activity and risk; EDD adds proportionate review for higher-risk situations. Start with the customer profile, identity and ownership evidence, then investigate specific discrepancies. Use the Academy for current U.S. bank-focused references.';
+ }else if(/\b(qa|quality assurance|quality review)\b/i.test(lower)){
+  opening='QA checks whether your decision follows from the evidence: accurate amounts and dates, relevant ledger IDs, source records, chronological coverage, and a justified next step. A matching disposition alone does not earn a pass.';
+ }else if(/\b(thank you|thanks|appreciate it)\b/i.test(lower)&&q.length<40){
+  return 'You’re welcome. Ask me about another transaction or the next step whenever you need.';
  }else if(/sanction|ofac|watchlist|screening|pep\b/i.test(lower)){
   opening='Sanctions screening: a preliminary name hit is not a confirmed match. Compare full name, date of birth, entity details and other relevant identifiers using permitted sources. Record discrepancies and escalate by policy. This lab does not access live sanctions lists.';
  }else if(/structur|threshold|reporting limit/i.test(lower)){
@@ -100,5 +116,5 @@ function respond(input,shared){
  '\n4. Document a neutral disposition and request training QA.'+
  '\n\n';
 }
-window.AR_CASE_COACH=Object.freeze({respond,mode:'deterministic-case-coach',usesNetwork:false});
+window.AR_CASE_COACH=Object.freeze({respond,followUp,mode:'deterministic-case-coach',usesNetwork:false});
 })();
