@@ -64,10 +64,10 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     await page.locator('#analyst-input').fill('Total alert credits and debits');await page.locator('#analyst-send').click();await page.waitForSelector('.analyst-message.coach');
     assert.match(await page.locator('.analyst-message.coach').last().innerText(),/AR-3002/);await page.locator('#ag-close').click();
   });
-  await check('responsive mobile routes, exports and reduced-motion poster',async()=>{
+  await check('responsive mobile routes, exports and clean homepage',async()=>{
     await page.setViewportSize({width:390,height:844});
     for(const route of ['home','learn','lesson/foundations-0','workspace','case/AR-3002/ledger','case/AR-3002/workpaper','sar-lab','qa','progress','privacy'])await visit(route,false);
-    await visit('home',false);assert.equal(await page.locator('#ar-opening-video').evaluate(v=>v.paused&&!v.getAttribute('src')),true);
+    await visit('home',false);assert.equal(await page.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0);assert.equal(await page.locator('#view').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 245, 243)');assert.ok(await page.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<3;}));
     await page.screenshot({path:path.join(OUT,name+'-home-mobile.jpg'),type:'jpeg',quality:80});
     await visit('progress',false);for(const fmt of ['pdf','csv']){const dl=page.waitForEvent('download');await page.locator('[data-performance-export="'+fmt+'"]').click();const file=await dl,body=fs.readFileSync(await file.path(),'utf8');assert.ok(fmt==='pdf'?body.startsWith('%PDF-1.4'):body.includes('record_type'));}
     await page.screenshot({path:path.join(OUT,name+'-progress-mobile.jpg'),type:'jpeg',quality:80});
@@ -102,7 +102,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     const fresh=await browser.newContext({ignoreHTTPSErrors:BASE.startsWith('https://127.0.0.1:'),viewport:{width:1440,height:900},reducedMotion:'reduce'});const p=await fresh.newPage();let localBytes=0;const pending=[];
     p.on('response',r=>{if(r.url().startsWith(BASE)&&r.ok())pending.push(r.body().then(b=>{localBytes+=b.length}).catch(()=>{}));});
     const start=Date.now();await p.goto(BASE+'#home',{waitUntil:'load'});await p.waitForSelector('#home-title');await Promise.allSettled(pending);
-    report.performance={localBytes,loadMs:Date.now()-start,navigation:await p.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:n?.domContentLoadedEventEnd,loadEventMs:n?.loadEventEnd}}),budgetBytes:1500000,budgetMs:15000,scope:'cold local runner, decoded same-origin response bodies; excludes optional film and external fonts'};
+    report.performance={localBytes,loadMs:Date.now()-start,navigation:await p.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:n?.domContentLoadedEventEnd,loadEventMs:n?.loadEventEnd}}),budgetBytes:1500000,budgetMs:15000,scope:'cold local runner, decoded same-origin response bodies; excludes external fonts; no film'};
     assert.ok(localBytes<=1500000,'Initial resources exceed 1.5 MB');assert.ok(report.performance.loadMs<=15000,'Cold load exceeds 15s CI guardrail');
     await p.screenshot({path:path.join(OUT,name+'-home-desktop.jpg'),type:'jpeg',quality:80});await fresh.close();
   });
