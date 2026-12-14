@@ -327,7 +327,7 @@ html body[data-ar-route] .footer-bottom{border-color:var(--ar-line)!important}
 html body[data-ar-route] #ag-launcher,html body[data-ar-route] #ag-launcher .ag-avatar{background:var(--ar-paper)!important;color:var(--ar-violet)!important;border-color:var(--ar-line)!important}
 html body[data-ar-route] #analyst-drawer{background:var(--ar-paper)!important;border-color:var(--ar-line)!important;color:var(--ar-ink)!important}
 html body[data-ar-route] #analyst-drawer :is(.ag-drawer-header,.ag-conversation,.ag-chat,.analyst-welcome,.analyst-bubble,.analyst-message,.analyst-message .content,.ag-context,.ag-compose,.ag-composer-foot,.ag-compose form,.ag-quick button){background:var(--ar-paper)!important;color:var(--ar-ink)!important;border-color:var(--ar-line)!important}
-html body[data-ar-route] #analyst-drawer .ag-drawer-header{background:var(--ar-canvas)!important;border-bottom:1px solid var(--ar-line)!important}
+html body[data-ar-route] #analyst-drawer .ag-drawer-header.ag-drawer-header{background:var(--ar-canvas)!important;border-bottom:1px solid var(--ar-line)!important}
 html body[data-ar-route] #analyst-drawer .ag-drawer-header .ag-avatar{background:var(--ar-violet)!important;color:#0D1023!important}
 html body[data-ar-route] #analyst-drawer :is(.ag-drawer-header p,.analyst-welcome p,.analyst-message .who,.ag-disclosure,.ag-composer-foot,#analyst-clear,label){color:var(--ar-muted)!important}
 html body[data-ar-route] #analyst-drawer :is(.analyst-welcome-mark,.analyst-welcome-mark span){color:var(--ar-violet)!important}
