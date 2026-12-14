@@ -50,8 +50,8 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     for(const route of ['home','learn','workspace','case/AR-3002/ledger','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
       await visit(route,false);
       const x=await page.evaluate(()=>{const n=document.querySelector('.nav-shell'),h=document.querySelector('#view h1');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(n).backgroundColor,height:Math.round(n.getBoundingClientRect().height),font:getComputedStyle(h).fontSize,text:getComputedStyle(h).color,link:getComputedStyle(document.querySelector('.top-links a')).fontSize};});
-      samples.push({route,...x});assert.equal(x.canvas,'rgb(8, 10, 26)',route);assert.equal(x.nav,'rgb(8, 10, 26)',route);assert.equal(x.height,72,route);assert.equal(x.text,'rgb(249, 250, 255)',route);
-      assert.equal(x.font,samples[0].font,route+' heading scale');assert.equal(x.link,samples[0].link,route+' nav font');
+      samples.push({route,...x});assert.equal(x.canvas,'rgb(255, 255, 255)',route);assert.equal(x.nav,'rgb(255, 255, 255)',route);assert.equal(x.height,80,route);assert.equal(x.text,'rgb(16, 29, 52)',route);
+      assert.equal(x.font,samples[0].font,route+' heading scale');assert.equal(x.link,samples[0].link,route+' nav font');assert.ok(parseFloat(x.font)>=36,route+' readable heading');assert.ok(parseFloat(x.link)>=16,route+' readable navigation');
       if(['home','learn','workspace','case/AR-3002/ledger','qa','progress'].includes(route))await page.screenshot({path:path.join(OUT,name+'-theme-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
     }
     report.theme=samples;
@@ -78,7 +78,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
   await check('responsive mobile routes, exports and clean homepage',async()=>{
     await page.setViewportSize({width:390,height:844});
     for(const route of ['home','learn','lesson/foundations-0','workspace','case/AR-3002/ledger','case/AR-3002/workpaper','sar-lab','qa','progress','privacy'])await visit(route,false);
-    await visit('home',false);assert.equal(await page.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0);assert.equal(await page.locator('#view').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(8, 10, 26)');assert.ok(await page.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<3;}));
+    await visit('home',false);assert.equal(await page.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0);assert.equal(await page.locator('#view').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');assert.ok(await page.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<3;}));
     await page.screenshot({path:path.join(OUT,name+'-home-mobile.jpg'),type:'jpeg',quality:80});
     await visit('progress',false);for(const fmt of ['pdf','csv']){const dl=page.waitForEvent('download');await page.locator('[data-performance-export="'+fmt+'"]').click();const file=await dl,body=fs.readFileSync(await file.path(),'utf8');assert.ok(fmt==='pdf'?body.startsWith('%PDF-1.4'):body.includes('record_type'));}
     await page.screenshot({path:path.join(OUT,name+'-progress-mobile.jpg'),type:'jpeg',quality:80});
