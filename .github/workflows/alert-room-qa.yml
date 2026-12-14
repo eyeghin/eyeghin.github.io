@@ -19,18 +19,36 @@ on:
       - "the-alert-room/cinema.js"
       - "the-alert-room/cinema.css"
       - "the-alert-room/analyst.js"
+      - "the-alert-room/analyst-context.js"
+      - "the-alert-room/analyst-context.test.cjs"
+      - "the-alert-room/analyst-coach.js"
+      - "the-alert-room/analyst-ondevice.js"
       - "the-alert-room/analyst-config.js"
       - "analyst-worker/**"
       - "the-alert-room/floating-agent.js"
       - "the-alert-room/floating-agent.css"
       - "the-alert-room/analyst.css"
+      - "package.json"
+      - "package-lock.json"
+      - "the-alert-room/storage-guard.js"
+      - "the-alert-room/storage-guard.test.cjs"
       - "the-alert-room/data.js"
+      - "the-alert-room/performance.js"
+      - "the-alert-room/performance.test.cjs"
+      - "the-alert-room/academy-curriculum.js"
+      - "the-alert-room/sar-lab.js"
+      - "the-alert-room/academy.test.cjs"
+      - "the-alert-room/qa-engine.js"
+      - "the-alert-room/qa-engine.test.cjs"
+      - "the-alert-room/data-integrity.test.cjs"
       - "the-alert-room/index.html"
       - "the-alert-room/browser-qa.cjs"
       - ".github/workflows/alert-room-qa.yml"
   workflow_dispatch:
   pull_request:
     paths:
+      - "package.json"
+      - "package-lock.json"
       - "the-alert-room/**"
       - "analyst-worker/**"
       - ".github/workflows/alert-room-qa.yml"
@@ -49,8 +67,33 @@ jobs:
         id: chrome
         with:
           chrome-version: stable
-      - name: Install browser testing library
-        run: npm install --no-save playwright-core
+      - name: Audit application dependencies and install pinned browser testing library
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          mkdir -p "$RUNNER_TEMP/ar-browser"
+          npm install --prefix "$RUNNER_TEMP/ar-browser" --ignore-scripts --save-exact playwright-core@1.66.0
+          npm audit --prefix "$RUNNER_TEMP/ar-browser" --audit-level=high
+          echo "NODE_PATH=$RUNNER_TEMP/ar-browser/node_modules" >> "$GITHUB_ENV"
+      - name: Validate synthetic ledger integrity
+        run: node --test the-alert-room/data-integrity.test.cjs
+      - name: Validate evidence QA scoring
+        run: node --test the-alert-room/qa-engine.test.cjs
+      - name: Verify case-aware local analysis and context
+        run: node --test the-alert-room/analyst-context.test.cjs
+      - name: Validate Academy and SAR practice assessments
+        run: node --test the-alert-room/academy.test.cjs
+      - name: Validate performance analytics and render sample PDF
+        run: |
+          AR_REPORT_FIXTURE=/tmp/alert-room-performance.pdf node --test the-alert-room/performance.test.cjs
+          mkdir -p visual-qa
+          if ! command -v pdftoppm >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
+          pdfinfo /tmp/alert-room-performance.pdf
+          pdftotext /tmp/alert-room-performance.pdf /tmp/alert-room-performance.txt
+          grep -q "81.7/100" /tmp/alert-room-performance.txt
+          pdftoppm -r 120 -jpeg /tmp/alert-room-performance.pdf visual-qa/performance-report
+      - name: Validate browser storage security
+        run: node --test the-alert-room/storage-guard.test.cjs
       - name: Check hosted service boundaries
         run: node --test analyst-worker/server.test.mjs
       - name: Serve static site
@@ -70,3 +113,43 @@ jobs:
           if-no-files-found: ignore
 
 
+
+  release-matrix:
+    name: Release checks (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned isolated release QA tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/ar-release"
+          npm install --prefix "$RUNNER_TEMP/ar-release" --ignore-scripts --save-exact playwright-core@1.66.0 axe-core@4.10.3
+          npm audit --prefix "$RUNNER_TEMP/ar-release" --audit-level=high
+          echo "NODE_PATH=$RUNNER_TEMP/ar-release/node_modules" >> "$GITHUB_ENV"
+          node "$RUNNER_TEMP/ar-release/node_modules/playwright-core/cli.js" install --with-deps ${{ matrix.browser }}
+      - name: Serve static release candidate over loopback HTTPS
+        run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout "$RUNNER_TEMP/ar-key.pem" -out "$RUNNER_TEMP/ar-cert.pem" -subj "/CN=127.0.0.1" -addext "subjectAltName=IP:127.0.0.1"
+          AR_CERT="$RUNNER_TEMP/ar-cert.pem" AR_KEY="$RUNNER_TEMP/ar-key.pem" python3 -u -c 'import http.server, ssl, os; server=http.server.ThreadingHTTPServer(("127.0.0.1",8000),http.server.SimpleHTTPRequestHandler); ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.load_cert_chain(os.environ["AR_CERT"],os.environ["AR_KEY"]); server.socket=ctx.wrap_socket(server.socket,server_side=True); server.serve_forever()' > /tmp/alert-room-release-server.log 2>&1 &
+          echo $! > /tmp/alert-room-release-server.pid
+          for i in $(seq 1 30); do if curl -kfsS https://127.0.0.1:8000/the-alert-room/ -o /dev/null; then break; fi; sleep 1; done
+          curl -kfsS https://127.0.0.1:8000/the-alert-room/ -o /dev/null
+          echo "AR_QA_BASE=https://127.0.0.1:8000/the-alert-room/" >> "$GITHUB_ENV"
+      - name: Run release route and browser checks
+        env:
+          AR_BROWSER: ${{ matrix.browser }}
+        run: node the-alert-room/release-qa.cjs
+      - name: Upload release audit reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alert-room-release-${{ matrix.browser }}
+          path: release-qa/
+          if-no-files-found: warn

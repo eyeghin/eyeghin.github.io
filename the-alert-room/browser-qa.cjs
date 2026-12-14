@@ -3,6 +3,18 @@ const {chromium}=require('playwright-core');
 const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
 const BASE='http://127.0.0.1:8000/the-alert-room/';const OUT=path.join(__dirname,'../visual-qa');
 fs.mkdirSync(OUT,{recursive:true});
+async function fillEventEvidence(page,ids,decision){
+ const values=await page.evaluate(ids=>{
+   const c=window.AR_CASES.find(x=>x.id==='AR-3002'),a=c.transactions.filter(t=>t.scope==='alert');
+   return {claims:c.transactions.filter(t=>ids.includes(t.id)).map(t=>[t.id,t.date,t.amount,t.direction].join(' | ')).join('\n'),sourceRefs:c.documents.map(x=>x.id).join(' '),group0:String(a.filter(t=>t.note==='Ticket order').reduce((n,t)=>n+t.amount,0)),group1:String(a.filter(t=>t.direction==='Debit').reduce((n,t)=>n+t.amount,0))};
+ },ids);
+ for(const [key,value] of Object.entries(values))await page.locator('[data-case-field="'+key+'"]').fill(value);
+ await page.locator('[data-case-field="assessment"]').selectOption('reconciled');
+ await page.locator('[data-case-field="gap"]').selectOption('verification');
+ await page.locator('[data-case-field="nextAction"]').selectOption(decision);
+ await page.locator('[data-case-field="rationale"]').fill('The supplied ticket and expense records reconcile the ledger entries '+ids.join(', ')+'; the event explanation is supported, although independent verification is still a limitation.');
+ await page.locator('[data-case-field="rfi"]').fill('Confirm the event register and venue invoice independently and reassess any discrepancies.');
+}
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',args:['--no-sandbox']});const errors=[];
  const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
@@ -10,63 +22,47 @@ fs.mkdirSync(OUT,{recursive:true});
  page.on('console',m=>{if(m.type()==='error')errors.push('CONSOLE: '+m.text())});
  try{
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
-  await page.waitForFunction(()=>document.querySelector('#ar-motion-stage')?.dataset.ar3Mounted==='true');
-  assert.equal(await page.locator('video').count(),0,'Animated intro must not use video player');
-  assert.equal(await page.locator('#ar-motion-stage .ar3-intro').count(),1,'Film-like fullscreen intro exists');
-  assert.equal(await page.locator('#ar-motion-stage canvas').count(),1,'Intro network is original Canvas animation');
-  assert.equal(await page.locator('h1').count(),1);
-  assert.equal((await page.locator('#home-title').innerText()).replace(/\s+/g,' ').trim(),'FOLLOW THE MONEY.');
+  const film=page.locator('#ar-opening-video');
+  await film.waitFor();
+  await page.waitForFunction(()=>{const v=document.querySelector('#ar-opening-video');return v?.readyState>=2&&!v.paused&&v.currentTime>.15});
+  const media=await film.evaluate(v=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration,muted:v.muted,inline:v.playsInline,current:v.currentTime}));
+  assert.equal(media.width,1280);assert.equal(media.height,720);
+  assert.ok(Math.abs(media.duration-12)<.2,'Actual original twelve-second MP4');
+  assert.ok(media.muted&&media.inline,'Autoplay is silent and inline');
+  await page.waitForFunction(old=>document.querySelector('#ar-opening-video').currentTime>old+.2,media.current);
+  assert.equal(await page.locator('#view h1').count(),1);
+  assert.match((await page.locator('#home-title').innerText()).replace(/\s+/g,' '),/Follow the money\./i);
   assert.equal(await page.locator('.resource-links a').count(),3);
   assert.equal(await page.locator('.case-grid article').count(),3);
-  const heroMetrics=await page.locator('#ar-motion-stage').evaluate(el=>({
-    width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,
-    viewportWidth:innerWidth,viewportHeight:innerHeight
-  }));
-  assert.ok(Math.abs(heroMetrics.width-heroMetrics.viewportWidth)<2,'Cinematic intro must fill screen width');
-  assert.ok(Math.abs(heroMetrics.height-heroMetrics.viewportHeight)<3,'Cinematic intro must fill screen height');
-  assert.equal(await page.locator('.ar3-art-svg').count(),1,'Massive sculptural object is installed');
-  assert.equal(await page.locator('#ar-motion-stage .ar-account').count(),0,'No old floating account frames');
-  assert.notEqual(await page.locator('#home-title .ar3-headline-not-here').count(),1);
-  const brand=await page.locator('#ar-motion-stage').evaluate(el=>({
-    bg:getComputedStyle(el).backgroundColor,
-    cta:getComputedStyle(el.querySelector('.ar3-primary')).backgroundColor
-  }));
-  assert.equal(brand.bg,'rgb(8, 10, 26)','Midnight stage must be visibly different from old white split layout');
-  assert.equal(brand.cta,'rgb(248, 248, 255)','Light CTA must have sufficient contrast against midnight stage');
-  assert.equal(await page.locator('#ar-motion-stage .ar6-ledger-scene').count(),1,'A real AML transfer diagram must animate behind the centered titles');
-  assert.equal(await page.locator('#ar-motion-stage .ar6-skip').count(),1,'Visitors can skip the cinematic intro');
-  assert.equal(await page.locator('.ar3-intro').getAttribute('aria-hidden'),null,'Skip button cannot be hidden from screen readers');
-  assert.doesNotMatch(await page.locator('.ar3-film-top').innerText(),/OPENING SCENE|ORIGINAL CINEMATIC/i);
-  await page.waitForTimeout(3100);
-  const introCenter=await page.locator('.ar3-film-title').evaluate(el=>{
-    const r=el.getBoundingClientRect();
-    const lines=[...el.querySelectorAll('span')].map(n=>n.getBoundingClientRect());
-    return {cx:r.x+r.width/2,viewport:innerWidth,gap:lines[1].top-lines[0].bottom};
-  });
-  assert.ok(Math.abs(introCenter.cx-introCenter.viewport/2)<12,'Film titles must be horizontally centered');
-  assert.ok(introCenter.gap>=-3,'Film title lines must not overlap');
+  const geometry=await page.evaluate(()=>{const f=document.querySelector('.ar-film-screen').getBoundingClientRect(),a=document.querySelector('.ar-premiere-primary').getBoundingClientRect();return {w:f.width,h:f.height,ctaTop:a.top,ctaBottom:a.bottom,vh:innerHeight,sw:document.documentElement.scrollWidth,vw:innerWidth};});
+  assert.ok(Math.abs(geometry.w/geometry.h-16/9)<.05,'Original film aspect ratio retained');
+  assert.ok(geometry.ctaTop>=0&&geometry.ctaBottom<geometry.vh,'Investigation CTA available while film plays');
+  assert.ok(geometry.sw<=geometry.vw+2,'No desktop overflow');
   await page.screenshot({path:path.join(OUT,'00-opening-desktop.jpg'),type:'jpeg',quality:85,fullPage:false,animations:'allow'});
-  await page.locator('.ar6-skip').click();
-  assert.equal(await page.locator('#ar-motion-stage').getAttribute('data-ar3-ready'),'true','Skip intro must reveal the homepage immediately');
-  assert.ok(await page.locator('#home-title').isVisible(),'Skip intro reveals the centered headline');
-  const finale=await page.locator('#home-title').evaluate(el=>{
-    const r=el.getBoundingClientRect();const spans=[...el.querySelectorAll('span')].map(n=>n.getBoundingClientRect());
-    return {cx:r.x+r.width/2,vw:innerWidth,gap:spans[1].top-spans[0].bottom};
-  });
-  assert.ok(Math.abs(finale.cx-finale.vw/2)<12,'Settled home title must also be centered');
-  assert.ok(finale.gap>=-3,'Settled home title must not collide');
+  await page.locator('.ar-film-play').click();
+  await page.waitForFunction(()=>document.querySelector('#ar-opening-video').paused);
+  const paused=await film.evaluate(v=>v.currentTime);
+  await page.waitForTimeout(500);assert.equal(await film.evaluate(v=>v.currentTime),paused,'Pause holds frame');
+  await page.locator('.ar-film-seek').evaluate(el=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(()=>Math.abs(document.querySelector('#ar-opening-video').currentTime-5)<.2);
+  await page.locator('[data-film-chapter="2"]').click();
+  await page.waitForFunction(()=>Math.abs(document.querySelector('#ar-opening-video').currentTime-8)<.2);
+  assert.equal(await page.locator('[data-film-chapter="2"]').getAttribute('aria-pressed'),'true');
+  await page.locator('.ar-film-play').click();
+  await page.waitForFunction(()=>document.querySelector('#ar-opening-video').currentTime>8.2);
+  await page.locator('.ar-film-skip').click();
+  assert.equal(await film.evaluate(v=>v.paused),true);
+  assert.equal(await page.locator('#home-title').evaluate(el=>el===document.activeElement),true,'Skip moves focus to heading');
+  assert.ok(await page.locator('.ar-premiere-primary').isVisible());
+  await page.locator('.ar-premiere-primary').click();
+  await page.waitForURL(/#workspace$/);await page.waitForSelector('#queue-body');
+  assert.equal(await page.locator('video').count(),0,'Leaving homepage disposes film');
+  await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.locator('a[href="#home/about"]').first().click();
   await page.waitForURL(/#home\/about$/);
   assert.ok(await page.locator('#about').isVisible());
-
-  const why=await page.locator('#about').evaluate(el=>({
-    bg:getComputedStyle(el).backgroundColor,
-    border:getComputedStyle(el).borderTopWidth,
-    title:el.querySelector('#about-title')?.innerText,
-    why:el.querySelector('.ar4-kicker')?.innerText,
-    oldSkills:el.querySelectorAll('.skills li').length,
-    width:el.getBoundingClientRect().width
-  }));
+  // Hash navigation recreates the home template; wait for the connected styled section.
+  const why=await (await page.waitForFunction(()=>{const el=document.querySelector('#about');if(!el?.isConnected||getComputedStyle(el).backgroundColor!=='rgb(16, 19, 33)')return false;return {bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,title:el.querySelector('#about-title')?.innerText,why:el.querySelector('.ar4-kicker')?.innerText,oldSkills:el.querySelectorAll('.skills li').length,width:el.getBoundingClientRect().width};})).jsonValue();
   assert.equal(why.bg,'rgb(16, 19, 33)','Founder rationale must use deep cinematic background, not boxed white section');
   assert.equal(why.border,'0px','Founder rationale must have no framed border');
   assert.match(why.title,/An alert doesn't/);
@@ -126,10 +122,56 @@ fs.mkdirSync(OUT,{recursive:true});
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.evaluate(()=>window.scrollTo(0,0));
   assert.equal(await page.evaluate(()=>Math.round(window.scrollY)),0,'Home must start at the full-screen cinematic opening');
-  await page.waitForFunction(()=>document.querySelector('#ar-motion-stage')?.dataset.ar3Ready==='true',{timeout:12000});
+  await page.waitForSelector('#ar-film-home');
+  assert.ok(await page.locator('.ar-premiere-primary').isVisible());
   await page.screenshot({path:path.join(OUT,'01-home-desktop.jpg'),type:'jpeg',quality:90,fullPage:false,animations:'disabled'});
   await page.locator('.skip').focus();await page.keyboard.press('Enter');
   assert.match(page.url(),/#home$/);assert.equal(await page.locator('#main').evaluate(el=>el===document.activeElement),true);
+  // Shared product system must be installed, not just present in source.
+  await page.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+  await page.waitForSelector('.ar-product-shell');
+  const product=await page.evaluate(()=>({route:document.body.dataset.arRoute,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,rail:getComputedStyle(document.querySelector('.ops-rail-link.active')).backgroundColor,card:getComputedStyle(document.querySelector('.ops-table-frame')).borderTopLeftRadius,overflow:document.documentElement.scrollWidth-innerWidth}));
+  assert.equal(product.route,'workspace');assert.equal(product.nav,'rgb(16, 16, 16)');assert.equal(product.rail,'rgb(226, 248, 236)');assert.equal(product.card,'14px');assert.ok(product.overflow<=2);
+  await page.goto(BASE+'#case/AR-3002/ledger',{waitUntil:'networkidle'});
+  await page.waitForSelector('.ar-ledger-table');
+  assert.equal(await page.locator('.ar-tx-row[data-scope="alert"]').count(),9);
+  assert.equal(await page.locator('.ar-tx-row[data-scope="history"]').count(),15);
+  assert.equal(await page.locator('.ar-ledger-scroll').getAttribute('tabindex'),'0');
+  assert.equal(await page.locator('.ar-credit').first().evaluate(el=>getComputedStyle(el).color),'rgb(7, 93, 67)');
+  assert.equal(await page.locator('.ar-debit').first().evaluate(el=>getComputedStyle(el).color),'rgb(160, 45, 56)');
+  await page.goto(BASE+'#learn',{waitUntil:'networkidle'});
+  await page.waitForSelector('.ar-module-track');
+  assert.equal(await page.locator('.ar-module-track').count(),6);
+  assert.ok(await page.locator('.ar-module-track i').first().evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(7, 93, 67)'));
+  assert.equal(await page.locator('.ar-level').count(),6);
+  await page.goto(BASE+'#lesson/kyc-4',{waitUntil:'networkidle'});
+  assert.match(await page.locator('#view').innerText(),/February 13, 2026/);
+  assert.ok(await page.locator('.ar-academy-sources a').count()>=2);
+  await page.goto(BASE+'#sar-lab',{waitUntil:'networkidle'});
+  await page.waitForSelector('#sar-practice-form');
+  assert.equal(await page.locator('input[name=ids]').count(),9);
+  const lab=await page.evaluate(()=>window.AR_SAR_LAB.scenario());
+  for(const [name,value] of Object.entries({subject:lab.customer,first:lab.first,last:lab.last,incoming:'1',outgoing:String(lab.outgoing),due:lab.due,narrative:'The fictional customer received third party funds including '+lab.incomingIds[0]+' and sent settlement funds including '+lab.outgoingIds[0]+'. Commercial purpose remains unresolved because supporting records are incomplete. Refer the material facts for authorized review without asserting criminal intent.'}))await page.locator('[name="'+name+'"]').fill(value);
+  for(const id of lab.requiredIds)await page.locator('input[name=ids][value="'+id+'"]').check();
+  for(const d of lab.documents)await page.locator('input[name=docs][value="'+d.id+'"]').check();
+  await page.locator('[name=decision]').selectOption('refer');
+  await page.locator('[name=followup]').selectOption('confidential');
+  await page.locator('[name=attest]').check();
+  await page.locator('#sar-practice-form button[type=submit]').click();
+  await page.waitForSelector('#sar-result');
+  assert.match(await page.locator('#sar-result').innerText(),/8 \/ 9/);
+  await page.locator('[name=incoming]').fill(String(lab.incoming));
+  await page.locator('[name=attest]').check();
+  await page.locator('#sar-practice-form button[type=submit]').click();
+  assert.match(await page.locator('#sar-result').innerText(),/9 \/ 9/);
+  await page.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.match(await page.locator('.metric').filter({hasText:'SAR / LATEST'}).innerText(),/9\/9/);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('tar-public-release-v2')),null);
+  await page.goto(BASE+'#sar-lab',{waitUntil:'networkidle'});
+  await page.screenshot({path:path.join(OUT,'22-sar-training-desktop.jpg'),type:'jpeg',quality:85,fullPage:true});
+  await page.locator('[data-sar-reset]').click();
+  assert.equal(await page.locator('[name=narrative]').inputValue(),'');
+
   const pages=[
    ['learn','.learning-grid .learning-tile',6],
    ['quiz','.quiz-card',1],
@@ -176,13 +218,13 @@ fs.mkdirSync(OUT,{recursive:true});
   await page.waitForSelector('#analyst-drawer.is-open',{timeout:10000});
   await page.waitForSelector('#analyst-input',{timeout:10000});
   assert.ok(await page.locator('#analyst-messages').isVisible(),'Interactive chat messages must be visible');
-  await page.locator('.ag-site-guide summary').click();
-  await page.locator('[data-site-guide="2"]').click();
-  assert.match(await page.locator('#analyst-messages').innerText(),/PRACTICE GUIDE \/ PREWRITTEN/);
+  await page.locator('#analyst-input').fill('What does QA assess?');await page.locator('#analyst-send').click();
+  await page.waitForSelector('.analyst-message.coach');
+  assert.match(await page.locator('.analyst-message.coach .who').innerText(),/^ANALYST$/);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#ag-launcher').evaluate(el=>el===document.activeElement),true,'Escape returns focus');
   await page.locator('#ag-launcher').click();
-  assert.ok(!(await page.locator('#analyst-messages').innerText()).includes('PREWRITTEN'),'Close must discard conversation');
+  assert.equal(await page.locator('.analyst-message').count(),0,'Close must discard conversation');
   await page.locator('#ag-close').click();
   assert.equal(await page.locator('#analyst-drawer.is-open').count(),0,'Agent must close without route change');
   await page.locator('a[href="#analyst"]').first().click();
@@ -191,15 +233,19 @@ fs.mkdirSync(OUT,{recursive:true});
   assert.equal(await page.locator('a[href="./resources.html"]').count(),0,'Official sources link should not appear in footer');
   assert.equal(await page.locator('a[href*="/issues"]').count(),0,'Public issue tracker should not appear in footer');
   await page.locator('.ag-quick [data-analyst-quick="0"]').click();
-  assert.match(await page.locator('#analyst-input').inputValue(),/investigat/i,'Analyst quick topic did not populate question');
+  assert.match(await page.locator('.analyst-message.user').last().innerText(),/investigat/i,'Quick topic sends immediately');
+  assert.equal(await page.locator('.ag-quick').isVisible(),false);
+  assert.equal(await page.locator('#analyst-send').isDisabled(),true);
+  assert.equal(await page.locator('#analyst-input').inputValue(),'');
   assert.equal(await page.locator('#analyst-model-button').count(),0,'No model setup controls');
   assert.equal(await page.locator('.ag-model-settings').count(),0,'No device settings');
   let promptsOpened=0;const watchDownload=async d=>{promptsOpened++;await d.dismiss()};page.on('dialog',watchDownload);
   await page.locator('#analyst-input').fill('Hi');await page.locator('#analyst-send').click();
   await page.waitForSelector('.analyst-message.coach');
   assert.match(await page.locator('.analyst-message.coach').last().innerText(),/fictional alerts|case coach/i);
-  assert.match(await page.locator('#analyst-load-status').innerText(),/Local Case Coach answered/i);
-  assert.equal(await page.locator('#analyst-load-local').count(),1,'User can opt in to genuine local AI on compatible browsers');
+  assert.equal(await page.locator('#analyst-load-status').innerText(),'Ready');
+  assert.equal(await page.locator('#analyst-load-local').count(),0,'No model downloads in public chat');
+  assert.equal(await page.locator('.ag-local-setup,.ag-site-guide').count(),0);
   assert.equal(promptsOpened,0,'Sending never requests model download');
   page.off('dialog',watchDownload);console.log('NO_DEVICE_SETUP_OK');
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
@@ -217,7 +263,15 @@ fs.mkdirSync(OUT,{recursive:true});
   const localFacts=await page.locator('.analyst-message.coach').last().innerText();
   assert.match(localFacts,/ATTACHED FICTIONAL CASE · AR-3002/,'Local coach must use explicitly attached case');
   assert.match(localFacts,/TX-\d{4,}/,'Local coach must cite real synthetic transaction records');
-  assert.match(localFacts,/Credits: \d+|Debits: \d+/,'Local coach must calculate totals from transactions');
+  assert.match(localFacts,/credits \$[\d,.]+; debits \$[\d,.]+/i,'Local coach must calculate totals from transactions');
+  await page.locator('#analyst-input').fill('Total alert credits and debits');await page.locator('#analyst-input').press('Enter');
+  const previous=await page.locator('.analyst-message').first().evaluateHandle(el=>el);
+  await page.locator('#analyst-input').fill('What about historical transactions?');await page.locator('#analyst-input').press('Enter');
+  assert.match(await page.locator('.analyst-message.coach').last().innerText(),/history scope: 15 records/i);
+  assert.ok(await page.evaluate(el=>el===document.querySelector('.analyst-message'),previous),'Earlier message nodes are not recreated on each reply');
+  await previous.dispose();
+  await page.locator('#analyst-attach').uncheck();
+  assert.equal(await page.locator('.analyst-message').count(),0,'Detaching must clear earlier case discussion');
 
   await page.locator('#ag-close').click();
   await page.goto(BASE+'#workspace',{waitUntil:'networkidle'});
@@ -241,6 +295,9 @@ fs.mkdirSync(OUT,{recursive:true});
   assert.equal(await page.locator('.ops-case-stephead h2').evaluate(el=>el===document.activeElement),true,'Route must focus the current stage heading');
   assert.equal(await page.locator('[data-case-clock]').count(),1,'Every investigation must display a session timer');
   assert.match(await page.locator('.context-grid').first().innerText(),/account reference/i,'Masked fictional account context missing');
+  assert.equal(await page.locator('.case-source-record').count(),2,'Each case must show two source extracts');
+  await page.locator('.case-source-record summary').first().click();
+  assert.match(await page.locator('.case-source-record').first().innerText(),/Ticket order register[\s\S]*AR-3002-DOC-01[\s\S]*TX-\d+/,'Source extract must expose traceable evidence');
   await page.locator('[data-mark-reviewed="kyc"]').click();
   await page.locator('[data-case-tab="ledger"]').click();
   await page.waitForSelector('[data-evidence]');
@@ -251,18 +308,21 @@ fs.mkdirSync(OUT,{recursive:true});
   const activeBefore=await page.locator('[data-case-clock]').innerText();
   assert.notEqual(activeBefore,'00:00:00','Review clock should advance');
   await page.goto(BASE+'#learn',{waitUntil:'networkidle'});
-  const savedMs=await page.evaluate(()=>JSON.parse(localStorage.getItem('tar-public-release-v1')).casework['AR-3002'].reviewMs);
-  await page.waitForTimeout(1100);
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tar-public-release-v1')).casework['AR-3002'].reviewMs),savedMs,'Review clock pauses away from the case');
+  await page.waitForTimeout(2100);
   await page.goto(BASE+'#case/AR-3002/ledger',{waitUntil:'networkidle'});
-  await page.locator('[data-view-transaction]').first().click();
+  const seconds=t=>t.split(':').reduce((n,x)=>n*60+Number(x),0);
+  const resumed=await page.locator('[data-case-clock]').innerText();
+  assert.ok(seconds(resumed)<=seconds(activeBefore)+2,'Review clock pauses away from the case');
+  const firstTransaction=page.locator('[data-view-transaction]').first();
+  const firstTransactionId=await firstTransaction.getAttribute('data-view-transaction');
+  await firstTransaction.click();
   await page.waitForSelector('#transaction-detail[open]');
-  assert.match(await page.locator('#transaction-detail-body').innerText(),/TX-26222/);
+  assert.ok((await page.locator('#transaction-detail-body').innerText()).includes(firstTransactionId),'Detail must match selected ledger row');
   await page.keyboard.press('Escape');
   await page.locator('[data-claim-case]').click();
   await page.waitForSelector('[data-claim-case]:disabled');
   const ids=[];
-  for(let i=0;i<3;i++){const e=page.locator('[data-evidence]').nth(i);ids.push(await e.getAttribute('data-evidence'));await e.check();}
+  for(const i of [15,16,22]){const e=page.locator('[data-evidence]').nth(i);ids.push(await e.getAttribute('data-evidence'));await e.check();}
   assert.match(await page.locator('[data-case-status]').innerText(),/In progress/);
   assert.equal(await page.locator('[data-evidence-count]').innerText(),'3');
   assert.match(await page.locator('[data-case-status-summary]').innerText(),/In progress/);
@@ -275,11 +335,15 @@ fs.mkdirSync(OUT,{recursive:true});
   await page.locator('[data-case-field="context"]').fill('This fictional event organizer has a customer baseline involving event ticket payments and supplier expenditure. I reviewed incoming P2P payments and compared them with known activity and possible legitimate explanations. Further documentation could change the conclusion.');
   await page.locator('[data-case-field="decision"]').selectOption('close');
   await page.locator('[data-case-field="narrative"]').fill('From October 1 through October 25, 2026, the account was reviewed for a weekend burst of payments. Transaction IDs '+ids.join(', ')+' demonstrate selected entries from the fictional ledger. Because the customer is an event organizer, the activity may be consistent with ticket collections and a documented venue expense. The assessment compares amounts, timing, counterparties, expected activity, and unresolved risk before recommending closure. The case should be closed based on the available fictional context.');
+  await fillEventEvidence(page,ids,'close');
   await page.locator('#case-attest').check();
   page.once('dialog',dialog=>dialog.accept());
   await page.locator('[data-submit-case]').click();
   await page.waitForURL(/#qa\/QA-/, {timeout:12000});
   await page.waitForSelector('.qa-score',{timeout:10000});assert.ok(await page.locator('.qa-score').count()>0,'QA score missing');
+  assert.match(await page.locator('#view').innerText(),/Automated evidence checks satisfied/);
+  assert.ok(await page.locator('.ar-score-pass').isVisible());
+  assert.ok(await page.locator('.ar-finding-index').count()>0);
   const layout=await page.locator('.qa-score').evaluate(el=>{const ran=document.createRange();ran.selectNodeContents(el.firstChild);const score=ran.getBoundingClientRect(),tail=el.querySelector('small').getBoundingClientRect();return {scoreRight:score.right,tailLeft:tail.left}});
   assert.ok(layout.tailLeft>=layout.scoreRight-2,'QA denominator overlaps numerical score');
   assert.ok(await page.locator('[data-download-qa]').count()>0,'Exportable QA report missing');
@@ -304,38 +368,24 @@ fs.mkdirSync(OUT,{recursive:true});
   mobile.on('pageerror',e=>errors.push('MOBILE: '+e.message));
   await mobile.goto(BASE+'#home',{waitUntil:'networkidle'});
   await mobile.waitForSelector('#home-title',{timeout:12000});
-  await mobile.waitForTimeout(2900);
-  const mobileIntro=await mobile.locator('.ar3-film-title').evaluate(el=>{
-    const r=el.getBoundingClientRect();
-    const lines=[...el.querySelectorAll('span')].map(n=>n.getBoundingClientRect());
-    return {cx:r.x+r.width/2,vw:innerWidth,gap:lines[1].top-lines[0].bottom,
-      lineWidth:lines[1].width};
-  });
-  assert.ok(Math.abs(mobileIntro.cx-mobileIntro.vw/2)<8,'Mobile film title must be centered');
-  assert.ok(mobileIntro.gap>=-3,'Mobile film lines must not overlap');
+  assert.ok(await mobile.locator('.ar-premiere-primary').isVisible(),'Mobile CTA available without waiting');
+  await mobile.locator('.ar-film-screen').scrollIntoViewIfNeeded();
+  await mobile.waitForFunction(()=>{const v=document.querySelector('#ar-opening-video');return v?.readyState>=2&&v.currentTime>.15});
+  assert.equal(await mobile.locator('#ar-opening-video').evaluate(v=>v.playsInline&&v.muted),true);
+  const mobileFilm=await mobile.locator('.ar-film-screen').evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right,vw:innerWidth};});
+  assert.ok(Math.abs(mobileFilm.w/mobileFilm.h-16/9)<.05&&mobileFilm.left>=0&&mobileFilm.right<=mobileFilm.vw,'Mobile video is not cropped or overflowing');
   await mobile.screenshot({path:path.join(OUT,'00-opening-mobile.jpg'),type:'jpeg',quality:85,fullPage:false,animations:'allow'});
-
-  
+  await mobile.locator('.ar-film-skip').click();
+  assert.equal(await mobile.locator('#ar-opening-video').evaluate(v=>v.paused),true);
   await mobile.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-  await mobile.waitForFunction(()=>document.querySelector('#ar-motion-stage')?.dataset.ar3Ready==='true',{timeout:12000});
-  const mobileFinal=await mobile.locator('#home-title').evaluate(el=>{
-    const r=el.getBoundingClientRect();const spans=[...el.querySelectorAll('span')].map(n=>n.getBoundingClientRect());
-    return {cx:r.x+r.width/2,vw:innerWidth,gap:spans[1].top-spans[0].bottom,
-      right:spans[1].right};
-  });
-  assert.ok(Math.abs(mobileFinal.cx-mobileFinal.vw/2)<8,'Mobile settled headline must remain centered');
-  assert.ok(mobileFinal.gap>=-3,'Mobile settled headline lines must not overlap');
-  assert.ok(mobileFinal.right<=mobileFinal.vw-8,'Mobile title must not clip at the right edge');
-  const copyOverlay=await mobile.locator('.ar3-copy').evaluate(el=>({
-    beforeDisplay:getComputedStyle(el,'::before').display,
-    afterDisplay:getComputedStyle(el,'::after').display,
-    deck:getComputedStyle(el.querySelector('.ar3-deck')).color
-  }));
-  assert.equal(copyOverlay.beforeDisplay,'none','Remove inherited bright gradient over the midnight hero');
-  assert.equal(copyOverlay.afterDisplay,'none','Do not render ghost overlays behind centered hero');
-  assert.equal(copyOverlay.deck,'rgb(209, 217, 241)','Mobile copy should have deliberate high contrast');
-
   await mobile.screenshot({path:path.join(OUT,'05-home-mobile.jpg'),type:'jpeg',quality:70,fullPage:true,animations:'disabled'});
+  await mobile.goto(BASE+'#sar-lab',{waitUntil:'networkidle'});
+  await mobile.waitForSelector('#sar-practice-form');
+  assert.ok(await mobile.locator('[name=subject]').isVisible());
+  const labSize=await mobile.evaluate(()=>({w:innerWidth,sw:document.documentElement.scrollWidth}));
+  assert.ok(labSize.sw<=labSize.w+4,'SAR lab page horizontal overflow');
+  await mobile.screenshot({path:path.join(OUT,'23-sar-training-mobile.jpg'),type:'jpeg',quality:85,fullPage:true});
+  await mobile.goto(BASE+'#home',{waitUntil:'networkidle'});
   const overflow=await mobile.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:window.innerWidth}));
   console.log('MOBILE_OVERFLOW',JSON.stringify(overflow));
   assert.ok(overflow.scroll<=overflow.viewport+4,'Unexpected horizontal mobile overflow');
@@ -348,6 +398,8 @@ fs.mkdirSync(OUT,{recursive:true});
   assert.ok(Math.abs(agentMobile.width-agentMobile.viewport)<=2,'Agent must fill mobile viewport without overflow');
   await mobile.screenshot({path:path.join(OUT,'11-analyst-agent-mobile.jpg'),type:'jpeg',quality:75,fullPage:false,animations:'disabled'});
   assert.equal(await mobile.locator('#analyst-drawer').getAttribute('aria-modal'),'true');
+  assert.equal(await mobile.locator('.ag-drawer-header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(16, 16, 16)');
+  assert.equal(await mobile.locator('.ag-drawer-header .ag-avatar').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(124, 255, 196)');
   assert.equal(await mobile.locator('main').getAttribute('inert'),'');
   await mobile.keyboard.press('Escape');
   assert.equal(await mobile.locator('main').getAttribute('inert'),null);
@@ -374,88 +426,172 @@ fs.mkdirSync(OUT,{recursive:true});
   await mobile.goto(BASE+'#case/AR-3002',{waitUntil:'networkidle'});
   await mobile.locator('[data-mark-reviewed="kyc"]').click();
   await mobile.locator('.ops-case-next').click();
-  const mids=[];for(let i=0;i<3;i++){const el=mobile.locator('[data-evidence]').nth(i);mids.push(await el.getAttribute('data-evidence'));await el.check();}
+  const mids=[];for(const i of [15,16,22]){const el=mobile.locator('[data-evidence]').nth(i);mids.push(await el.getAttribute('data-evidence'));await el.check();}
   assert.equal(await mobile.locator('[data-evidence-count]').innerText(),'3');
   await mobile.locator('[data-mark-reviewed="ledger"]').click();
   await mobile.locator('[data-case-tab="workpaper"]').click();
   await mobile.locator('[data-case-field="context"]').fill('The fictional customer is an event organizer. Compare expected ticket collections and venue expenses against the observed payment dates and counterparties; documents are not independently verified.');
   await mobile.locator('[data-case-field="decision"]').selectOption('rfi');
   await mobile.locator('[data-case-field="narrative"]').fill('Review of October 2026 payments, including '+mids.join(', ')+', identifies incoming ticket-sized credits and outgoing payments. The customer baseline supports an event explanation, but an event ledger and venue invoice remain unverified. Request these records to reconcile dates, amounts and beneficiaries before deciding whether closure is supported.');
+  await fillEventEvidence(mobile,mids,'rfi');
+  await mobile.locator('[data-case-field="group0"]').fill('1');
   await mobile.locator('#case-attest').check();mobile.once('dialog',d=>d.accept());await mobile.locator('[data-submit-case]').click();
   await mobile.waitForURL(/#qa\/QA-/);await mobile.waitForSelector('.qa-score');
+  assert.match(await mobile.locator('#view').innerText(),/Reconcile the activity totals/);
   await mobile.screenshot({path:path.join(OUT,'12-qa-report-mobile.jpg'),type:'jpeg',quality:80,fullPage:true});
   await mobile.locator('a[href="#case/AR-3002"]').first().click();
   await mobile.locator('[data-case-tab="workpaper"]').click();
   assert.match(await mobile.locator('[data-case-field="narrative"]').inputValue(),new RegExp(mids[0]));
-  await mobile.locator('[data-case-field="rfi"]').fill('Obtain the event ledger and venue invoice, then reconcile them against the selected payment IDs.');
+  await fillEventEvidence(mobile,mids,'rfi');
   await mobile.locator('#case-attest').check();mobile.once('dialog',d=>d.accept());await mobile.locator('[data-submit-case]').click();
   await mobile.waitForURL(/#qa\/QA-/);await mobile.waitForSelector('.qa-score');
-  const submissions=await mobile.evaluate(()=>JSON.parse(localStorage.getItem('tar-public-release-v1')).submissions);
-  assert.equal(submissions.length,2);assert.equal(submissions[1].cycle,2);
+  assert.match(await mobile.locator('#view').innerText(),/Alternative disposition accepted/);
+  assert.match(await mobile.locator('#view').innerText(),/cycle 2/i);
   console.log('MOBILE_SUBMISSION_REVISION_OK');
   const unsupported=await browser.newPage({viewport:{width:390,height:844}});
+  const modelRequests=[];unsupported.on('request',r=>{if(/analyst-ondevice|analyst-loader-ui|huggingface|esm\.run|cdn\.jsdelivr|esm\.sh/i.test(r.url()))modelRequests.push(r.url());});
   await unsupported.addInitScript(()=>Object.defineProperty(navigator,'gpu',{get:()=>undefined,configurable:true}));
   await unsupported.goto(BASE+'#home',{waitUntil:'networkidle'});
   await unsupported.locator('#ag-launcher').click();
-  assert.equal(await unsupported.locator('#analyst-model-button').count(),0);
-  await unsupported.locator('#analyst-input').fill('Hi');await unsupported.locator('#analyst-send').click();
+  assert.equal(await unsupported.locator('#analyst-load-local,.ag-local-setup,.ag-site-guide').count(),0);
+  await unsupported.locator('#analyst-input').fill('Hi');await unsupported.locator('#analyst-input').press('Enter');
   await unsupported.waitForSelector('.analyst-message.coach');
-  assert.match(await unsupported.locator('#analyst-load-status').innerText(),/Case Coach answered/i);
-  await unsupported.locator('.ag-site-guide summary').click();
-  await unsupported.locator('[data-site-guide="0"]').click();
-  assert.match(await unsupported.locator('#analyst-messages').innerText(),/PRACTICE GUIDE \/ PREWRITTEN/);
-  await unsupported.screenshot({path:path.join(OUT,'13-analyst-fallback-mobile.jpg'),type:'jpeg',quality:80,fullPage:false});
-  await unsupported.close();console.log('UNSUPPORTED_DEVICE_GUIDE_OK');
-
-  // The optional real model is large; mock only its interface to prove
-  // the real user opt-in -> model-ready -> generation path, without a download.
-  const device=await browser.newPage({viewport:{width:390,height:844}});
-  device.on('pageerror',e=>errors.push('DEVICE: '+e.message));
-  await device.route('**/analyst-ondevice.js*',route=>route.fulfill({
-    contentType:'application/javascript',
-    body:"window.__modelReady=false;window.AR_FREE_AI={capable:async()=>true,load:async cb=>{cb('Model ready',100);window.__modelReady=true;},active:()=>window.__modelReady,generate:async()=> 'Simulated on-device language model generated this answer.',stop:()=>{}};"
-  }));
-  await device.goto(BASE+'#home',{waitUntil:'networkidle'});
-  await device.locator('#ag-launcher').click();
-  await device.waitForSelector('#analyst-load-local');
-  await device.locator('#analyst-load-local').click();
-  await device.waitForFunction(()=>document.querySelector('#analyst-load-local')?.textContent?.includes('ready'));
-  await device.locator('#analyst-input').fill('What evidence matters?');
-  await device.locator('#analyst-send').click();
-  await device.waitForSelector('.analyst-message.local');
-  assert.match(await device.locator('.analyst-message.local').last().innerText(),/Simulated on-device language model/);
-  assert.equal(await device.locator('#analyst-load-local').isDisabled(),true);
-  await device.close();console.log('ON_DEVICE_AI_WIRING_OK');
+  assert.match(await unsupported.locator('.analyst-message.coach .who').innerText(),/^ANALYST$/);
+  assert.deepEqual(modelRequests,[],'Chat never loads external model/runtime scripts');
+  await unsupported.screenshot({path:path.join(OUT,'13-analyst-simple-mobile.jpg'),type:'jpeg',quality:80,fullPage:false});
+  await unsupported.close();console.log('DOWNLOAD_FREE_ANALYST_OK');
 
   const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await reduced.goto(BASE+'#home',{waitUntil:'networkidle'});
-  assert.equal(await reduced.locator('video').count(),0,'Reduced-motion opening has no embedded video');
-  assert.equal(await reduced.locator('#home-title .ar3-headline span').count(),0);
-  assert.equal(await reduced.locator('#home-title span').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.equal(await reduced.locator('#ar-opening-video').evaluate(v=>v.paused&&!v.getAttribute('src')),true,'Reduced motion shows poster and does not load video automatically');
   assert.ok(await reduced.locator('#home-title').isVisible(),'Reduced-motion headline visible immediately');
-  assert.ok(await reduced.locator('.ar3-primary').isVisible(),'Reduced-motion CTA visible immediately');
-  assert.equal(await reduced.locator('.ar3-intro').evaluate(el=>getComputedStyle(el).display),'none','Reduced motion skips cinematic intro');
+  assert.ok(await reduced.locator('.ar-premiere-primary').isVisible(),'Reduced-motion CTA visible immediately');
+  await reduced.locator('.ar-film-play').click();
+  await reduced.waitForFunction(()=>document.querySelector('#ar-opening-video').currentTime>.15);
+  await reduced.locator('.ar-film-skip').click();
+  assert.ok(await reduced.locator('#ar-opening-video').evaluate(v=>v.paused));
   await reduced.screenshot({path:path.join(OUT,'15-home-reduced-motion-mobile.jpg'),type:'jpeg',quality:85,fullPage:false});
   await reduced.close();
   // Mocked transport checks prove client behavior; no live-provider inference claim.
   const hosted=await browser.newPage({viewport:{width:390,height:844}});
   await hosted.route('**/analyst-config.js',route=>route.fulfill({contentType:'application/javascript',body:'window.AR_HOSTED_ANALYST={endpoint:"'+BASE+'test-api"};'}));
-  let sent;await hosted.route('**/test-api',async route=>{sent=route.request().postDataJSON();await route.fulfill({json:{answer:'Test response: compare the customer baseline. <img src=x onerror=alert(1)>'}})});
+  let sent,calls=0;await hosted.route('**/test-api',async route=>{calls++;sent=route.request().postDataJSON();await route.fulfill({json:{answer:'Test response: compare the customer baseline. <img src=x onerror=alert(1)>'}})});
   await hosted.goto(BASE+'#case/AR-3002',{waitUntil:'networkidle'});await hosted.locator('#ag-launcher').click();
+  await hosted.locator('#analyst-input').fill('Local question before hosted consent');await hosted.locator('#analyst-send').click();await hosted.waitForSelector('.analyst-message.coach');assert.equal(calls,0);
+  await hosted.locator('.ag-context details summary').click();
+  await hosted.locator('#analyst-host-consent').check();assert.equal(await hosted.locator('.analyst-message').count(),0,'Switching mode clears local conversation');
+  await hosted.locator('#analyst-access-token').fill('test-only-private-access-token-123456789');
   await hosted.locator('#analyst-input').fill('What should I compare?');await hosted.locator('#analyst-send').click();
   await hosted.waitForSelector('.analyst-message.assistant');
-  assert.equal(sent.syntheticCase,'','Case context must be opt-in');
+  assert.equal(sent.caseId,'','Case context must be opt-in');assert.ok(!JSON.stringify(sent).includes('test-only-private-access-token'));assert.equal(sent.revision,'');assert.equal(sent.messages.length,1);
   assert.equal(await hosted.locator('.analyst-message.assistant img').count(),0,'Response is rendered as text, not executable HTML');
   await hosted.locator('#analyst-attach').check();await hosted.locator('#analyst-input').fill('Compare the fictional case');await hosted.locator('#analyst-send').click();
-  await hosted.waitForFunction(()=>document.querySelectorAll('.analyst-message.assistant').length===2);
-  assert.match(sent.syntheticCase,/AR-3002/);
+  await hosted.waitForSelector('.analyst-message.assistant');
+  assert.equal(sent.caseId,'AR-3002');assert.equal(sent.revision,'2026-12-v2');assert.deepEqual(Object.keys(sent).sort(),['caseId','messages','revision']);assert.equal(sent.messages.length,1,'Attaching begins fresh conversation');
   await hosted.screenshot({path:path.join(OUT,'19-chat-transport-test.jpg'),type:'jpeg',quality:85});
+  await hosted.locator('#analyst-attach').uncheck();assert.equal(await hosted.locator('.analyst-message').count(),0);
   await hosted.unroute('**/test-api');await hosted.route('**/test-api',route=>route.fulfill({status:503,json:{error:'Unavailable'}}));
   await hosted.locator('#analyst-input').fill('Another question');await hosted.locator('#analyst-send').click();
   await hosted.waitForSelector('.analyst-message.error');assert.match(await hosted.locator('.analyst-message.error').innerText(),/temporarily unavailable/);
   await hosted.locator('#ag-close').click();await hosted.locator('#ag-launcher').click();
   assert.equal(await hosted.locator('.analyst-message').count(),0,'Close clears questions and responses');
   await hosted.close();console.log('HOSTED_CHAT_MOCKED_TRANSPORT_OK');
+  // Same-origin tabs share persistent storage but must NOT share practice state.
+  const isolation=await browser.newContext({viewport:{width:1000,height:800},acceptDownloads:true});
+  const first=await isolation.newPage();
+  await first.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+  await first.evaluate(()=>{const old={lessons:{'foundations-0':true},notes:{'foundations-0':'OLD NOTE'},casework:{'AR-3002':{assignee:'You',notes:'OLD DRAFT'}},submissions:[{id:'OLD-QA',caseId:'AR-3002'}]};localStorage.setItem('tar-public-release-v1',JSON.stringify(old));localStorage.setItem('tar-public-release-v2',JSON.stringify(old));sessionStorage.setItem('tar-public-release-v2',JSON.stringify(old));localStorage.setItem('unrelated-origin-data','keep');});
+  const fresh=async p=>{
+    await p.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+    assert.deepEqual(await p.locator('.desk-summary strong').allTextContents(),['40','40','0','0']);
+    await p.goto(BASE+'#progress',{waitUntil:'networkidle'});
+    assert.match(await p.locator('.metric').filter({hasText:'LESSONS / SESSION'}).innerText(),/0\/36/);
+    assert.match(await p.locator('#view').innerText(),/No investigations submitted/);
+    await p.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+    assert.equal(await p.locator('[data-lesson-note]').inputValue(),'');
+    await p.goto(BASE+'#case/AR-3002/workpaper',{waitUntil:'networkidle'});
+    assert.equal(await p.locator('[data-case-field="notes"]').inputValue(),'');
+    await p.goto(BASE+'#case/AR-3002/ledger',{waitUntil:'networkidle'});
+    assert.equal(await p.locator('[data-evidence]:checked').count(),0);
+  };
+  await first.reload({waitUntil:'networkidle'});await fresh(first);
+  await first.locator('[data-claim-case]').click();await first.locator('[data-evidence]').nth(15).check();
+  await first.goto(BASE+'#case/AR-3002/workpaper',{waitUntil:'networkidle'});
+  await first.locator('[data-case-field="notes"]').fill('CURRENT VISIT ONLY');
+  await first.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  await first.locator('[data-lesson-note]').fill('SESSION NOTE');await first.locator('[data-complete]').click();
+  await first.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+  assert.deepEqual(await first.locator('.desk-summary strong').allTextContents(),['40','39','1','0']);
+  const second=await isolation.newPage();await fresh(second);
+  await first.goto(BASE+'#case/AR-3002/workpaper',{waitUntil:'networkidle'});
+  assert.equal(await first.locator('[data-case-field="notes"]').inputValue(),'CURRENT VISIT ONLY');
+  await first.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  assert.equal(await first.locator('[data-lesson-note]').inputValue(),'SESSION NOTE');
+  await first.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.match(await first.locator('.metric').filter({hasText:'LESSONS / SESSION'}).innerText(),/1\/36/);
+  await first.reload({waitUntil:'networkidle'});await fresh(first);
+  await first.locator('[data-claim-case]').click();
+  await first.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+  first.once('dialog',d=>d.accept());await first.locator('[data-reset]').click();await first.waitForLoadState('networkidle');
+  await first.waitForFunction(()=>document.querySelectorAll('.desk-summary strong')[1]?.textContent==='40');
+  assert.equal(await first.evaluate(()=>localStorage.getItem('unrelated-origin-data')),'keep');
+  assert.match(await first.evaluate(()=>localStorage.getItem('tar-public-release-v2')),/OLD DRAFT/);
+  assert.match(await first.evaluate(()=>localStorage.getItem('tar-public-release-v1')),/OLD DRAFT/);
+  assert.ok(!(await first.evaluate(()=>JSON.stringify(localStorage))).includes('CURRENT VISIT ONLY'));
+  await isolation.close();console.log('FRESH_SESSION_ISOLATION_OK');
+  // Exercise dashboard with actual submissions created by this browser journey.
+  await mobile.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.equal(await mobile.locator('.ar-performance-chart').count(),1);
+  assert.equal(await mobile.locator('.ar-performance-module').count(),6);
+  assert.equal(await mobile.locator('.ar-performance-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1);
+  assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+4),'Mobile performance page overflow');
+  const actual=(await mobile.locator('table.data-grid tbody tr td:nth-child(4)').allTextContents()).map(t=>Number(t.split('/')[0]));
+  assert.equal(actual.length,2);
+  assert.match(await mobile.locator('#view').innerText(),new RegExp(String(Math.round((actual[0]+actual[1])/2*10)/10)+'/100'));
+  await mobile.locator('#performance-kind').selectOption('Business cash deposits');
+  assert.match(await mobile.locator('#view').innerText(),/No investigations submitted within these filters/);
+  await mobile.locator('#performance-kind').selectOption('all');
+  await mobile.locator('#performance-days').selectOption('7');
+  assert.equal(await mobile.locator('.ar-performance-chart').count(),1);
+  await mobile.screenshot({path:path.join(OUT,'24-performance-mobile.jpg'),type:'jpeg',quality:85,fullPage:true});
+  // Desktop exports from actual case QA and lesson activity, never storage fixtures.
+  await page.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  await page.locator('[data-lesson-note]').fill('PRIVATE EXPORT SENTINEL');
+  await page.locator('[data-complete]').click();
+  await page.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.match(await page.locator('.metric').filter({hasText:'LESSONS / SESSION'}).innerText(),/1\/36/);
+  assert.equal(await page.locator('.ar-performance-chart').count(),1);
+  for(const fmt of ['csv','pdf']){
+    const promise=page.waitForEvent('download');await page.locator('[data-performance-export="'+fmt+'"]').click();const dl=await promise,body=fs.readFileSync(await dl.path(),'utf8');
+    assert.ok(dl.suggestedFilename().endsWith('.'+fmt));assert.ok(!body.includes('PRIVATE EXPORT SENTINEL'));
+    assert.ok(fmt==='pdf'?body.startsWith('%PDF-1.4'):body.includes('current_qa_average'));
+  }
+  await page.screenshot({path:path.join(OUT,'25-performance-desktop.jpg'),type:'jpeg',quality:85,fullPage:true});
+  console.log('PERFORMANCE_DASHBOARD_OK');
+  const secure=await browser.newPage({viewport:{width:900,height:800}});
+  const secureErrors=[];secure.on('pageerror',e=>secureErrors.push(e.message));
+  await secure.addInitScript(()=>{if(sessionStorage.getItem('security-fixture'))return;sessionStorage.setItem('security-fixture','1');localStorage.setItem('unrelated-origin-data','keep');localStorage.setItem('tar-public-release-v2',JSON.stringify({lessons:{'foundations-0':true},notes:{'foundations-0':'<img src=x onerror="window.__injected=1">'},casework:{"AR-9999":{}},submissions:[null,{caseId:'AR-9999'}],quizHistory:{},sarHistory:[]}));});
+  await secure.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  assert.equal(await secure.locator('[data-lesson-note]').inputValue(),'','Old stored notes are never restored');
+  await secure.locator('[data-lesson-note]').fill('<img src=x onerror="window.__injected=1">');
+  await secure.locator('[data-save-lesson]').click();
+  await secure.goto(BASE+'#learn',{waitUntil:'networkidle'});
+  await secure.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  assert.match(await secure.locator('[data-lesson-note]').inputValue(),/<img src=x/);
+  assert.equal(await secure.evaluate(()=>window.__injected),undefined);
+  await secure.goto(BASE+'#%E0%A4%A',{waitUntil:'networkidle'});
+  await secure.waitForSelector('#home-title');
+  await secure.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.match(await secure.locator('#view').innerText(),/No current-rubric scores/);
+  secure.once('dialog',d=>d.accept());await secure.locator('[data-reset]').click();
+  assert.equal(await secure.evaluate(()=>localStorage.getItem('unrelated-origin-data')),'keep');
+  assert.match(await secure.evaluate(()=>localStorage.getItem('tar-public-release-v2')),/AR-9999/,'Old data stays untouched');
+  await secure.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  assert.equal(await secure.locator('[data-lesson-note]').inputValue(),'');
+  assert.deepEqual(secureErrors,[]);
+  await secure.close();console.log('STORAGE_AND_ROUTE_SECURITY_OK');
+
+
   assert.deepEqual(errors,[],'Browser errors: '+errors.join('; '));
   console.log('VISUAL_QA_PASS All routes, case submissions, QA, manual review and mobile navigation');
  }finally{await browser.close()}

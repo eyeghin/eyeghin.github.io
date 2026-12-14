@@ -4,7 +4,8 @@
   "compatibility_date": "2026-10-01",
   "vars": {
     "TURNSTILE_HOSTNAME": "eyeghin.github.io",
-    "OPENAI_MODEL": "gpt-4.1"
+    "OPENAI_MODEL": "gpt-4.1",
+    "HOSTED_ENABLED": "false"
   },
   "ratelimits": [
     {
@@ -12,6 +13,14 @@
       "namespace_id": "1001",
       "simple": {
         "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "GLOBAL_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 30,
         "period": 60
       }
     }

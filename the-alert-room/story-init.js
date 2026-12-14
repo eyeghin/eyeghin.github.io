@@ -7,7 +7,7 @@
   window.ARStory={
     home:()=>home,
     afterRender(){
-      window.ARLiveMotion?.mount?.();
+      window.ARHomeFilm?.mount?.();
       const anchor=location.hash.split('/')[1];
       if(!['about','contact','contact-details'].includes(anchor)){
         // A real Home navigation returns to the first full-screen cinematic scene.
