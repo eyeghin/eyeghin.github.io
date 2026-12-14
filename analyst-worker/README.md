@@ -4,7 +4,9 @@ The local Case Coach runs deterministic ledger calculations, transaction/source 
 
 ## Runtime and privacy
 - OPENAI_API_KEY: runtime secret only, never in source, browser configuration, logs or chat.
-- RATE_LIMITER: mandatory Cloudflare binding; failures close the service.
+- HOSTED_ENABLED defaults to false. Private preview requires an authorized runtime secret HOSTED_ACCESS_TOKEN (32+ random characters), never the provider API key. Enter it only in the approved private preview; it is held in chat memory, not browser storage.
+- RATE_LIMITER and GLOBAL_RATE_LIMITER: mandatory Cloudflare bindings; failures close the service. The additional shared limiter is per Cloudflare location, not a global billing cap.
+- Public launch requires replacement of the shared private token with individual authorization or verified abuse-prevention controls, and provider-side budget limits.
 - OPENAI_MODEL: optional configured model override.
 - ALLOWED_ORIGIN: exact approved HTTPS origin, in addition to the official origin.
 - Hosted requests contain bounded user/assistant messages and optionally caseId + dataset revision. The worker resolves canonical fictional data, excludes reference outcomes and private workpapers, and rejects unknown fields/IDs/stale revisions. No raw case JSON is accepted.
@@ -17,4 +19,4 @@ The local Case Coach runs deterministic ledger calculations, transaction/source 
 For a private real-provider smoke test, use `node analyst-worker/live-smoke.mjs` with an authorized OPENAI_API_KEY supplied securely through the runtime environment. This makes one potentially billable request using only fictional data. No deployment or public configuration changes are performed. Keep the key out of chat and source. Review output quality beyond this one smoke test before enabling the service.
 
 ## Publication gate
-Do not deploy or enable the frontend endpoint until provider inference, model quality, authorized runtime, abuse protection, spending limits, origin restrictions and privacy are verified. Set only the public HTTPS /chat URL in analyst-config.js after separate approval.
+Do not deploy or enable the frontend endpoint until provider inference, model quality, authorized runtime, abuse protection, spending limits, origin restrictions and privacy are verified. Set only the approved HTTPS /chat URL in analyst-config.js after separate approval.
