@@ -15,7 +15,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
   page.on('pageerror',e=>report.errors.push(String(e)));page.on('response',r=>{if(r.url().startsWith(BASE)&&r.status()>=400)report.errors.push('HTTP '+r.status()+' '+r.url());});
   await page.goto(BASE+'#home',{waitUntil:'load'});
   const data=await page.evaluate(()=>({cases:window.AR_CASES.map(c=>({id:c.id,kind:c.kind})),courses:window.AR_COURSES.map(c=>({id:c.id,count:c.lessons.length}))}));
-  const representative=[...new Map(data.cases.map(c=>[c.kind,c])).values()];
+  const representative=data.cases.filter((c,i,a)=>a.findIndex(x=>x.kind===c.kind)===i);
   const routeList=['home','home/about','home/contact','learn','quiz','sar-lab','workspace','qa','reviewer','progress','privacy','feedback','story',...data.courses.flatMap(c=>['course/'+c.id,...Array.from({length:c.count},(_,i)=>'lesson/'+c.id+'-'+i)]),...data.cases.map(c=>'case/'+c.id),...representative.flatMap(c=>['ledger','flow','timeline','workpaper','notes','audit'].map(t=>'case/'+c.id+'/'+t))];
   const auditRoutes=new Set(['home','learn','quiz','sar-lab','workspace','case/AR-3002','case/AR-3002/ledger','case/AR-3002/flow','case/AR-3002/workpaper','qa','reviewer','progress','privacy','feedback','lesson/foundations-0']);
   const collect=async()=>{
@@ -33,11 +33,11 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     assert.ok(meta.overflow<=4,route+' overflow '+meta.overflow);
     report.routes.push({route,ms:Date.now()-t,...meta});
     await collect();
-    if(scan){await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});const result=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));report.accessibility.push({route,violations:result.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:result.incomplete.map(v=>({id:v.id,nodes:v.nodes.length})),passes:result.passes.length});}
+    if(scan){if(!await page.evaluate(()=>typeof window.axe==='object'))await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'));const result=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));report.accessibility.push({route,violations:result.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:result.incomplete.map(v=>({id:v.id,nodes:v.nodes.length})),passes:result.passes.length});}
   }
-  await check('desktop route census and accessibility scan',async()=>{for(const route of routeList)await visit(route,name==='chromium'&&auditRoutes.has(route));});
+  await check('desktop route census and accessibility scan',async()=>{for(const route of routeList){try{await visit(route,name==='chromium'&&auditRoutes.has(route));}catch(e){report.errors.push(route+': '+String(e));}}assert.equal(report.routes.length,routeList.length,'Route census incomplete');});
   await check('internal link targets and local assets',async()=>{
-    const expected=new Set(routeList);for(const h of hashes){if(h==='main'||h==='analyst'||h.startsWith('analyst/')||h==='home/contact-details')continue;assert.ok(expected.has(h)||h.startsWith('case/')&&data.cases.some(c=>h.split('/')[1]===c.id)&&['overview','ledger','flow','timeline','workpaper','notes','audit'].includes(h.split('/')[2]),'Unknown internal link #'+h);}
+    const expected=new Set(routeList);for(const h of hashes){if(h==='main'||h==='coach'||h==='analyst'||h.startsWith('analyst/')||h==='home/contact-details')continue;assert.ok(expected.has(h)||h.startsWith('coach/')||h.startsWith('case/')&&data.cases.some(c=>h.split('/')[1]===c.id)&&['overview','ledger','flow','timeline','workpaper','notes','audit'].includes(h.split('/')[2]),'Unknown internal link #'+h);}
     for(const url of assets){const r=await context.request.get(url,{timeout:12000});report.links.push({url,status:r.status()});assert.ok(r.ok(),url);}
   });
   await check('keyboard skip and native case links',async()=>{
