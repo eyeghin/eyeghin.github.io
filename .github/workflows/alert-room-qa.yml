@@ -113,3 +113,39 @@ jobs:
           if-no-files-found: ignore
 
 
+
+  release-matrix:
+    name: Release checks (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned isolated release QA tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/ar-release"
+          npm install --prefix "$RUNNER_TEMP/ar-release" --ignore-scripts --save-exact playwright-core@1.66.0 axe-core@4.10.3
+          npm audit --prefix "$RUNNER_TEMP/ar-release" --audit-level=high
+          echo "NODE_PATH=$RUNNER_TEMP/ar-release/node_modules" >> "$GITHUB_ENV"
+          node "$RUNNER_TEMP/ar-release/node_modules/playwright-core/cli.js" install --with-deps ${{ matrix.browser }}
+      - name: Serve static release candidate locally
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/alert-room-release-server.log 2>&1 &
+          echo $! > /tmp/alert-room-release-server.pid
+      - name: Run release route and browser checks
+        env:
+          AR_BROWSER: ${{ matrix.browser }}
+        run: node the-alert-room/release-qa.cjs
+      - name: Upload release audit reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alert-room-release-${{ matrix.browser }}
+          path: release-qa/
+          if-no-files-found: warn
