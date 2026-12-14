@@ -29,6 +29,8 @@ on:
       - "the-alert-room/floating-agent.css"
       - "the-alert-room/analyst.css"
       - "the-alert-room/data.js"
+      - "the-alert-room/performance.js"
+      - "the-alert-room/performance.test.cjs"
       - "the-alert-room/academy-curriculum.js"
       - "the-alert-room/sar-lab.js"
       - "the-alert-room/academy.test.cjs"
@@ -69,6 +71,15 @@ jobs:
         run: node --test the-alert-room/analyst-context.test.cjs
       - name: Validate Academy and SAR practice assessments
         run: node --test the-alert-room/academy.test.cjs
+      - name: Validate performance analytics and render sample PDF
+        run: |
+          AR_REPORT_FIXTURE=/tmp/alert-room-performance.pdf node --test the-alert-room/performance.test.cjs
+          mkdir -p visual-qa
+          if ! command -v pdftoppm >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
+          pdfinfo /tmp/alert-room-performance.pdf
+          pdftotext /tmp/alert-room-performance.pdf /tmp/alert-room-performance.txt
+          grep -q "81.7/100" /tmp/alert-room-performance.txt
+          pdftoppm -r 120 -jpeg /tmp/alert-room-performance.pdf visual-qa/performance-report
       - name: Check hosted service boundaries
         run: node --test analyst-worker/server.test.mjs
       - name: Serve static site
