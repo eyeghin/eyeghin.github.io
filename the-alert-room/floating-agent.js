@@ -6,7 +6,8 @@ let open=false,previousFocus=null,greetingTimer=0,lastCase="";
 const $=(q,r=document)=>r.querySelector(q);
 const launcher=$('#ag-launcher'),panel=$('#analyst-drawer'),closeButton=$('#ag-close'),greeting=$('#ag-greeting');
 if(!launcher||!panel)return;
-const parsedCase=()=>{const value=decodeURIComponent(location.hash.replace(/^#/,'')).split('/');return value[0]==='case'&&value[1]?value[1]:'';};
+const decode=value=>{try{return decodeURIComponent(value).slice(0,256)}catch{return ''}};
+const parsedCase=()=>{const value=decode(location.hash.replace(/^#/,'')).split('/');return value[0]==='case'&&value[1]?value[1]:'';};
 function greetingText(){
  const id=parsedCase(),el=$('#ag-greeting-text');
  if(!el)return;
@@ -69,11 +70,11 @@ document.addEventListener('click',e=>{
  if(!node)return;
  e.preventDefault();
  const href=node.getAttribute('href')||'';
- const targeted=href.startsWith('#analyst/')?decodeURIComponent(href.slice('#analyst/'.length)).split('/')[0]:'';
+ const targeted=href.startsWith('#analyst/')?decode(href.slice('#analyst/'.length)).split('/')[0]:'';
  openAgent(targeted||parsedCase());
 },true);
 window.addEventListener('hashchange',()=>{
- const parts=decodeURIComponent(location.hash.replace(/^#/,'')).split('/');
+ const parts=decode(location.hash.replace(/^#/,'')).split('/');
  if(parts[0]==='analyst')openAgent(parts[1]||'');
  else{
   greetingText();
@@ -84,7 +85,7 @@ window.addEventListener('resize',syncModal);
 document.addEventListener('DOMContentLoaded',()=>{
  greetingText();
  panel.setAttribute('inert','');
- const part=decodeURIComponent(location.hash.replace(/^#/,'')).split('/');
+ const part=decode(location.hash.replace(/^#/,'')).split('/');
  if(part[0]==='analyst'){setTimeout(()=>openAgent(part[1]||''),180);return}
  let seen=false;try{seen=sessionStorage.getItem('ar-analyst-welcome-seen')==='1'}catch(e){}
  // The assistant opens only when requested. No unsolicited popup.
