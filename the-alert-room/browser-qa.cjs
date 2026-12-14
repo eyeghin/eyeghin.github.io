@@ -150,6 +150,34 @@ async function fillEventEvidence(page,ids,decision){
   await page.waitForSelector('.ar-module-track');
   assert.equal(await page.locator('.ar-module-track').count(),6);
   assert.ok(await page.locator('.ar-module-track i').first().evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(7, 93, 67)'));
+  assert.equal(await page.locator('.ar-level').count(),6);
+  await page.goto(BASE+'#lesson/kyc-4',{waitUntil:'networkidle'});
+  assert.match(await page.locator('#view').innerText(),/February 13, 2026/);
+  assert.ok(await page.locator('.ar-academy-sources a').count()>=2);
+  await page.goto(BASE+'#sar-lab',{waitUntil:'networkidle'});
+  await page.waitForSelector('#sar-practice-form');
+  assert.equal(await page.locator('input[name=ids]').count(),9);
+  const lab=await page.evaluate(()=>window.AR_SAR_LAB.scenario());
+  for(const [name,value] of Object.entries({subject:lab.customer,first:lab.first,last:lab.last,incoming:'1',outgoing:String(lab.outgoing),due:lab.due,narrative:'The fictional customer received third party funds including '+lab.incomingIds[0]+' and sent settlement funds including '+lab.outgoingIds[0]+'. Commercial purpose remains unresolved because supporting records are incomplete. Refer the material facts for authorized review without asserting criminal intent.'}))await page.locator('[name="'+name+'"]').fill(value);
+  for(const id of lab.requiredIds)await page.locator('input[name=ids][value="'+id+'"]').check();
+  for(const d of lab.documents)await page.locator('input[name=docs][value="'+d.id+'"]').check();
+  await page.locator('[name=decision]').selectOption('refer');
+  await page.locator('[name=followup]').selectOption('confidential');
+  await page.locator('[name=attest]').check();
+  await page.locator('#sar-practice-form button[type=submit]').click();
+  await page.waitForSelector('#sar-result');
+  assert.match(await page.locator('#sar-result').innerText(),/8 \/ 9/);
+  await page.locator('[name=incoming]').fill(String(lab.incoming));
+  await page.locator('[name=attest]').check();
+  await page.locator('#sar-practice-form button[type=submit]').click();
+  assert.match(await page.locator('#sar-result').innerText(),/9 \/ 9/);
+  const sarSaved=await page.evaluate(()=>JSON.parse(localStorage.getItem('tar-public-release-v2')).sarHistory);
+  assert.equal(sarSaved.at(-1).correct,9);
+  assert.ok(!JSON.stringify(sarSaved).includes('narrative'));
+  await page.screenshot({path:path.join(OUT,'22-sar-training-desktop.jpg'),type:'jpeg',quality:85,fullPage:true});
+  await page.locator('[data-sar-reset]').click();
+  assert.equal(await page.locator('[name=narrative]').inputValue(),'');
+
   const pages=[
    ['learn','.learning-grid .learning-tile',6],
    ['quiz','.quiz-card',1],
@@ -346,6 +374,13 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await mobile.locator('#ar-opening-video').evaluate(v=>v.paused),true);
   await mobile.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   await mobile.screenshot({path:path.join(OUT,'05-home-mobile.jpg'),type:'jpeg',quality:70,fullPage:true,animations:'disabled'});
+  await mobile.goto(BASE+'#sar-lab',{waitUntil:'networkidle'});
+  await mobile.waitForSelector('#sar-practice-form');
+  assert.ok(await mobile.locator('[name=subject]').isVisible());
+  const labSize=await mobile.evaluate(()=>({w:innerWidth,sw:document.documentElement.scrollWidth}));
+  assert.ok(labSize.sw<=labSize.w+4,'SAR lab page horizontal overflow');
+  await mobile.screenshot({path:path.join(OUT,'23-sar-training-mobile.jpg'),type:'jpeg',quality:85,fullPage:true});
+  await mobile.goto(BASE+'#home',{waitUntil:'networkidle'});
   const overflow=await mobile.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:window.innerWidth}));
   console.log('MOBILE_OVERFLOW',JSON.stringify(overflow));
   assert.ok(overflow.scroll<=overflow.viewport+4,'Unexpected horizontal mobile overflow');
