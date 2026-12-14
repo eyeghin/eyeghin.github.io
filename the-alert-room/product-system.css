@@ -5,7 +5,7 @@ body[data-ar-route]:not([data-ar-route="home"]) #view{color:var(--ar-ink)!import
 body[data-ar-route]:not([data-ar-route="home"]) #view :is(h1,h2,h3,h4){color:var(--ar-ink)!important}
 body[data-ar-route]:not([data-ar-route="home"]) #view :is(p,li,dt,dd){color:var(--ar-muted)!important}
 body[data-ar-route] :focus-visible{outline:3px solid var(--ar-violet)!important;outline-offset:3px!important}
-body[data-ar-route] .nav-shell{background:var(--ar-ink)!important;border-color:#3A4168!important;color:#F9FAFF!important}
+body[data-ar-route] .nav-shell{background:var(--ar-canvas)!important;border-color:#3A4168!important;color:#F9FAFF!important}
 body[data-ar-route] .nav-shell :is(.brand,.brand-word,.brand-dot,.top-links a,.site-back){color:#F9FAFF!important}
 body[data-ar-route] .nav-shell .top-links a.active{color:var(--ar-mint)!important}
 body[data-ar-route] .nav-shell .nav-cta{background:var(--ar-mint)!important;color:var(--ar-ink)!important;border-color:var(--ar-mint)!important;border-radius:99px!important}
@@ -179,7 +179,7 @@ body[data-ar-route] .ag-drawer label{color:#C6CEE4!important}
 @media(prefers-reduced-motion:reduce){body[data-ar-route] :is(.ar-product-shell,.learning-grid,.ag-drawer) *{transition:none!important;animation:none!important}}
 
 /* Resolve legacy high-specificity white navigation overrides. */
-html body[data-ar-route]:not(:has(#ar-motion-stage)) .nav-shell{background:var(--ar-ink)!important;color:#F9FAFF!important;border-color:#3A4168!important}
+
 html body[data-ar-route] .nav-shell.open .top-links{background:#080A1A!important;color:#F9FAFF!important;border-color:#3A4168!important}
 html body[data-ar-route] .nav-shell .top-links a{color:#F9FAFF!important}
 html body[data-ar-route] .nav-shell .top-links a.active{color:var(--ar-mint)!important}
@@ -310,7 +310,7 @@ html body[data-ar-route] #view :is(.ar-lesson-row,.learning-tile){color:var(--ar
 html body[data-ar-route] #view .founder-page :is(.founder-letter h2,.founder-opening h1 em,.founder-chapter-no,.founder-signature,blockquote){color:var(--ar-violet)!important}
 html body[data-ar-route] #view #transaction-detail{background:var(--ar-paper)!important;color:var(--ar-ink)!important;border-color:var(--ar-line)!important}
 /* Identical header dimensions and colors on Home, Academy and workspace. */
-html body[data-ar-route] .nav-shell{position:sticky!important;top:0!important;height:var(--ar-nav-height)!important;min-height:var(--ar-nav-height)!important;background:var(--ar-canvas)!important;color:var(--ar-ink)!important;border-bottom:1px solid var(--ar-line)!important;box-shadow:none!important}
+html body[data-ar-route]:not(:has(#ar-motion-stage)) .nav-shell{position:sticky!important;top:0!important;height:var(--ar-nav-height)!important;min-height:var(--ar-nav-height)!important;background:var(--ar-canvas)!important;color:var(--ar-ink)!important;border-bottom:1px solid var(--ar-line)!important;box-shadow:none!important}
 html body[data-ar-route] .nav-inner{max-width:1440px!important;width:100%;height:100%!important;min-height:0!important;padding:0 24px!important;gap:24px!important;flex-wrap:nowrap!important}
 html body[data-ar-route] .nav-shell :is(.brand,.brand-word,.brand-dot,.top-links a,.site-back){color:var(--ar-ink)!important;text-shadow:none!important}
 html body[data-ar-route] .nav-shell .brand-word{font-size:15px!important;line-height:1.12!important;letter-spacing:-.045em!important}
@@ -338,3 +338,11 @@ html body[data-ar-route] #analyst-drawer .ag-compose form:focus-within{border-co
 html body[data-ar-route] :focus-visible{outline-color:var(--ar-violet)!important}
 @media(max-width:1000px){html body[data-ar-route] .nav-inner{gap:14px!important;padding-inline:18px!important}html body[data-ar-route] .nav-shell .top-links{gap:14px!important}html body[data-ar-route] .nav-shell .top-links a{font-size:11px!important}}
 @media(max-width:740px){html body[data-ar-route] .nav-shell .top-links{gap:0!important}html body[data-ar-route] .nav-shell.open .top-links a{font-size:14px!important;border-color:var(--ar-line)!important}}
+
+/* Keep the same header on all routes, including desk mode. */
+html body[data-ar-route] .nav-shell .brand-word{white-space:nowrap!important}
+html body[data-ar-route] .nav-shell .site-back{display:none!important}
+html body[data-ar-route] .nav-shell .nav-cta{white-space:nowrap!important}
+html body[data-ar-route] #view .quiz-choice:is(.correct,.wrong,.selected){border-color:var(--ar-violet)!important}
+html body[data-ar-route] #view .quiz-choice.correct{border-color:#A9E6CB!important}
+html body[data-ar-route] #view .quiz-choice.wrong{border-color:var(--ar-danger)!important}
