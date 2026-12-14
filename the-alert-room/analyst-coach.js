@@ -60,7 +60,7 @@ function caseQuery(q,c){
 }
 function respond(input,shared){
  const q=plain(input).slice(0,3000),lower=q.toLowerCase(),c=parse(shared),a=c?summarize(c):null;
- if(c){const result=caseQuery(q,c);if(result)return result+'\n\nLOCAL CASE COACH · Computed from fictional records, not generative AI.';}
+ if(c){const result=caseQuery(q,c);if(result)return result+'\n\nCalculated from the fictional ledger.';}
  let opening='';
  if(/^(hi|hello|hey|yo|help|what can you do)\W*$/i.test(q)){
   opening='I can help investigate fictional alerts, choose evidence, challenge a rationale and structure a neutral case narrative. Try “What should I review first?” or attach a fictional case for exact transaction IDs.';
@@ -81,7 +81,7 @@ function respond(input,shared){
  }else{
   opening='Tell me which decision or evidence you want to test. Start with customer baseline → triggering transactions → plausible alternatives → supported disposition.';
  }
- if(!a)return opening+'\n\nTo analyze actual fictional transaction IDs, open an investigation and check “Share fictional case”. I will not assume case data you have not chosen.\n\nLOCAL CASE COACH · Structured educational feedback, not generative AI.';
+ if(!a)return opening+'\n\nTo analyze actual fictional transaction IDs, open an investigation and check “Include fictional case”. I will not assume case data you have not chosen.\n\n';
  const facts='\n\nATTACHED FICTIONAL CASE · '+plain(c.id)+
  (c.sector?'\nSector: '+plain(c.sector):'')+
  (c.expected?'\nExpected activity: '+plain(c.expected):'')+
@@ -98,7 +98,7 @@ function respond(input,shared){
  '\n2. Trace the direction, timing and counterparties of the selected transactions.'+
  '\n3. Test a reasonable legitimate explanation and note missing records.'+
  '\n4. Document a neutral disposition and request training QA.'+
- '\n\nLOCAL CASE COACH · Structured educational feedback, not generative AI.';
+ '\n\n';
 }
 window.AR_CASE_COACH=Object.freeze({respond,mode:'deterministic-case-coach',usesNetwork:false});
 })();
