@@ -531,6 +531,39 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(migrated.current.submissions.length,0);
   assert.equal(migrated.current.lessons['foundations-0'],true);
   await legacy.close();console.log('LEGACY_CASEWORK_ISOLATION_OK');
+  // Exercise dashboard with actual submissions created by this browser journey.
+  await mobile.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.equal(await mobile.locator('.ar-performance-chart').count(),1);
+  assert.equal(await mobile.locator('.ar-performance-module').count(),6);
+  assert.equal(await mobile.locator('.ar-performance-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1);
+  assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+4),'Mobile performance page overflow');
+  const actual=await mobile.evaluate(()=>{const s=JSON.parse(localStorage.getItem('tar-public-release-v2'));return s.submissions.map(r=>r.score);});
+  assert.equal(actual.length,2);
+  assert.match(await mobile.locator('#view').innerText(),new RegExp(String(Math.round((actual[0]+actual[1])/2*10)/10)+'/100'));
+  await mobile.locator('#performance-kind').selectOption('Business cash deposits');
+  assert.match(await mobile.locator('#view').innerText(),/No investigations submitted within these filters/);
+  await mobile.locator('#performance-kind').selectOption('all');
+  await mobile.locator('#performance-days').selectOption('7');
+  assert.equal(await mobile.locator('.ar-performance-chart').count(),1);
+  await mobile.screenshot({path:path.join(OUT,'24-performance-mobile.jpg'),type:'jpeg',quality:85,fullPage:true});
+  const dash=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});
+  await dash.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.match(await dash.locator('#view').innerText(),/No current-rubric scores/);
+  await dash.evaluate(()=>{const key='tar-public-release-v2';const s=JSON.parse(localStorage.getItem(key)||'{}');const now=Date.now();s.lessons={'foundations-0':true};s.lessonDates={'foundations-0':now-1000};s.notes={'foundations-0':'PRIVATE EXPORT SENTINEL'};s.submissions=Array.from({length:12},(_,i)=>({id:'QA-TEST-'+i,caseId:'AR-3002',created:now-(i+1)*86400000,cycle:12-i,score:80+i,outcome:'passed',review:{version:'evidence-v3',scores:[20,16,16,12,8,8]},narrative:'PRIVATE EXPORT SENTINEL'}));localStorage.setItem(key,JSON.stringify(s));});
+  await dash.reload({waitUntil:'networkidle'});
+  assert.match(await dash.locator('#view').innerText(),/Page 1 of 2/);
+  await dash.locator('[data-performance-page="1"]').click();
+  assert.match(await dash.locator('#view').innerText(),/Page 2 of 2/);
+  await dash.locator('#performance-days').selectOption('7');
+  assert.match(await dash.locator('#view').innerText(),/Page 1 of 1/);
+  for(const fmt of ['csv','pdf']){
+    const promise=dash.waitForEvent('download');await dash.locator('[data-performance-export="'+fmt+'"]').click();const dl=await promise,body=fs.readFileSync(await dl.path(),'utf8');
+    assert.ok(dl.suggestedFilename().endsWith('.'+fmt));assert.ok(!body.includes('PRIVATE EXPORT SENTINEL'));
+    assert.ok(fmt==='pdf'?body.startsWith('%PDF-1.4'):body.includes('current_qa_average'));
+  }
+  await dash.screenshot({path:path.join(OUT,'25-performance-desktop.jpg'),type:'jpeg',quality:85,fullPage:true});
+  await dash.close();console.log('PERFORMANCE_DASHBOARD_OK');
+
   assert.deepEqual(errors,[],'Browser errors: '+errors.join('; '));
   console.log('VISUAL_QA_PASS All routes, case submissions, QA, manual review and mobile navigation');
  }finally{await browser.close()}
