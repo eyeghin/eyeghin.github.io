@@ -1,6 +1,6 @@
 /* Original November homepage palette, restored from centered-film-v4.css. Solid surfaces only; no animation, film, texture or parallel panels. */
-body[data-ar-route],body[data-ar-route] #main,body[data-ar-route] #view{background:var(--ar-canvas)!important;color:var(--ar-ink)!important}
-body[data-ar-route] #view{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+body[data-ar-route="home"],body[data-ar-route="home"] #main,body[data-ar-route="home"] #view{background:var(--ar-canvas)!important;color:var(--ar-ink)!important}
+body[data-ar-route="home"] #view{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
 body[data-ar-route] #view .ar-home{box-sizing:border-box;width:min(1120px,calc(100% - 64px));margin:0 auto;padding:0 0 64px;font-family:Inter,system-ui,sans-serif;color:var(--ar-ink);text-align:left}
 .ar-home *{box-sizing:border-box}
 #view .ar-home :is(h1,h2,h3){font-family:Inter,system-ui,sans-serif;color:var(--ar-ink)!important;margin:0;letter-spacing:-.045em}
