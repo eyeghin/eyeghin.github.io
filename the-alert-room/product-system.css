@@ -184,3 +184,24 @@ html body[data-ar-route]:not(:has(#ar-motion-stage)) .nav-shell{background:var(-
 html body[data-ar-route] .nav-shell.open .top-links{background:#181818!important;color:#fff!important;border-color:#454545!important}
 html body[data-ar-route] .nav-shell .top-links a{color:#f7f7f5!important}
 html body[data-ar-route] .nav-shell .top-links a.active{color:var(--ar-mint)!important}
+
+/* Academy / applied training */
+#view .ar-level{display:inline-block;color:var(--ar-green);font-size:11px;font-weight:700;margin:8px 0 12px}
+#view .ar-academy-sources{padding-left:20px;font-size:13px;line-height:1.6;overflow-wrap:anywhere;margin:16px 0}
+#view .ar-academy-sources li{margin:9px 0}
+#view .ar-academy-sources a{color:var(--ar-violet);text-decoration:underline;text-underline-offset:3px}
+#view .ar-academy-capstone{margin:32px 0}
+#view .ar-quiz-review details{border-bottom:1px solid var(--ar-line);padding:14px 0;line-height:1.5}
+#view .ar-quiz-review summary{cursor:pointer;font-weight:600}
+#view .ar-sar-layout{max-width:1100px;padding-bottom:80px}
+#view .ar-sar-layout form h3{margin:30px 0 16px;border-top:1px solid var(--ar-line);padding-top:24px;font-size:21px}
+#view .ar-sar-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin:16px 0}
+#view .ar-sar-layout label{display:block;min-width:0;line-height:1.6}
+#view .ar-sar-layout label .field-control{display:block;width:100%;margin-top:6px}
+#view .ar-sar-layout .data-grid{min-width:580px}
+#view .ar-sar-layout input[type=checkbox]{width:18px;height:18px;flex:none}
+#view .ar-sar-layout .ar-sar-doc,#view .ar-sar-layout .check-consent{display:flex;gap:12px;align-items:flex-start;padding:14px 0}
+#view .ar-sar-doc small{display:block;color:var(--ar-muted);font-weight:400;margin-top:6px;overflow-wrap:anywhere}
+#view .ar-sar-result{margin:26px 0}
+#view .ar-sar-check{border-bottom:1px solid var(--ar-line);padding:12px 0}
+#view .ar-sar-check p{font-size:13px;line-height:1.6;margin:6px 0}
