@@ -61,6 +61,8 @@ async function fillEventEvidence(page,ids,decision){
   await page.locator('a[href="#home/about"]').first().click();
   await page.waitForURL(/#home\/about$/);
   assert.ok(await page.locator('#about').isVisible());
+  // Hash navigation recreates the home template; wait for the connected styled section.
+  await page.waitForFunction(()=>{const el=document.querySelector('#about');return el?.isConnected&&getComputedStyle(el).backgroundColor==='rgb(16, 19, 33)'});
 
   const why=await page.locator('#about').evaluate(el=>({
     bg:getComputedStyle(el).backgroundColor,
