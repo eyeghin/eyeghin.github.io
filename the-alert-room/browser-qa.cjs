@@ -164,9 +164,10 @@ async function fillEventEvidence(page,ids,decision){
   await page.locator('[name=attest]').check();
   await page.locator('#sar-practice-form button[type=submit]').click();
   assert.match(await page.locator('#sar-result').innerText(),/9 \/ 9/);
-  const sarSaved=await page.evaluate(()=>JSON.parse(localStorage.getItem('tar-public-release-v2')).sarHistory);
-  assert.equal(sarSaved.at(-1).correct,9);
-  assert.ok(!JSON.stringify(sarSaved).includes('narrative'));
+  await page.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.match(await page.locator('.metric').filter({hasText:'SAR / LATEST'}).innerText(),/9\/9/);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('tar-public-release-v2')),null);
+  await page.goto(BASE+'#sar-lab',{waitUntil:'networkidle'});
   await page.screenshot({path:path.join(OUT,'22-sar-training-desktop.jpg'),type:'jpeg',quality:85,fullPage:true});
   await page.locator('[data-sar-reset]').click();
   assert.equal(await page.locator('[name=narrative]').inputValue(),'');
@@ -217,13 +218,13 @@ async function fillEventEvidence(page,ids,decision){
   await page.waitForSelector('#analyst-drawer.is-open',{timeout:10000});
   await page.waitForSelector('#analyst-input',{timeout:10000});
   assert.ok(await page.locator('#analyst-messages').isVisible(),'Interactive chat messages must be visible');
-  await page.locator('.ag-site-guide summary').click();
-  await page.locator('[data-site-guide="2"]').click();
-  assert.match(await page.locator('#analyst-messages').innerText(),/PRACTICE GUIDE \/ PREWRITTEN/);
+  await page.locator('#analyst-input').fill('What does QA assess?');await page.locator('#analyst-send').click();
+  await page.waitForSelector('.analyst-message.coach');
+  assert.match(await page.locator('.analyst-message.coach .who').innerText(),/^ANALYST$/);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#ag-launcher').evaluate(el=>el===document.activeElement),true,'Escape returns focus');
   await page.locator('#ag-launcher').click();
-  assert.ok(!(await page.locator('#analyst-messages').innerText()).includes('PREWRITTEN'),'Close must discard conversation');
+  assert.equal(await page.locator('.analyst-message').count(),0,'Close must discard conversation');
   await page.locator('#ag-close').click();
   assert.equal(await page.locator('#analyst-drawer.is-open').count(),0,'Agent must close without route change');
   await page.locator('a[href="#analyst"]').first().click();
@@ -239,8 +240,9 @@ async function fillEventEvidence(page,ids,decision){
   await page.locator('#analyst-input').fill('Hi');await page.locator('#analyst-send').click();
   await page.waitForSelector('.analyst-message.coach');
   assert.match(await page.locator('.analyst-message.coach').last().innerText(),/fictional alerts|case coach/i);
-  assert.match(await page.locator('#analyst-load-status').innerText(),/Local Case Coach answered/i);
-  assert.equal(await page.locator('#analyst-load-local').count(),1,'User can opt in to genuine local AI on compatible browsers');
+  assert.equal(await page.locator('#analyst-load-status').innerText(),'Ready');
+  assert.equal(await page.locator('#analyst-load-local').count(),0,'No model downloads in public chat');
+  assert.equal(await page.locator('.ag-local-setup,.ag-site-guide').count(),0);
   assert.equal(promptsOpened,0,'Sending never requests model download');
   page.off('dialog',watchDownload);console.log('NO_DEVICE_SETUP_OK');
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
@@ -297,10 +299,11 @@ async function fillEventEvidence(page,ids,decision){
   const activeBefore=await page.locator('[data-case-clock]').innerText();
   assert.notEqual(activeBefore,'00:00:00','Review clock should advance');
   await page.goto(BASE+'#learn',{waitUntil:'networkidle'});
-  const savedMs=await page.evaluate(()=>JSON.parse(localStorage.getItem('tar-public-release-v2')).casework['AR-3002'].reviewMs);
-  await page.waitForTimeout(1100);
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tar-public-release-v2')).casework['AR-3002'].reviewMs),savedMs,'Review clock pauses away from the case');
+  await page.waitForTimeout(2100);
   await page.goto(BASE+'#case/AR-3002/ledger',{waitUntil:'networkidle'});
+  const seconds=t=>t.split(':').reduce((n,x)=>n*60+Number(x),0);
+  const resumed=await page.locator('[data-case-clock]').innerText();
+  assert.ok(seconds(resumed)<=seconds(activeBefore)+2,'Review clock pauses away from the case');
   const firstTransaction=page.locator('[data-view-transaction]').first();
   const firstTransactionId=await firstTransaction.getAttribute('data-view-transaction');
   await firstTransaction.click();
@@ -433,42 +436,21 @@ async function fillEventEvidence(page,ids,decision){
   await fillEventEvidence(mobile,mids,'rfi');
   await mobile.locator('#case-attest').check();mobile.once('dialog',d=>d.accept());await mobile.locator('[data-submit-case]').click();
   await mobile.waitForURL(/#qa\/QA-/);await mobile.waitForSelector('.qa-score');
-  const submissions=await mobile.evaluate(()=>JSON.parse(localStorage.getItem('tar-public-release-v2')).submissions);
-  assert.equal(submissions.length,2);assert.equal(submissions[1].cycle,2);assert.equal(submissions[0].outcome,'returned');assert.equal(submissions[1].outcome,'passed');assert.equal(submissions[1].review.alternative,true);assert.match(await mobile.locator('#view').innerText(),/Alternative disposition accepted/);
+  assert.match(await mobile.locator('#view').innerText(),/Alternative disposition accepted/);
+  assert.match(await mobile.locator('#view').innerText(),/cycle 2/i);
   console.log('MOBILE_SUBMISSION_REVISION_OK');
   const unsupported=await browser.newPage({viewport:{width:390,height:844}});
+  const modelRequests=[];unsupported.on('request',r=>{if(/analyst-ondevice|analyst-loader-ui|huggingface|esm\.run|cdn\.jsdelivr|esm\.sh/i.test(r.url()))modelRequests.push(r.url());});
   await unsupported.addInitScript(()=>Object.defineProperty(navigator,'gpu',{get:()=>undefined,configurable:true}));
   await unsupported.goto(BASE+'#home',{waitUntil:'networkidle'});
   await unsupported.locator('#ag-launcher').click();
-  assert.equal(await unsupported.locator('#analyst-model-button').count(),0);
-  await unsupported.locator('#analyst-input').fill('Hi');await unsupported.locator('#analyst-send').click();
+  assert.equal(await unsupported.locator('#analyst-load-local,.ag-local-setup,.ag-site-guide').count(),0);
+  await unsupported.locator('#analyst-input').fill('Hi');await unsupported.locator('#analyst-input').press('Enter');
   await unsupported.waitForSelector('.analyst-message.coach');
-  assert.match(await unsupported.locator('#analyst-load-status').innerText(),/Case Coach answered/i);
-  await unsupported.locator('.ag-site-guide summary').click();
-  await unsupported.locator('[data-site-guide="0"]').click();
-  assert.match(await unsupported.locator('#analyst-messages').innerText(),/PRACTICE GUIDE \/ PREWRITTEN/);
-  await unsupported.screenshot({path:path.join(OUT,'13-analyst-fallback-mobile.jpg'),type:'jpeg',quality:80,fullPage:false});
-  await unsupported.close();console.log('UNSUPPORTED_DEVICE_GUIDE_OK');
-
-  // The optional real model is large; mock only its interface to prove
-  // the real user opt-in -> model-ready -> generation path, without a download.
-  const device=await browser.newPage({viewport:{width:390,height:844}});
-  device.on('pageerror',e=>errors.push('DEVICE: '+e.message));
-  await device.route('**/analyst-ondevice.js*',route=>route.fulfill({
-    contentType:'application/javascript',
-    body:"window.__modelReady=false;window.AR_FREE_AI={capable:async()=>true,load:async cb=>{cb('Model ready',100);window.__modelReady=true;},active:()=>window.__modelReady,generate:async()=> 'Simulated on-device language model generated this answer.',stop:()=>{}};"
-  }));
-  await device.goto(BASE+'#home',{waitUntil:'networkidle'});
-  await device.locator('#ag-launcher').click();
-  await device.waitForSelector('#analyst-load-local');
-  await device.locator('#analyst-load-local').click();
-  await device.waitForFunction(()=>document.querySelector('#analyst-load-local')?.textContent?.includes('ready'));
-  await device.locator('#analyst-input').fill('What evidence matters?');
-  await device.locator('#analyst-send').click();
-  await device.waitForSelector('.analyst-message.local');
-  assert.match(await device.locator('.analyst-message.local').last().innerText(),/Simulated on-device language model/);
-  assert.equal(await device.locator('#analyst-load-local').isDisabled(),true);
-  await device.close();console.log('ON_DEVICE_AI_WIRING_OK');
+  assert.match(await unsupported.locator('.analyst-message.coach .who').innerText(),/^ANALYST$/);
+  assert.deepEqual(modelRequests,[],'Chat never loads external model/runtime scripts');
+  await unsupported.screenshot({path:path.join(OUT,'13-analyst-simple-mobile.jpg'),type:'jpeg',quality:80,fullPage:false});
+  await unsupported.close();console.log('DOWNLOAD_FREE_ANALYST_OK');
 
   const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await reduced.goto(BASE+'#home',{waitUntil:'networkidle'});
@@ -487,6 +469,7 @@ async function fillEventEvidence(page,ids,decision){
   let sent,calls=0;await hosted.route('**/test-api',async route=>{calls++;sent=route.request().postDataJSON();await route.fulfill({json:{answer:'Test response: compare the customer baseline. <img src=x onerror=alert(1)>'}})});
   await hosted.goto(BASE+'#case/AR-3002',{waitUntil:'networkidle'});await hosted.locator('#ag-launcher').click();
   await hosted.locator('#analyst-input').fill('Local question before hosted consent');await hosted.locator('#analyst-send').click();await hosted.waitForSelector('.analyst-message.coach');assert.equal(calls,0);
+  await hosted.locator('.ag-context details summary').click();
   await hosted.locator('#analyst-host-consent').check();assert.equal(await hosted.locator('.analyst-message').count(),0,'Switching mode clears local conversation');
   await hosted.locator('#analyst-access-token').fill('test-only-private-access-token-123456789');
   await hosted.locator('#analyst-input').fill('What should I compare?');await hosted.locator('#analyst-send').click();
@@ -504,34 +487,56 @@ async function fillEventEvidence(page,ids,decision){
   await hosted.locator('#ag-close').click();await hosted.locator('#ag-launcher').click();
   assert.equal(await hosted.locator('.analyst-message').count(),0,'Close clears questions and responses');
   await hosted.close();console.log('HOSTED_CHAT_MOCKED_TRANSPORT_OK');
-  const legacy=await browser.newPage({viewport:{width:1000,height:800},acceptDownloads:true});
-  await legacy.addInitScript(()=>{
-    if(!sessionStorage.getItem('legacy-fixture')){
-      localStorage.setItem('tar-public-release-v1',JSON.stringify({lessons:{'foundations-0':true},notes:{},quizHistory:[],casework:{'AR-3002':{narrative:'Earlier fictional narrative',evidence:['TX-26222']}},submissions:[{id:'OLD-QA',caseId:'AR-3002'}]}));
-      sessionStorage.setItem('legacy-fixture','1');
-    }
-  });
-  await legacy.goto(BASE+'#progress',{waitUntil:'networkidle'});
-  await legacy.waitForSelector('[data-export-legacy]');
-  const dlPromise=legacy.waitForEvent('download');
-  await legacy.locator('[data-export-legacy]').click();
-  const dl=await dlPromise, file=await dl.path(), saved=JSON.parse(fs.readFileSync(file,'utf8'));
-  assert.equal(saved.records['tar-public-release-v1'].casework['AR-3002'].narrative,'Earlier fictional narrative');
-  await legacy.goto(BASE+'#case/AR-3002/ledger',{waitUntil:'networkidle'});
-  assert.equal(await legacy.locator('[data-evidence]:checked').count(),0,'Legacy evidence must not attach to revised ledger');
-  await legacy.waitForFunction(()=>!!localStorage.getItem('tar-public-release-v2'));
-  const migrated=await legacy.evaluate(()=>({old:JSON.parse(localStorage.getItem('tar-public-release-v1')),current:JSON.parse(localStorage.getItem('tar-public-release-v2'))}));
-  assert.equal(migrated.old.submissions[0].id,'OLD-QA');
-  assert.equal(migrated.current.submissions.length,0);
-  assert.equal(migrated.current.lessons['foundations-0'],true);
-  await legacy.close();console.log('LEGACY_CASEWORK_ISOLATION_OK');
+  // Same-origin tabs share persistent storage but must NOT share practice state.
+  const isolation=await browser.newContext({viewport:{width:1000,height:800},acceptDownloads:true});
+  const first=await isolation.newPage();
+  await first.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+  await first.evaluate(()=>{const old={lessons:{'foundations-0':true},notes:{'foundations-0':'OLD NOTE'},casework:{'AR-3002':{assignee:'You',notes:'OLD DRAFT'}},submissions:[{id:'OLD-QA',caseId:'AR-3002'}]};localStorage.setItem('tar-public-release-v1',JSON.stringify(old));localStorage.setItem('tar-public-release-v2',JSON.stringify(old));sessionStorage.setItem('tar-public-release-v2',JSON.stringify(old));localStorage.setItem('unrelated-origin-data','keep');});
+  const fresh=async p=>{
+    await p.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+    assert.deepEqual(await p.locator('.desk-summary strong').allTextContents(),['40','40','0','0']);
+    await p.goto(BASE+'#progress',{waitUntil:'networkidle'});
+    assert.match(await p.locator('.metric').filter({hasText:'LESSONS / SESSION'}).innerText(),/0\/36/);
+    assert.match(await p.locator('#view').innerText(),/No investigations submitted/);
+    await p.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+    assert.equal(await p.locator('[data-lesson-note]').inputValue(),'');
+    await p.goto(BASE+'#case/AR-3002/workpaper',{waitUntil:'networkidle'});
+    assert.equal(await p.locator('[data-case-field="notes"]').inputValue(),'');
+    await p.goto(BASE+'#case/AR-3002/ledger',{waitUntil:'networkidle'});
+    assert.equal(await p.locator('[data-evidence]:checked').count(),0);
+  };
+  await first.reload({waitUntil:'networkidle'});await fresh(first);
+  await first.locator('[data-claim-case]').click();await first.locator('[data-evidence]').nth(15).check();
+  await first.goto(BASE+'#case/AR-3002/workpaper',{waitUntil:'networkidle'});
+  await first.locator('[data-case-field="notes"]').fill('CURRENT VISIT ONLY');
+  await first.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  await first.locator('[data-lesson-note]').fill('SESSION NOTE');await first.locator('[data-complete]').click();
+  await first.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+  assert.deepEqual(await first.locator('.desk-summary strong').allTextContents(),['40','39','1','0']);
+  const second=await isolation.newPage();await fresh(second);
+  await first.goto(BASE+'#case/AR-3002/workpaper',{waitUntil:'networkidle'});
+  assert.equal(await first.locator('[data-case-field="notes"]').inputValue(),'CURRENT VISIT ONLY');
+  await first.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  assert.equal(await first.locator('[data-lesson-note]').inputValue(),'SESSION NOTE');
+  await first.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.match(await first.locator('.metric').filter({hasText:'LESSONS / SESSION'}).innerText(),/1\/36/);
+  await first.reload({waitUntil:'networkidle'});await fresh(first);
+  await first.locator('[data-claim-case]').click();
+  await first.goto(BASE+'#workspace',{waitUntil:'networkidle'});
+  first.once('dialog',d=>d.accept());await first.locator('[data-reset]').click();await first.waitForLoadState('networkidle');
+  await first.waitForFunction(()=>document.querySelectorAll('.desk-summary strong')[1]?.textContent==='40');
+  assert.equal(await first.evaluate(()=>localStorage.getItem('unrelated-origin-data')),'keep');
+  assert.match(await first.evaluate(()=>localStorage.getItem('tar-public-release-v2')),/OLD DRAFT/);
+  assert.match(await first.evaluate(()=>localStorage.getItem('tar-public-release-v1')),/OLD DRAFT/);
+  assert.ok(!(await first.evaluate(()=>JSON.stringify(localStorage))).includes('CURRENT VISIT ONLY'));
+  await isolation.close();console.log('FRESH_SESSION_ISOLATION_OK');
   // Exercise dashboard with actual submissions created by this browser journey.
   await mobile.goto(BASE+'#progress',{waitUntil:'networkidle'});
   assert.equal(await mobile.locator('.ar-performance-chart').count(),1);
   assert.equal(await mobile.locator('.ar-performance-module').count(),6);
   assert.equal(await mobile.locator('.ar-performance-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1);
   assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+4),'Mobile performance page overflow');
-  const actual=await mobile.evaluate(()=>{const s=JSON.parse(localStorage.getItem('tar-public-release-v2'));return s.submissions.map(r=>r.score);});
+  const actual=(await mobile.locator('table.data-grid tbody tr td:nth-child(4)').allTextContents()).map(t=>Number(t.split('/')[0]));
   assert.equal(actual.length,2);
   assert.match(await mobile.locator('#view').innerText(),new RegExp(String(Math.round((actual[0]+actual[1])/2*10)/10)+'/100'));
   await mobile.locator('#performance-kind').selectOption('Business cash deposits');
@@ -540,26 +545,28 @@ async function fillEventEvidence(page,ids,decision){
   await mobile.locator('#performance-days').selectOption('7');
   assert.equal(await mobile.locator('.ar-performance-chart').count(),1);
   await mobile.screenshot({path:path.join(OUT,'24-performance-mobile.jpg'),type:'jpeg',quality:85,fullPage:true});
-  const dash=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});
-  await dash.goto(BASE+'#progress',{waitUntil:'networkidle'});
-  assert.match(await dash.locator('#view').innerText(),/No current-rubric scores/);
-  await dash.addInitScript(()=>{const key='tar-public-release-v2';const s=JSON.parse(localStorage.getItem(key)||'{}');const now=Date.now();s.lessons={'foundations-0':true};s.lessonDates={'foundations-0':now-1000};s.notes={'foundations-0':'PRIVATE EXPORT SENTINEL'};s.submissions=Array.from({length:12},(_,i)=>({id:'QA-TEST-'+i,caseId:'AR-3002',created:now-(i+1)*86400000,cycle:12-i,score:80+i,outcome:'passed',review:{version:'evidence-v3',scores:[20,16,16,12,8,8]},narrative:'PRIVATE EXPORT SENTINEL'}));localStorage.setItem(key,JSON.stringify(s));});
-  await dash.reload({waitUntil:'networkidle'});
-  assert.match(await dash.locator('#view').innerText(),/Page 1 of 2/);
-  await dash.locator('[data-performance-page="1"]').click();
-  assert.match(await dash.locator('#view').innerText(),/Page 2 of 2/);
-  await dash.locator('#performance-days').selectOption('7');
-  assert.match(await dash.locator('#view').innerText(),/Page 1 of 1/);
+  // Desktop exports from actual case QA and lesson activity, never storage fixtures.
+  await page.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  await page.locator('[data-lesson-note]').fill('PRIVATE EXPORT SENTINEL');
+  await page.locator('[data-complete]').click();
+  await page.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.match(await page.locator('.metric').filter({hasText:'LESSONS / SESSION'}).innerText(),/1\/36/);
+  assert.equal(await page.locator('.ar-performance-chart').count(),1);
   for(const fmt of ['csv','pdf']){
-    const promise=dash.waitForEvent('download');await dash.locator('[data-performance-export="'+fmt+'"]').click();const dl=await promise,body=fs.readFileSync(await dl.path(),'utf8');
+    const promise=page.waitForEvent('download');await page.locator('[data-performance-export="'+fmt+'"]').click();const dl=await promise,body=fs.readFileSync(await dl.path(),'utf8');
     assert.ok(dl.suggestedFilename().endsWith('.'+fmt));assert.ok(!body.includes('PRIVATE EXPORT SENTINEL'));
     assert.ok(fmt==='pdf'?body.startsWith('%PDF-1.4'):body.includes('current_qa_average'));
   }
-  await dash.screenshot({path:path.join(OUT,'25-performance-desktop.jpg'),type:'jpeg',quality:85,fullPage:true});
-  await dash.close();console.log('PERFORMANCE_DASHBOARD_OK');
+  await page.screenshot({path:path.join(OUT,'25-performance-desktop.jpg'),type:'jpeg',quality:85,fullPage:true});
+  console.log('PERFORMANCE_DASHBOARD_OK');
   const secure=await browser.newPage({viewport:{width:900,height:800}});
   const secureErrors=[];secure.on('pageerror',e=>secureErrors.push(e.message));
   await secure.addInitScript(()=>{if(sessionStorage.getItem('security-fixture'))return;sessionStorage.setItem('security-fixture','1');localStorage.setItem('unrelated-origin-data','keep');localStorage.setItem('tar-public-release-v2',JSON.stringify({lessons:{'foundations-0':true},notes:{'foundations-0':'<img src=x onerror="window.__injected=1">'},casework:{"AR-9999":{}},submissions:[null,{caseId:'AR-9999'}],quizHistory:{},sarHistory:[]}));});
+  await secure.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  assert.equal(await secure.locator('[data-lesson-note]').inputValue(),'','Old stored notes are never restored');
+  await secure.locator('[data-lesson-note]').fill('<img src=x onerror="window.__injected=1">');
+  await secure.locator('[data-save-lesson]').click();
+  await secure.goto(BASE+'#learn',{waitUntil:'networkidle'});
   await secure.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
   assert.match(await secure.locator('[data-lesson-note]').inputValue(),/<img src=x/);
   assert.equal(await secure.evaluate(()=>window.__injected),undefined);
@@ -569,7 +576,9 @@ async function fillEventEvidence(page,ids,decision){
   assert.match(await secure.locator('#view').innerText(),/No current-rubric scores/);
   secure.once('dialog',d=>d.accept());await secure.locator('[data-reset]').click();
   assert.equal(await secure.evaluate(()=>localStorage.getItem('unrelated-origin-data')),'keep');
-  assert.equal(await secure.evaluate(()=>localStorage.getItem('tar-public-release-v2')),null);
+  assert.match(await secure.evaluate(()=>localStorage.getItem('tar-public-release-v2')),/AR-9999/,'Old data stays untouched');
+  await secure.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  assert.equal(await secure.locator('[data-lesson-note]').inputValue(),'');
   assert.deepEqual(secureErrors,[]);
   await secure.close();console.log('STORAGE_AND_ROUTE_SECURITY_OK');
 
