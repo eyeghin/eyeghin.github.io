@@ -233,7 +233,10 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await page.locator('a[href="./resources.html"]').count(),0,'Official sources link should not appear in footer');
   assert.equal(await page.locator('a[href*="/issues"]').count(),0,'Public issue tracker should not appear in footer');
   await page.locator('.ag-quick [data-analyst-quick="0"]').click();
-  assert.match(await page.locator('#analyst-input').inputValue(),/investigat/i,'Analyst quick topic did not populate question');
+  assert.match(await page.locator('.analyst-message.user').last().innerText(),/investigat/i,'Quick topic sends immediately');
+  assert.equal(await page.locator('.ag-quick').isVisible(),false);
+  assert.equal(await page.locator('#analyst-send').isDisabled(),true);
+  assert.equal(await page.locator('#analyst-input').inputValue(),'');
   assert.equal(await page.locator('#analyst-model-button').count(),0,'No model setup controls');
   assert.equal(await page.locator('.ag-model-settings').count(),0,'No device settings');
   let promptsOpened=0;const watchDownload=async d=>{promptsOpened++;await d.dismiss()};page.on('dialog',watchDownload);
@@ -261,6 +264,12 @@ async function fillEventEvidence(page,ids,decision){
   assert.match(localFacts,/ATTACHED FICTIONAL CASE · AR-3002/,'Local coach must use explicitly attached case');
   assert.match(localFacts,/TX-\d{4,}/,'Local coach must cite real synthetic transaction records');
   assert.match(localFacts,/credits \$[\d,.]+; debits \$[\d,.]+/i,'Local coach must calculate totals from transactions');
+  await page.locator('#analyst-input').fill('Total alert credits and debits');await page.locator('#analyst-input').press('Enter');
+  const previous=await page.locator('.analyst-message').first().evaluateHandle(el=>el);
+  await page.locator('#analyst-input').fill('What about historical transactions?');await page.locator('#analyst-input').press('Enter');
+  assert.match(await page.locator('.analyst-message.coach').last().innerText(),/history scope: 15 records/i);
+  assert.ok(await page.evaluate(el=>el===document.querySelector('.analyst-message'),previous),'Earlier message nodes are not recreated on each reply');
+  await previous.dispose();
   await page.locator('#analyst-attach').uncheck();
   assert.equal(await page.locator('.analyst-message').count(),0,'Detaching must clear earlier case discussion');
 
