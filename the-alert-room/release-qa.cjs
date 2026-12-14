@@ -45,6 +45,17 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     const expected=new Set(routeList);for(const h of hashes){if(h==='main'||h==='coach'||h==='analyst'||h.startsWith('analyst/')||h==='home/contact-details')continue;assert.ok(expected.has(h)||h.startsWith('coach/')||h.startsWith('case/')&&data.cases.some(c=>h.split('/')[1]===c.id)&&['overview','ledger','flow','timeline','workpaper','notes','audit'].includes(h.split('/')[2]),'Unknown internal link #'+h);}
     for(const url of assets){const r=await context.request.get(url,{timeout:12000});report.links.push({url,status:r.status()});assert.ok(r.ok(),url);}
   });
+  await check('consistent palette, navigation dimensions and heading scale across product routes',async()=>{
+    const samples=[];
+    for(const route of ['home','learn','workspace','case/AR-3002/ledger','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
+      await visit(route,false);
+      const x=await page.evaluate(()=>{const n=document.querySelector('.nav-shell'),h=document.querySelector('#view h1');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(n).backgroundColor,height:Math.round(n.getBoundingClientRect().height),font:getComputedStyle(h).fontSize,text:getComputedStyle(h).color,link:getComputedStyle(document.querySelector('.top-links a')).fontSize};});
+      samples.push({route,...x});assert.equal(x.canvas,'rgb(8, 10, 26)',route);assert.equal(x.nav,'rgb(8, 10, 26)',route);assert.equal(x.height,72,route);assert.equal(x.text,'rgb(249, 250, 255)',route);
+      assert.equal(x.font,samples[0].font,route+' heading scale');assert.equal(x.link,samples[0].link,route+' nav font');
+      if(['home','learn','workspace','case/AR-3002/ledger','qa','progress'].includes(route))await page.screenshot({path:path.join(OUT,name+'-theme-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
+    }
+    report.theme=samples;
+  });
   await check('keyboard skip and native case links',async()=>{
     await visit('workspace',false);const before=page.url();
     await page.locator('a.skip').focus();await page.keyboard.press('Enter');
