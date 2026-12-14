@@ -28,6 +28,10 @@ on:
       - "the-alert-room/floating-agent.js"
       - "the-alert-room/floating-agent.css"
       - "the-alert-room/analyst.css"
+      - "package.json"
+      - "package-lock.json"
+      - "the-alert-room/storage-guard.js"
+      - "the-alert-room/storage-guard.test.cjs"
       - "the-alert-room/data.js"
       - "the-alert-room/performance.js"
       - "the-alert-room/performance.test.cjs"
@@ -43,6 +47,8 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - "package.json"
+      - "package-lock.json"
       - "the-alert-room/**"
       - "analyst-worker/**"
       - ".github/workflows/alert-room-qa.yml"
@@ -61,8 +67,14 @@ jobs:
         id: chrome
         with:
           chrome-version: stable
-      - name: Install browser testing library
-        run: npm install --no-save playwright-core
+      - name: Audit application dependencies and install pinned browser testing library
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          mkdir -p "$RUNNER_TEMP/ar-browser"
+          npm install --prefix "$RUNNER_TEMP/ar-browser" --ignore-scripts --save-exact playwright-core@1.66.0
+          npm audit --prefix "$RUNNER_TEMP/ar-browser" --audit-level=high
+          echo "NODE_PATH=$RUNNER_TEMP/ar-browser/node_modules" >> "$GITHUB_ENV"
       - name: Validate synthetic ledger integrity
         run: node --test the-alert-room/data-integrity.test.cjs
       - name: Validate evidence QA scoring
@@ -80,6 +92,8 @@ jobs:
           pdftotext /tmp/alert-room-performance.pdf /tmp/alert-room-performance.txt
           grep -q "81.7/100" /tmp/alert-room-performance.txt
           pdftoppm -r 120 -jpeg /tmp/alert-room-performance.pdf visual-qa/performance-report
+      - name: Validate browser storage security
+        run: node --test the-alert-room/storage-guard.test.cjs
       - name: Check hosted service boundaries
         run: node --test analyst-worker/server.test.mjs
       - name: Serve static site
