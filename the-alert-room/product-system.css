@@ -281,7 +281,7 @@ html body[data-ar-route] #view :is(.btn-primary,.ops-case-next):hover{background
 html body[data-ar-route] #view :is(.btn:not(.btn-primary),.quiz-choice):hover{background:var(--ar-soft)!important}
 html body[data-ar-route] #view :is(input:not([type=checkbox]):not([type=radio]),textarea,select,.field-control){background:var(--ar-paper)!important;color:var(--ar-ink)!important;border-color:var(--ar-line)!important;caret-color:var(--ar-ink)!important}
 html body[data-ar-route] :is(input,textarea)::placeholder{color:var(--ar-muted)!important;opacity:1}
-html body[data-ar-route] #view :is(a:not(.btn):not(.btn-primary):not(.btn-stroke):not(.ar-home-primary):not(.ar-home-secondary):not(.ar-home-card):not(.ops-rail-link):not(.ar-lesson-row):not(.learning-tile):not(.case-tabs a)){color:var(--ar-violet)!important}
+html body[data-ar-route] #view :is(a:where(:not(.btn):not(.btn-primary):not(.btn-stroke):not(.ops-case-next):not(.ar-home-primary):not(.ar-home-secondary):not(.ar-home-card):not(.ops-rail-link):not(.ar-lesson-row):not(.learning-tile):not(.case-tabs a))){color:var(--ar-violet)!important}
 html body[data-ar-route] #view :is(.data-grid,.data-grid tbody,.data-grid tr){background:var(--ar-paper)!important;color:var(--ar-ink)!important}
 html body[data-ar-route] #view :is(.data-grid th,.data-grid thead){background:var(--ar-soft)!important;color:var(--ar-muted)!important;border-color:var(--ar-line)!important}
 html body[data-ar-route] #view :is(.data-grid td,.data-grid td strong){color:var(--ar-ink)!important;border-color:var(--ar-line)!important}
