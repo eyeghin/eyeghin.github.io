@@ -62,16 +62,7 @@ async function fillEventEvidence(page,ids,decision){
   await page.waitForURL(/#home\/about$/);
   assert.ok(await page.locator('#about').isVisible());
   // Hash navigation recreates the home template; wait for the connected styled section.
-  await page.waitForFunction(()=>{const el=document.querySelector('#about');return el?.isConnected&&getComputedStyle(el).backgroundColor==='rgb(16, 19, 33)'});
-
-  const why=await page.locator('#about').evaluate(el=>({
-    bg:getComputedStyle(el).backgroundColor,
-    border:getComputedStyle(el).borderTopWidth,
-    title:el.querySelector('#about-title')?.innerText,
-    why:el.querySelector('.ar4-kicker')?.innerText,
-    oldSkills:el.querySelectorAll('.skills li').length,
-    width:el.getBoundingClientRect().width
-  }));
+  const why=await (await page.waitForFunction(()=>{const el=document.querySelector('#about');if(!el?.isConnected||getComputedStyle(el).backgroundColor!=='rgb(16, 19, 33)')return false;return {bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,title:el.querySelector('#about-title')?.innerText,why:el.querySelector('.ar4-kicker')?.innerText,oldSkills:el.querySelectorAll('.skills li').length,width:el.getBoundingClientRect().width};})).jsonValue();
   assert.equal(why.bg,'rgb(16, 19, 33)','Founder rationale must use deep cinematic background, not boxed white section');
   assert.equal(why.border,'0px','Founder rationale must have no framed border');
   assert.match(why.title,/An alert doesn't/);
