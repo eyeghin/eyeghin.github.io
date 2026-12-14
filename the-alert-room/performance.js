@@ -28,15 +28,15 @@ function calculate(state,courses,cases,options={}){
  const weakest=dimensions.filter(d=>d.percent!==null).sort((a,b)=>a.percent-b.percent)[0];
  if(weakest&&weakest.percent<80)recommendations.push({title:'Improve '+weakest.label.toLowerCase(),detail:'Latest current-rubric submissions per case average '+weakest.percent+'% across '+weakest.sample+' case(s). Review the relevant QA findings and revise.',route:'#qa'});
  if(!current.length)recommendations.push({title:'Establish a QA baseline',detail:'Submit a fictional investigation under the current rubric before comparing competency scores.',route:'#workspace'});
- const incomplete=lessons.find(c=>c.complete<c.total);if(incomplete)recommendations.push({title:'Continue '+incomplete.name,detail:incomplete.complete+' of '+incomplete.total+' lessons marked complete (all time).',route:'#course/'+incomplete.id});
+ const incomplete=lessons.find(c=>c.complete<c.total);if(incomplete)recommendations.push({title:'Continue '+incomplete.name,detail:incomplete.complete+' of '+incomplete.total+' lessons marked complete (this session).',route:'#course/'+incomplete.id});
  if(!quiz.length||quizPct<80)recommendations.push({title:'Practice knowledge checks',detail:quiz.length?'Recorded accuracy is '+quizPct+'% in this period. Review missed questions.':'No completed quiz sessions in this period.',route:'#quiz'});
  if(!sar.length||sar.at(-1).correct<sar.at(-1).total)recommendations.push({title:'Reconcile a fictional SAR draft',detail:sar.length?'Review the SAR assessment criteria and correct evidence gaps.':'No completed SAR assessments in this period.',route:'#sar-lab'});
  if(!recommendations.length)recommendations.push({title:'Try a different case typology',detail:'Broaden practice across the investigation queue; these training scores are not professional certification.',route:'#workspace'});
  return {now,days,from,kind,lessons,completed:completed.length,lessonTotal:courseKeys.size,learnedInPeriod,undatedLessons:completed.length-dated.length,allReviewed:allCaseIds.size,caseTotal:cases.length,activeCases:activeCases.length,reviewMinutes:Math.round(timing/60000),reviews,current,legacyCount:reviews.length-current.length,uniqueReviewed:latestByCase.size,average:mean(current.map(r=>r.score)),passRate:percent(current.filter(r=>r.outcome==='passed').length,current.length),dimensions,quiz,sar,quizPct,recommendations,kinds:[...new Set(cases.map(c=>c.kind))]};
 }
 function csv(m){
- const rows=[['record_type','date_utc','case_or_track','cycle','score_or_correct','maximum','outcome','rubric_version','scope'],['summary','','lessons','',''+m.completed,m.lessonTotal,'','','all time'],['summary','','dated_lesson_completions','',''+m.learnedInPeriod,'','','',m.days?m.days+' days':'all time'],['summary','','undated_lesson_completions','',m.undatedLessons,'','','','all time'],['summary','','case_review_minutes','',m.reviewMinutes,'','','','all time cumulative'],['summary','','current_qa_average','',m.average??'',100,'','evidence-v3','selected period and typology']];
- for(const x of m.lessons)rows.push(['lesson_module','',x.id,'',x.complete,x.total,'','','all time']);
+ const rows=[['record_type','date_utc','case_or_track','cycle','score_or_correct','maximum','outcome','rubric_version','scope'],['summary','','lessons','',''+m.completed,m.lessonTotal,'','','this session'],['summary','','dated_lesson_completions','',''+m.learnedInPeriod,'','','',m.days?m.days+' days':'this session'],['summary','','undated_lesson_completions','',m.undatedLessons,'','','','this session'],['summary','','case_review_minutes','',m.reviewMinutes,'','','','this session cumulative'],['summary','','current_qa_average','',m.average??'',100,'','evidence-v3','selected period and typology']];
+ for(const x of m.lessons)rows.push(['lesson_module','',x.id,'',x.complete,x.total,'','','this session']);
  for(const x of m.reviews)rows.push(['qa',date(x.created),x.caseId,x.cycle,x.score,100,x.outcome,x.version,x.kind]);
  for(const x of m.quiz)rows.push(['quiz',date(x.at),x.track,'',x.correct,x.total,'',x.version,'selected period']);
  for(const x of m.sar)rows.push(['sar',date(x.at),'fictional lab','',x.correct,x.total,'',x.version,'selected period']);
@@ -60,12 +60,12 @@ function pdf(m){
  function wrap(s){let words=ascii(s).split(/\s+/),row='';for(const w of words){if((row+' '+w).length>88){line(row);row=w;}else row+=(row?' ':'')+w;}if(row)line(row);}
  function heading(s){if(y<100)next();y-=9;line(s,13,true);}
  const p=n=>n===null?'Not yet measured':n+'%';
- next();line('Generated '+date(m.now)+' UTC | '+(m.days?'Last '+m.days+' days':'All retained activity'),10);wrap('QA typology: '+m.kind+'. Date and typology filters apply to QA; quiz/SAR use date only; learning totals and active review time are all-time.');
- heading('01 / Performance summary');line('Lessons completed: '+m.completed+' / '+m.lessonTotal+' (all time)');line('Dated lesson completions in period: '+m.learnedInPeriod+' | Undated: '+m.undatedLessons);
+ next();line('Generated '+date(m.now)+' UTC | '+(m.days?'Last '+m.days+' days':'Current session'),10);wrap('QA typology: '+m.kind+'. Date and typology filters apply to QA; quiz/SAR use date only; learning totals and active review time are session-wide.');
+ heading('01 / Performance summary');line('Lessons completed: '+m.completed+' / '+m.lessonTotal+' (this session)');line('Dated lesson completions in period: '+m.learnedInPeriod+' | Undated: '+m.undatedLessons);
  line('Reviewed cases in selection: '+m.uniqueReviewed+' | QA attempts: '+m.reviews.length);
  line('Current-rubric QA average: '+(m.average===null?'Not yet measured':m.average+'/100')+' | Pass rate: '+p(m.passRate));line('Legacy rubric attempts excluded from averages: '+m.legacyCount);
  line('Quiz accuracy: '+p(m.quizPct)+' | Quiz sessions: '+m.quiz.length+' | SAR attempts: '+m.sar.length);
- line('Recorded active review minutes: '+m.reviewMinutes+' (all time, cumulative)');
+ line('Recorded active review minutes: '+m.reviewMinutes+' (this session, cumulative)');
  heading('02 / Learning modules');for(const c of m.lessons)line(c.name+': '+c.complete+' / '+c.total);
  heading('03 / Competency indicators');wrap('Latest current-rubric attempt per case within selection. Sample sizes are shown; automated scores do not establish professional competence.');
  for(const d of m.dimensions){if(y<80)next();line(d.label+' | '+p(d.percent)+' | n='+d.sample);if(d.percent!==null){rect(44,y,524,5,'0.88 0.90 0.89');rect(44,y,524*d.percent/100,5,'0.027 0.365 0.263');y-=13;}}
@@ -73,7 +73,7 @@ function pdf(m){
  heading('05 / Investigation history (all attempts in selection)');if(!m.reviews.length)line('No recorded QA submissions in this selection.');
  for(const r of m.reviews){if(y<78)next();line(date(r.created)+' | '+r.caseId+' | Cycle '+r.cycle+' | '+r.score+'/100 | '+r.outcome+' | '+r.version);}
  heading('06 / Assessment history');for(const q of m.quiz)line(date(q.at)+' | Quiz '+q.track+' | '+q.correct+'/'+q.total+' | '+q.version);for(const q of m.sar)line(date(q.at)+' | SAR lab | '+q.correct+'/'+q.total+' | '+q.version);if(!m.quiz.length&&!m.sar.length)line('No recorded assessment sessions in this period.');
- heading('Method and privacy');wrap('Local educational records only. No narratives, notes, customer identifiers, transaction details, source documents or manual reviewer comments are included. Legacy scores are displayed separately. No external service is used. Retained history may be incomplete.');
+ heading('Method and privacy');wrap('Current-session educational records only. No narratives, notes, customer identifiers, transaction details, source documents or manual reviewer comments are included. Legacy scores are displayed separately. No external service is used. Activity is not restored after refresh or a new visit.');
  next();
  const objects=['','<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
  const ids=[];for(const stream of pages){const id=objects.length;ids.push(id+' 0 R');objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(id+1)+' 0 R >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');}
