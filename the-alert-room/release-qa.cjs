@@ -72,6 +72,32 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     await visit('progress',false);for(const fmt of ['pdf','csv']){const dl=page.waitForEvent('download');await page.locator('[data-performance-export="'+fmt+'"]').click();const file=await dl,body=fs.readFileSync(await file.path(),'utf8');assert.ok(fmt==='pdf'?body.startsWith('%PDF-1.4'):body.includes('record_type'));}
     await page.screenshot({path:path.join(OUT,name+'-progress-mobile.jpg'),type:'jpeg',quality:80});
   });
+  await check('fresh visit, same-browser tab and refresh isolation',async()=>{
+    await visit('workspace',false);
+    assert.deepEqual(await page.locator('.desk-summary strong').allTextContents(),['40','39','1','0']);
+    await page.evaluate(()=>{localStorage.setItem('tar-public-release-v2',JSON.stringify({casework:{'AR-3002':{assignee:'You',notes:'OLD PRIVATE DRAFT'}},lessons:{'foundations-0':true}}));});
+    const other=await context.newPage();
+    try{
+      await other.goto(BASE+'#workspace',{waitUntil:'load'});
+      await other.waitForSelector('.desk-summary');
+      assert.deepEqual(await other.locator('.desk-summary strong').allTextContents(),['40','40','0','0']);
+      await other.evaluate(()=>location.hash='#progress');await other.waitForSelector('#performance-days');
+      assert.match(await other.locator('.metric').filter({hasText:'LESSONS / SESSION'}).innerText(),/0\/36/);
+      assert.match(await other.locator('#view').innerText(),/No investigations submitted/);
+      assert.deepEqual(await page.locator('.desk-summary strong').allTextContents(),['40','39','1','0']);
+      await page.reload({waitUntil:'load'});await page.waitForSelector('.desk-summary');
+      assert.deepEqual(await page.locator('.desk-summary strong').allTextContents(),['40','40','0','0']);
+      assert.match(await page.evaluate(()=>localStorage.getItem('tar-public-release-v2')),/OLD PRIVATE DRAFT/);
+      await visit('case/AR-3002/ledger',false);
+      assert.equal(await page.locator('[data-evidence]:checked').count(),0);
+      await page.locator('#ag-launcher').click();
+      assert.equal(await page.locator('#analyst-load-local,.ag-local-setup,.ag-site-guide').count(),0);
+      assert.equal(await page.evaluate(()=>Array.from(document.scripts).filter(x=>/analyst-ondevice|analyst-loader-ui/.test(x.src)).length),0);
+      await page.locator('#analyst-attach').check();await page.locator('#analyst-input').fill('Total alert credits and debits');await page.locator('#analyst-input').press('Enter');
+      await page.waitForSelector('.analyst-message.coach');assert.match(await page.locator('.analyst-message.coach .who').innerText(),/^ANALYST$/);
+      await page.locator('#ag-close').click();await page.locator('#ag-launcher').click();assert.equal(await page.locator('.analyst-message').count(),0);await page.locator('#ag-close').click();
+    }finally{await other.close();}
+  });
   await check('cold reduced-motion home resource budget',async()=>{
     const fresh=await browser.newContext({ignoreHTTPSErrors:BASE.startsWith('https://127.0.0.1:'),viewport:{width:1440,height:900},reducedMotion:'reduce'});const p=await fresh.newPage();let localBytes=0;const pending=[];
     p.on('response',r=>{if(r.url().startsWith(BASE)&&r.ok())pending.push(r.body().then(b=>{localBytes+=b.length}).catch(()=>{}));});
