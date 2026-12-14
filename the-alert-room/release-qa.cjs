@@ -13,7 +13,12 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
   const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',acceptDownloads:true});
   const page=await context.newPage(),hashes=new Set(),external=new Set(),assets=new Set();
   page.on('pageerror',e=>report.errors.push(String(e)));page.on('response',r=>{if(r.url().startsWith(BASE)&&r.status()>=400)report.errors.push('HTTP '+r.status()+' '+r.url());});
+  const initialization=[];
+  page.on('requestfailed',r=>initialization.push({url:r.url(),failure:r.failure()?.errorText}));
+  page.on('console',m=>{if(m.type()==='error')initialization.push({console:m.text().slice(0,500)});});
   await page.goto(BASE+'#home',{waitUntil:'load'});
+  try{await page.waitForFunction(()=>Array.isArray(window.AR_CASES)&&Array.isArray(window.AR_COURSES)&&document.body.dataset.arRoute==='home',{},{timeout:15000});}
+  catch(e){report.initialization={url:page.url(),title:await page.title(),events:initialization,scripts:await page.locator('script[src]').evaluateAll(els=>els.map(e=>e.src))};throw e;}
   const data=await page.evaluate(()=>({cases:window.AR_CASES.map(c=>({id:c.id,kind:c.kind})),courses:window.AR_COURSES.map(c=>({id:c.id,count:c.lessons.length}))}));
   const representative=data.cases.filter((c,i,a)=>a.findIndex(x=>x.kind===c.kind)===i);
   const routeList=['home','home/about','home/contact','learn','quiz','sar-lab','workspace','qa','reviewer','progress','privacy','feedback','story',...data.courses.flatMap(c=>['course/'+c.id,...Array.from({length:c.count},(_,i)=>'lesson/'+c.id+'-'+i)]),...data.cases.map(c=>'case/'+c.id),...representative.flatMap(c=>['ledger','flow','timeline','workpaper','notes','audit'].map(t=>'case/'+c.id+'/'+t))];
@@ -78,6 +83,6 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
   if(name==='chromium'){
     const urls=[...external];let cursor=0;await Promise.all(Array.from({length:4},async()=>{while(cursor<urls.length){const url=urls[cursor++];try{const res=await context.request.get(url,{timeout:12000,maxRedirects:5,failOnStatusCode:false});report.externalLinks.push({url,status:res.status(),finalUrl:res.url(),result:res.ok()?'reachable':[404,410].includes(res.status())?'broken':'unverified'});}catch(e){report.externalLinks.push({url,result:'unverified',error:String(e).slice(0,250)});}}}));
   }
- }finally{await browser.close();fs.writeFileSync(path.join(OUT,name+'-report.json'),JSON.stringify(report,null,2));console.log('RELEASE_QA',JSON.stringify({engine:name,version:report.version,routes:report.routes.length,checks:report.checks,accessibilityViolations:report.accessibility.reduce((n,x)=>n+x.violations.length,0),external:report.externalLinks.map(x=>({url:x.url,result:x.result,status:x.status})),performance:report.performance,errors:report.errors}));}
- if(report.checks.some(x=>x.status==='failed')||report.errors.length||report.externalLinks.some(x=>x.result==='broken'))process.exitCode=1;
+ }finally{await browser.close();fs.writeFileSync(path.join(OUT,name+'-report.json'),JSON.stringify(report,null,2));console.log('RELEASE_QA',JSON.stringify({engine:name,version:report.version,routes:report.routes.length,checks:report.checks,accessibilityViolations:report.accessibility.reduce((n,x)=>n+x.violations.length,0),external:report.externalLinks.map(x=>({url:x.url,result:x.result,status:x.status})),performance:report.performance,initialization:report.initialization,errors:report.errors}));}
+ if(report.checks.some(x=>x.status==='failed')||report.errors.length||report.externalLinks.some(x=>x.result==='broken')||report.accessibility.some(a=>a.violations.some(v=>['critical','serious'].includes(v.impact))))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});
