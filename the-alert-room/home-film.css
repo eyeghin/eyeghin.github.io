@@ -129,3 +129,7 @@ body[data-ar-route="home"] .footer :is(b,strong){color:#f5f4f1!important}
  body[data-ar-route="home"] #view .ar-premiere-path{padding:48px 18px!important}
  body[data-ar-route="home"] #view .ar-premiere-cases{padding:48px 0!important}
 }
+
+/* Contact CTA and footer caption: preserve AA contrast on the new palette. */
+body[data-ar-route="home"] #view #contact .connect-button{color:#101010!important;background:#7cffc4!important;border-color:#7cffc4!important}
+body[data-ar-route="home"] .footer-main small{color:#c0c1c2!important}
