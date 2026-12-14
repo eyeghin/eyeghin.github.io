@@ -10,7 +10,7 @@
  const modelId='SmolLM2-360M-Instruct-q4f16_1-MLC';
  let engine=null,loading=null;
  function supported(){
-   return !!(typeof navigator!=='undefined'&&navigator.gpu&&typeof WebAssembly==='object');
+   return !!(window.AR_HOSTED_ANALYST?.onDeviceEnabled===true&&typeof navigator!=='undefined'&&navigator.gpu&&typeof WebAssembly==='object');
  }
  async function capable(){
    if(!supported())return false;
