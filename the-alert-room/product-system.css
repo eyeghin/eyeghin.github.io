@@ -346,3 +346,12 @@ html body[data-ar-route] .nav-shell .nav-cta{white-space:nowrap!important}
 html body[data-ar-route] #view .quiz-choice:is(.correct,.wrong,.selected){border-color:var(--ar-violet)!important}
 html body[data-ar-route] #view .quiz-choice.correct{border-color:#A9E6CB!important}
 html body[data-ar-route] #view .quiz-choice.wrong{border-color:var(--ar-danger)!important}
+
+/* Restore legible case controls and filter labels identified by the contrast audit. */
+html body[data-ar-route] #view .ops-filterbar label>span,
+html body[data-ar-route] #view .ops-filterbar .ops-search>span,
+html body[data-ar-route] #view .checkline>span:nth-child(2){color:var(--ar-muted)!important}
+html body[data-ar-route] #view .ops-case-actions{background:var(--ar-canvas)!important;border-color:var(--ar-line)!important}
+html body[data-ar-route] #view .ops-case-actions>a:not(.ops-case-next){background:var(--ar-paper)!important;color:var(--ar-violet)!important;border-color:var(--ar-line)!important}
+html body[data-ar-route] #view a.ops-case-next.ops-case-next{background:var(--ar-ink)!important;color:#0D1023!important;border-color:var(--ar-ink)!important}
+html body[data-ar-route] #view a.ops-case-next.ops-case-next:hover{background:var(--ar-violet)!important;color:#0D1023!important}
