@@ -36,6 +36,10 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(homeStyle.align,'center');
   assert.ok(Math.abs(homeStyle.heading-homeStyle.center)<3&&Math.abs(homeStyle.actions-homeStyle.center)<3);
   assert.ok(homeStyle.overflow<=2&&homeStyle.cta<=homeStyle.vh);
+  const singleColumn=await page.evaluate(()=>{const stacked=selector=>{const rows=[...document.querySelectorAll(selector)].map(e=>e.getBoundingClientRect());return rows.length>1&&rows.every((r,i)=>i===0||(Math.abs(r.left-rows[0].left)<2&&Math.abs(r.width-rows[0].width)<2&&r.top>=rows[i-1].bottom-1));};return {modules:stacked('.ar-home-grid[aria-label="Training resources"] a'),cases:stacked('.ar-home-cases a'),about:stacked('.ar-home-about>div'),actions:stacked('.ar-home-actions>a'),metrics:document.querySelector('.ar-home-metrics').children.length};});
+  assert.ok(singleColumn.modules&&singleColumn.cases&&singleColumn.about&&singleColumn.actions,'No parallel homepage panels or buttons');
+  assert.equal(singleColumn.metrics,1,'No boxed statistics grid');
+
   await page.screenshot({path:path.join(OUT,'00-opening-desktop.jpg'),type:'jpeg',quality:90,fullPage:false});
   await page.locator('.ar-home-primary').click();await page.waitForURL(/#workspace$/);await page.waitForSelector('#queue-body');
   assert.equal(await page.locator('#view .console-main').evaluate(el=>getComputedStyle(el).backgroundColor),homeStyle.canvas,'Home matches investigation canvas');
