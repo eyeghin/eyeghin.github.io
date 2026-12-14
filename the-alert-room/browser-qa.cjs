@@ -497,6 +497,7 @@ async function fillEventEvidence(page,ids,decision){
   await hosted.goto(BASE+'#case/AR-3002',{waitUntil:'networkidle'});await hosted.locator('#ag-launcher').click();
   await hosted.locator('#analyst-input').fill('Local question before hosted consent');await hosted.locator('#analyst-send').click();await hosted.waitForSelector('.analyst-message.coach');assert.equal(calls,0);
   await hosted.locator('#analyst-host-consent').check();assert.equal(await hosted.locator('.analyst-message').count(),0,'Switching mode clears local conversation');
+  await hosted.locator('#analyst-access-token').fill('test-only-private-access-token-123456789');
   await hosted.locator('#analyst-input').fill('What should I compare?');await hosted.locator('#analyst-send').click();
   await hosted.waitForSelector('.analyst-message.assistant');
   assert.equal(sent.caseId,'','Case context must be opt-in');assert.equal(sent.revision,'');assert.equal(sent.messages.length,1);
