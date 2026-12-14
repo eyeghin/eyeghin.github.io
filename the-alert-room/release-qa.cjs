@@ -1,7 +1,7 @@
 /* Release gate: real browser engines, route census, keyboard, axe and resource budgets. */
 const {chromium,firefox,webkit}=require('playwright-core');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const BASE='http://127.0.0.1:8000/the-alert-room/',OUT=path.join(__dirname,'../release-qa');
+const BASE=process.env.AR_QA_BASE||'http://127.0.0.1:8000/the-alert-room/',OUT=path.join(__dirname,'../release-qa');
 const name=process.env.AR_BROWSER||'chromium',engine={chromium,firefox,webkit}[name];
 fs.mkdirSync(OUT,{recursive:true});
 const report={engine:name,version:'',routes:[],accessibility:[],links:[],externalLinks:[],checks:[],errors:[]};
@@ -10,7 +10,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
  const browser=await engine.launch(name==='chromium'&&process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox']}:{headless:true});
  report.version=browser.version();
  try{
-  const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',acceptDownloads:true});
+  const context=await browser.newContext({ignoreHTTPSErrors:BASE.startsWith('https://127.0.0.1:'),viewport:{width:1440,height:900},reducedMotion:'reduce',acceptDownloads:true});
   const page=await context.newPage(),hashes=new Set(),external=new Set(),assets=new Set();
   page.on('pageerror',e=>report.errors.push(String(e)));page.on('response',r=>{if(r.url().startsWith(BASE)&&r.status()>=400)report.errors.push('HTTP '+r.status()+' '+r.url());});
   const initialization=[];
@@ -73,7 +73,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     await page.screenshot({path:path.join(OUT,name+'-progress-mobile.jpg'),type:'jpeg',quality:80});
   });
   await check('cold reduced-motion home resource budget',async()=>{
-    const fresh=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});const p=await fresh.newPage();let localBytes=0;const pending=[];
+    const fresh=await browser.newContext({ignoreHTTPSErrors:BASE.startsWith('https://127.0.0.1:'),viewport:{width:1440,height:900},reducedMotion:'reduce'});const p=await fresh.newPage();let localBytes=0;const pending=[];
     p.on('response',r=>{if(r.url().startsWith(BASE)&&r.ok())pending.push(r.body().then(b=>{localBytes+=b.length}).catch(()=>{}));});
     const start=Date.now();await p.goto(BASE+'#home',{waitUntil:'load'});await p.waitForSelector('#home-title');await Promise.allSettled(pending);
     report.performance={localBytes,loadMs:Date.now()-start,navigation:await p.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:n?.domContentLoadedEventEnd,loadEventMs:n?.loadEventEnd}}),budgetBytes:1500000,budgetMs:15000,scope:'cold local runner, decoded same-origin response bodies; excludes optional film and external fonts'};
