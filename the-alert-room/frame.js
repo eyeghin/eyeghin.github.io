@@ -19,13 +19,13 @@ const legacyDims=['Decision and risk judgment','Transaction evidence','Customer 
 const reportDims=r=>r.review?.labels||legacyDims;
 const initial=()=>({lessons:{},lessonDates:{},notes:{},quizHistory:[],sarHistory:[],casework:{},submissions:[],session:1});
 let state=initial();
-try{let o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&typeof o==='object')state={...state,...o}}catch(e){}
+try{let o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&typeof o==='object'&&!Array.isArray(o))state=window.AR_STORAGE.restore(o,initial(),data.courses,data.cases)}catch(e){}
 // Case v2 has new transaction IDs. Preserve prior records under their original keys;
 // carry forward only academy progress, never attach old workpapers to new ledgers.
 try{
  if(localStorage.getItem(SK)===null){
   const old=legacyRecords(),prior=old['tar-public-release-v1']||old['the-alert-room-v1']||{};
-  for(const key of ['lessons','notes','quizHistory'])if(prior[key]&&typeof prior[key]==='object')state[key]=prior[key];
+  for(const key of ['lessons','notes','quizHistory'])if(prior[key]&&typeof prior[key]==='object')state[key]=window.AR_STORAGE.restore(prior,initial(),data.courses,data.cases)[key];
  }
 }catch(e){}
 const ui={caseTab:'overview',queueQuery:'',queuePriority:'all',queueStatus:'all',queueType:'all',queuePage:0,txQuery:'',txDirection:'all',quizIndex:0,quizTrack:'all',quizAnswered:false,quizChoice:-1,quizCorrect:0,quizItems:[],quizMissed:[],qaFilter:'all'};
@@ -43,7 +43,7 @@ document.addEventListener('visibilitychange',()=>{reviewClock();save()});
 window.addEventListener('pagehide',()=>{reviewClock();save()});
 function save(){try{localStorage.setItem(SK,JSON.stringify(state))}catch(e){notify('Browser storage unavailable. Your progress may not persist.')}}
 function notify(t){const e=$('#toast');if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(notify.handle);notify.handle=setTimeout(()=>e.hidden=true,3700)}
-function pageRoute(){const p=decodeURIComponent(location.hash.replace(/^#/,'')||'home').split('/');return {name:p[0]||'home',id:p[0]==='case'?(p[1]||''):p.slice(1).join('/'),tab:p[0]==='case'?(p[2]||'overview'):''};}
+function pageRoute(){let route='home';try{route=decodeURIComponent(location.hash.replace(/^#/,'')||'home')}catch{}if(route.length>256)route='home';const p=route.split('/');return {name:p[0]||'home',id:p[0]==='case'?(p[1]||''):p.slice(1).join('/'),tab:p[0]==='case'?(p[2]||'overview'):''};}
 const link=(href,text,variant='stroke')=>'<a href="'+safe(href)+'" class="btn btn-'+variant+'">'+safe(text)+' <span class="arrow" aria-hidden="true">↗</span></a>';
 const eyebrow=t=>'<div class="eyebrow section-kicker">'+safe(t)+'</div>';
 const copyText=t=>'<p class="body-copy">'+safe(t)+'</p>';
@@ -408,9 +408,9 @@ const sn=e.target.closest('[data-save-lesson]');if(sn){const key=sn.dataset.save
 const ans=e.target.closest('[data-answer]');if(ans){if(ui.quizAnswered)return;ui.quizChoice=Number(ans.dataset.answer);ui.quizAnswered=true;const q=data.questions[ui.quizItems[ui.quizIndex]];if(ui.quizChoice===q[2])ui.quizCorrect++;else ui.quizMissed.push(ui.quizItems[ui.quizIndex]);quizzes();return;}
 if(e.target.closest('[data-quiz-next]')){ui.quizIndex++;ui.quizAnswered=false;ui.quizChoice=-1;if(ui.quizIndex>=ui.quizItems.length){state.quizHistory.push({at:Date.now(),correct:ui.quizCorrect,total:ui.quizItems.length,track:ui.quizTrack,revision:window.AR_ACADEMY.revision,missed:ui.quizMissed.slice()});state.quizHistory=state.quizHistory.slice(-100);save();}quizzes();return;}
 if(e.target.closest('[data-quiz-restart]')){quizReset(ui.quizTrack);quizzes();return;}
-const coachButton=e.target.closest('[data-coach]');if(coachButton){$$('[data-coach]').forEach(x=>x.classList.toggle('selected',x===coachButton));const v=prompts[coachButton.dataset.coach];$('#coach-result').innerHTML='<span class="eyebrow" style="color:#657080">QUESTIONS TO INVESTIGATE</span><ol style="margin-top:20px;padding-left:25px">'+v.map(x=>'<li style="margin-bottom:13px">'+safe(x)+'</li>').join('')+'</ol><p class="private-note">Use the questions to develop your own answer. No narrative is generated here.</p>';return;}
+const coachButton=e.target.closest('[data-coach]');if(coachButton){$$('[data-coach]').forEach(x=>x.classList.toggle('selected',x===coachButton));const v=prompts[coachButton.dataset.coach];if(!Array.isArray(v))return;$('#coach-result').innerHTML='<span class="eyebrow" style="color:#657080">QUESTIONS TO INVESTIGATE</span><ol style="margin-top:20px;padding-left:25px">'+v.map(x=>'<li style="margin-bottom:13px">'+safe(x)+'</li>').join('')+'</ol><p class="private-note">Use the questions to develop your own answer. No narrative is generated here.</p>';return;}
 if(e.target.closest('[data-export-legacy]')){saveTextFile('alert-room-earlier-practice-records.json',JSON.stringify({dataset:'legacy-v1',records:legacyRecords()},null,2));notify('Earlier local records exported.');return;}
-if(e.target.closest('[data-reset]')){if(confirm('Erase all lessons, quiz history, drafts and reviews saved in this browser, including earlier dataset records? This cannot be undone.')){try{for(const key of LEGACY_KEYS)localStorage.removeItem(key);state=initial();sarDraft={};sarResult=null;quizReset('all');save();progress();notify('Local practice data cleared.')}catch(err){notify('Browser storage could not be cleared.')}}return;}
+if(e.target.closest('[data-reset]')){if(confirm('Erase all lessons, quiz history, drafts and reviews saved in this browser, including earlier dataset records? This cannot be undone.')){try{for(const key of LEGACY_KEYS)localStorage.removeItem(key);state=initial();sarDraft={};sarResult=null;window.AlertAnalyst?.clearConversation?.();quizReset('all');save();progress();notify('Local practice data cleared.')}catch(err){notify('Browser storage could not be cleared.')}}return;}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.nav-shell.open')){$('.nav-shell').classList.remove('open');$('.nav-toggle').setAttribute('aria-expanded','false');$('.nav-toggle').focus();return}const row=e.target.closest?.('[data-open-case],[data-open-qa],[data-open-reviewer]');if(row&&!e.target.closest('a,button,input,select,textarea')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();row.click();}});
 document.addEventListener('input',e=>{
