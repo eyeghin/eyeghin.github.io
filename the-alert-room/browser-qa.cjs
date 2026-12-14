@@ -491,7 +491,7 @@ async function fillEventEvidence(page,ids,decision){
   await hosted.locator('#analyst-access-token').fill('test-only-private-access-token-123456789');
   await hosted.locator('#analyst-input').fill('What should I compare?');await hosted.locator('#analyst-send').click();
   await hosted.waitForSelector('.analyst-message.assistant');
-  assert.equal(sent.caseId,'','Case context must be opt-in');assert.equal(sent.revision,'');assert.equal(sent.messages.length,1);
+  assert.equal(sent.caseId,'','Case context must be opt-in');assert.ok(!JSON.stringify(sent).includes('test-only-private-access-token'));assert.equal(sent.revision,'');assert.equal(sent.messages.length,1);
   assert.equal(await hosted.locator('.analyst-message.assistant img').count(),0,'Response is rendered as text, not executable HTML');
   await hosted.locator('#analyst-attach').check();await hosted.locator('#analyst-input').fill('Compare the fictional case');await hosted.locator('#analyst-send').click();
   await hosted.waitForSelector('.analyst-message.assistant');
@@ -557,6 +557,22 @@ async function fillEventEvidence(page,ids,decision){
   }
   await dash.screenshot({path:path.join(OUT,'25-performance-desktop.jpg'),type:'jpeg',quality:85,fullPage:true});
   await dash.close();console.log('PERFORMANCE_DASHBOARD_OK');
+  const secure=await browser.newPage({viewport:{width:900,height:800}});
+  const secureErrors=[];secure.on('pageerror',e=>secureErrors.push(e.message));
+  await secure.addInitScript(()=>{if(sessionStorage.getItem('security-fixture'))return;sessionStorage.setItem('security-fixture','1');localStorage.setItem('unrelated-origin-data','keep');localStorage.setItem('tar-public-release-v2',JSON.stringify({lessons:{'foundations-0':true},notes:{'foundations-0':'<img src=x onerror="window.__injected=1">'},casework:{"AR-9999":{}},submissions:[null,{caseId:'AR-9999'}],quizHistory:{},sarHistory:[]}));});
+  await secure.goto(BASE+'#lesson/foundations-0',{waitUntil:'networkidle'});
+  assert.match(await secure.locator('[data-lesson-note]').inputValue(),/<img src=x/);
+  assert.equal(await secure.evaluate(()=>window.__injected),undefined);
+  await secure.goto(BASE+'#%E0%A4%A',{waitUntil:'networkidle'});
+  await secure.waitForSelector('#home-title');
+  await secure.goto(BASE+'#progress',{waitUntil:'networkidle'});
+  assert.match(await secure.locator('#view').innerText(),/No current-rubric scores/);
+  secure.once('dialog',d=>d.accept());await secure.locator('[data-reset]').click();
+  assert.equal(await secure.evaluate(()=>localStorage.getItem('unrelated-origin-data')),'keep');
+  assert.equal(await secure.evaluate(()=>localStorage.getItem('tar-public-release-v2')),null);
+  assert.deepEqual(secureErrors,[]);
+  await secure.close();console.log('STORAGE_AND_ROUTE_SECURITY_OK');
+
 
   assert.deepEqual(errors,[],'Browser errors: '+errors.join('; '));
   console.log('VISUAL_QA_PASS All routes, case submissions, QA, manual review and mobile navigation');
