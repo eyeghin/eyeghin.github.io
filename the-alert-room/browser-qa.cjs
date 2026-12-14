@@ -551,7 +551,7 @@ async function fillEventEvidence(page,ids,decision){
   const dash=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});
   await dash.goto(BASE+'#progress',{waitUntil:'networkidle'});
   assert.match(await dash.locator('#view').innerText(),/No current-rubric scores/);
-  await dash.evaluate(()=>{const key='tar-public-release-v2';const s=JSON.parse(localStorage.getItem(key)||'{}');const now=Date.now();s.lessons={'foundations-0':true};s.lessonDates={'foundations-0':now-1000};s.notes={'foundations-0':'PRIVATE EXPORT SENTINEL'};s.submissions=Array.from({length:12},(_,i)=>({id:'QA-TEST-'+i,caseId:'AR-3002',created:now-(i+1)*86400000,cycle:12-i,score:80+i,outcome:'passed',review:{version:'evidence-v3',scores:[20,16,16,12,8,8]},narrative:'PRIVATE EXPORT SENTINEL'}));localStorage.setItem(key,JSON.stringify(s));});
+  await dash.addInitScript(()=>{const key='tar-public-release-v2';const s=JSON.parse(localStorage.getItem(key)||'{}');const now=Date.now();s.lessons={'foundations-0':true};s.lessonDates={'foundations-0':now-1000};s.notes={'foundations-0':'PRIVATE EXPORT SENTINEL'};s.submissions=Array.from({length:12},(_,i)=>({id:'QA-TEST-'+i,caseId:'AR-3002',created:now-(i+1)*86400000,cycle:12-i,score:80+i,outcome:'passed',review:{version:'evidence-v3',scores:[20,16,16,12,8,8]},narrative:'PRIVATE EXPORT SENTINEL'}));localStorage.setItem(key,JSON.stringify(s));});
   await dash.reload({waitUntil:'networkidle'});
   assert.match(await dash.locator('#view').innerText(),/Page 1 of 2/);
   await dash.locator('[data-performance-page="1"]').click();
