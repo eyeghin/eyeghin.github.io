@@ -29,6 +29,9 @@ on:
       - "the-alert-room/floating-agent.css"
       - "the-alert-room/analyst.css"
       - "the-alert-room/data.js"
+      - "the-alert-room/academy-curriculum.js"
+      - "the-alert-room/sar-lab.js"
+      - "the-alert-room/academy.test.cjs"
       - "the-alert-room/qa-engine.js"
       - "the-alert-room/qa-engine.test.cjs"
       - "the-alert-room/data-integrity.test.cjs"
@@ -64,6 +67,8 @@ jobs:
         run: node --test the-alert-room/qa-engine.test.cjs
       - name: Verify case-aware local analysis and context
         run: node --test the-alert-room/analyst-context.test.cjs
+      - name: Validate Academy and SAR practice assessments
+        run: node --test the-alert-room/academy.test.cjs
       - name: Check hosted service boundaries
         run: node --test analyst-worker/server.test.mjs
       - name: Serve static site
