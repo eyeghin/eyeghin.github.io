@@ -22,112 +22,38 @@ async function fillEventEvidence(page,ids,decision){
  page.on('console',m=>{if(m.type()==='error')errors.push('CONSOLE: '+m.text())});
  try{
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
-  const film=page.locator('#ar-opening-video');
-  await film.waitFor();
-  await page.waitForFunction(()=>{const v=document.querySelector('#ar-opening-video');return v?.readyState>=2&&!v.paused&&v.currentTime>.15});
-  const media=await film.evaluate(v=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration,muted:v.muted,inline:v.playsInline,current:v.currentTime}));
-  assert.equal(media.width,1280);assert.equal(media.height,720);
-  assert.ok(Math.abs(media.duration-12)<.2,'Actual original twelve-second MP4');
-  assert.ok(media.muted&&media.inline,'Autoplay is silent and inline');
-  await page.waitForFunction(old=>document.querySelector('#ar-opening-video').currentTime>old+.2,media.current);
+  await page.waitForSelector('.ar-home');
   assert.equal(await page.locator('#view h1').count(),1);
-  assert.match((await page.locator('#home-title').innerText()).replace(/\s+/g,' '),/Follow the money\./i);
-  assert.equal(await page.locator('.resource-links a').count(),3);
-  assert.equal(await page.locator('.case-grid article').count(),3);
-  const geometry=await page.evaluate(()=>{const f=document.querySelector('.ar-film-screen').getBoundingClientRect(),a=document.querySelector('.ar-premiere-primary').getBoundingClientRect();return {w:f.width,h:f.height,ctaTop:a.top,ctaBottom:a.bottom,vh:innerHeight,sw:document.documentElement.scrollWidth,vw:innerWidth};});
-  assert.ok(Math.abs(geometry.w/geometry.h-16/9)<.05,'Original film aspect ratio retained');
-  assert.ok(geometry.ctaTop>=0&&geometry.ctaBottom<geometry.vh,'Investigation CTA available while film plays');
-  assert.ok(geometry.sw<=geometry.vw+2,'No desktop overflow');
-  const aligned=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect(),mid=r=>r.left+r.width/2;return {heading:mid(rect('#home-title')),film:mid(rect('.ar-film-screen')),buttons:mid(rect('.ar-premiere-actions')),screen:innerWidth/2,copy:getComputedStyle(document.querySelector('#home-title')).textAlign,palette:['#ar-film-home','.ar-premiere-path','.ar-premiere-cases','#about','#contact'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor)};});
-  assert.equal(aligned.copy,'center');for(const x of [aligned.heading,aligned.film,aligned.buttons])assert.ok(Math.abs(x-aligned.screen)<3,'Homepage composition must be centered');
-  assert.ok(aligned.palette.every(x=>x==='rgb(16, 16, 16)'),JSON.stringify(aligned.palette));
-
-  await page.screenshot({path:path.join(OUT,'00-opening-desktop.jpg'),type:'jpeg',quality:85,fullPage:false,animations:'allow'});
-  await page.locator('.ar-film-play').click();
-  await page.waitForFunction(()=>document.querySelector('#ar-opening-video').paused);
-  const paused=await film.evaluate(v=>v.currentTime);
-  await page.waitForTimeout(500);assert.equal(await film.evaluate(v=>v.currentTime),paused,'Pause holds frame');
-  await page.locator('.ar-film-seek').evaluate(el=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}));});
-  await page.waitForFunction(()=>Math.abs(document.querySelector('#ar-opening-video').currentTime-5)<.2);
-  await page.locator('[data-film-chapter="2"]').click();
-  await page.waitForFunction(()=>Math.abs(document.querySelector('#ar-opening-video').currentTime-8)<.2);
-  assert.equal(await page.locator('[data-film-chapter="2"]').getAttribute('aria-pressed'),'true');
-  await page.locator('.ar-film-play').click();
-  await page.waitForFunction(()=>document.querySelector('#ar-opening-video').currentTime>8.2);
-  await page.locator('.ar-film-skip').click();
-  assert.equal(await film.evaluate(v=>v.paused),true);
-  assert.equal(await page.locator('#home-title').evaluate(el=>el===document.activeElement),true,'Skip moves focus to heading');
-  assert.ok(await page.locator('.ar-premiere-primary').isVisible());
-  await page.locator('.ar-premiere-primary').click();
-  await page.waitForURL(/#workspace$/);await page.waitForSelector('#queue-body');
-  assert.equal(await page.locator('video').count(),0,'Leaving homepage disposes film');
+  assert.match(await page.locator('#home-title').innerText(),/Investigate with confidence/);
+  assert.equal(await page.locator('.ar-home-grid[aria-label="Training resources"] a').count(),6);
+  assert.equal(await page.locator('.ar-home-cases a').count(),3);
+  assert.equal(await page.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0,'No film or decorative network on homepage');
+  assert.equal(await page.locator('script[src*="home-film.js"]').count(),0);
+  const homeStyle=await page.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect(),a=document.querySelector('.ar-home-actions').getBoundingClientRect(),nav=document.querySelector('.nav-shell'),card=document.querySelector('.ar-home-card');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(nav).backgroundColor,card:getComputedStyle(card).backgroundColor,heading:r.left+r.width/2,actions:a.left+a.width/2,center:innerWidth/2,align:getComputedStyle(document.querySelector('#home-title')).textAlign,overflow:document.documentElement.scrollWidth-innerWidth,cta:document.querySelector('.ar-home-primary').getBoundingClientRect().bottom,vh:innerHeight};});
+  assert.equal(homeStyle.canvas,'rgb(245, 245, 243)');
+  assert.equal(homeStyle.nav,'rgb(16, 16, 16)');
+  assert.equal(homeStyle.card,'rgb(255, 255, 255)');
+  assert.equal(homeStyle.align,'center');
+  assert.ok(Math.abs(homeStyle.heading-homeStyle.center)<3&&Math.abs(homeStyle.actions-homeStyle.center)<3);
+  assert.ok(homeStyle.overflow<=2&&homeStyle.cta<=homeStyle.vh);
+  await page.screenshot({path:path.join(OUT,'00-opening-desktop.jpg'),type:'jpeg',quality:90,fullPage:false});
+  await page.locator('.ar-home-primary').click();await page.waitForURL(/#workspace$/);await page.waitForSelector('#queue-body');
+  assert.equal(await page.locator('#view .console-main').evaluate(el=>getComputedStyle(el).backgroundColor),homeStyle.canvas,'Home matches investigation canvas');
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
-  await page.locator('a[href="#home/about"]').first().click();
-  await page.waitForURL(/#home\/about$/);
-  assert.ok(await page.locator('#about').isVisible());
-  // Hash navigation recreates the home template; wait for the connected styled section.
-  const why=await (await page.waitForFunction(()=>{const el=document.querySelector('#about');if(!el?.isConnected||getComputedStyle(el).backgroundColor!=='rgb(16, 16, 16)')return false;return {bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,title:el.querySelector('#about-title')?.innerText,why:el.querySelector('.ar4-kicker')?.innerText,oldSkills:el.querySelectorAll('.skills li').length,width:el.getBoundingClientRect().width};})).jsonValue();
-  assert.equal(why.bg,'rgb(16, 16, 16)','Founder rationale uses the same charcoal as the homepage');
-  assert.equal(why.border,'0px','Founder rationale must have no framed border');
-  assert.match(why.title,/An alert doesn't/);
-  assert.match(why.why,/Why I created The Alert Room/i);
-  assert.equal(why.oldSkills,0,'Old skills-tag section should be removed');
-  const trace=await page.locator('#about').evaluate(el=>({
-    oldOrbit:el.querySelectorAll('.ar4-orbit-outer,.ar4-purpose-core').length,
-    routes:el.querySelectorAll('.ar5-path-flow').length,
-    risk:el.querySelectorAll('.ar5-risk-flow').length,
-    packets:el.querySelectorAll('.ar5-packets animateMotion').length,
-    employerNames:/Green Dot|Guidehouse|IDBank|Santander/.test(el.innerText),
-    indicator:getComputedStyle(el.querySelector('.ar5-risk-flow')).animationName
-  }));
-  assert.equal(trace.oldOrbit,0,'Generic atom illustration must be replaced');
-  assert.equal(trace.employerNames,false,'Founder section must omit employer names');
-  assert.equal(trace.routes,3,'Transaction-flow paths should be visible');
-  assert.equal(trace.risk,1,'Suspicious route should be highlighted');
-  assert.ok(trace.packets>=4,'Native animated payment particles should be installed');
-  assert.ok(trace.indicator!=='none','Suspicious-route animation should run');
-
-  assert.ok(Math.abs(why.width-1440)<2,'Founder rationale should be edge-to-edge');
-  // Route content can remount briefly after #home/about navigation.
-  await page.waitForTimeout(750);
-  for(let attempt=0;attempt<3;attempt++){
-    try{
-      await page.locator('#about').screenshot({path:path.join(OUT,'20-why-desktop.jpg'),type:'jpeg',quality:86,animations:'disabled',timeout:20000});
-      break;
-    }catch(e){if(attempt===2)throw e;await page.waitForTimeout(500);}
-  }
+  await page.locator('a[href="#home/about"]').first().click();await page.waitForURL(/#home\/about$/);await page.waitForSelector('#about-title');
+  assert.match(await page.locator('#about-title').innerText(),/Built for better judgment/);
+  assert.equal(await page.locator('#about svg, #about video').count(),0);
+  await page.locator('#about').screenshot({path:path.join(OUT,'20-why-desktop.jpg'),type:'jpeg',quality:86});
   const whyMobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-  await whyMobile.goto(BASE+'#home/about',{waitUntil:'networkidle'});
-  await whyMobile.waitForSelector('#about-title');
-  const whySizes=await whyMobile.evaluate(()=>({
-    content:document.documentElement.scrollWidth,screen:innerWidth,
-    section:document.querySelector('#about')?.getBoundingClientRect().width
-  }));
-  assert.ok(whySizes.content<=whySizes.screen+1,'Founder section must not cause mobile horizontal overflow');
-  assert.ok(Math.abs(whySizes.section-whySizes.screen)<2,'Founder section must be full bleed on mobile');
-  const mobileTrace=await whyMobile.locator('#about').evaluate(el=>({
-    employerNames:/Green Dot|Guidehouse|IDBank|Santander/.test(el.innerText),
-    artWidth:el.querySelector('.ar5-trace-svg')?.getBoundingClientRect().width,
-    textWidth:el.querySelector('.ar4-founder-foot')?.getBoundingClientRect().width,
-  }));
-  assert.equal(mobileTrace.employerNames,false,'Mobile founder credit excludes employer names');
-  assert.ok(mobileTrace.artWidth>270,'Transaction-flow animation must be big enough on mobile');
-  assert.ok(mobileTrace.textWidth>270,'Founder credit should be legible on mobile');
-
-  await whyMobile.waitForTimeout(750);
-  for(let attempt=0;attempt<3;attempt++){
-    try{
-      await whyMobile.locator('#about').screenshot({path:path.join(OUT,'21-why-mobile.jpg'),type:'jpeg',quality:85,animations:'disabled',timeout:20000});
-      break;
-    }catch(e){if(attempt===2)throw e;await whyMobile.waitForTimeout(500);}
-  }
+  await whyMobile.goto(BASE+'#home/about',{waitUntil:'networkidle'});await whyMobile.waitForSelector('#about-title');
+  assert.ok(await whyMobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await whyMobile.locator('#about').screenshot({path:path.join(OUT,'21-why-mobile.jpg'),type:'jpeg',quality:85});
   await whyMobile.close();
-
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.evaluate(()=>window.scrollTo(0,0));
-  assert.equal(await page.evaluate(()=>Math.round(window.scrollY)),0,'Home must start at the full-screen cinematic opening');
-  await page.waitForSelector('#ar-film-home');
-  assert.ok(await page.locator('.ar-premiere-primary').isVisible());
+  assert.equal(await page.evaluate(()=>Math.round(window.scrollY)),0,'Home must start at the top of the landing page');
+  await page.waitForSelector('.ar-home');
+  assert.ok(await page.locator('.ar-home-primary').isVisible());
   await page.screenshot({path:path.join(OUT,'01-home-desktop.jpg'),type:'jpeg',quality:90,fullPage:false,animations:'disabled'});
   await page.locator('.skip').focus();await page.keyboard.press('Enter');
   assert.match(page.url(),/#home$/);assert.equal(await page.locator('#main').evaluate(el=>el===document.activeElement),true);
@@ -372,15 +298,10 @@ async function fillEventEvidence(page,ids,decision){
   mobile.on('pageerror',e=>errors.push('MOBILE: '+e.message));
   await mobile.goto(BASE+'#home',{waitUntil:'networkidle'});
   await mobile.waitForSelector('#home-title',{timeout:12000});
-  assert.ok(await mobile.locator('.ar-premiere-primary').isVisible(),'Mobile CTA available without waiting');
-  await mobile.locator('.ar-film-screen').scrollIntoViewIfNeeded();
-  await mobile.waitForFunction(()=>{const v=document.querySelector('#ar-opening-video');return v?.readyState>=2&&v.currentTime>.15});
-  assert.equal(await mobile.locator('#ar-opening-video').evaluate(v=>v.playsInline&&v.muted),true);
-  const mobileFilm=await mobile.locator('.ar-film-screen').evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right,vw:innerWidth};});
-  assert.ok(Math.abs(mobileFilm.w/mobileFilm.h-16/9)<.05&&mobileFilm.left>=0&&mobileFilm.right<=mobileFilm.vw,'Mobile video is not cropped or overflowing');
-  await mobile.screenshot({path:path.join(OUT,'00-opening-mobile.jpg'),type:'jpeg',quality:85,fullPage:false,animations:'allow'});
-  await mobile.locator('.ar-film-skip').click();
-  assert.equal(await mobile.locator('#ar-opening-video').evaluate(v=>v.paused),true);
+  assert.ok(await mobile.locator('.ar-home-primary').isVisible(),'Mobile CTA available without waiting');
+  assert.equal(await mobile.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0);
+  assert.ok(await mobile.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<3&&document.documentElement.scrollWidth<=innerWidth+2;}));
+  await mobile.screenshot({path:path.join(OUT,'00-opening-mobile.jpg'),type:'jpeg',quality:85,fullPage:false});
   await mobile.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   await mobile.screenshot({path:path.join(OUT,'05-home-mobile.jpg'),type:'jpeg',quality:70,fullPage:true,animations:'disabled'});
   await mobile.goto(BASE+'#sar-lab',{waitUntil:'networkidle'});
@@ -467,13 +388,10 @@ async function fillEventEvidence(page,ids,decision){
 
   const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await reduced.goto(BASE+'#home',{waitUntil:'networkidle'});
-  assert.equal(await reduced.locator('#ar-opening-video').evaluate(v=>v.paused&&!v.getAttribute('src')),true,'Reduced motion shows poster and does not load video automatically');
-  assert.ok(await reduced.locator('#home-title').isVisible(),'Reduced-motion headline visible immediately');
-  assert.ok(await reduced.locator('.ar-premiere-primary').isVisible(),'Reduced-motion CTA visible immediately');
-  await reduced.locator('.ar-film-play').click();
-  await reduced.waitForFunction(()=>document.querySelector('#ar-opening-video').currentTime>.15);
-  await reduced.locator('.ar-film-skip').click();
-  assert.ok(await reduced.locator('#ar-opening-video').evaluate(v=>v.paused));
+  assert.equal(await reduced.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0);
+  assert.ok(await reduced.locator('#home-title').isVisible());
+  assert.ok(await reduced.locator('.ar-home-primary').isVisible());
+  assert.equal(await reduced.evaluate(()=>performance.getEntriesByType('resource').filter(r=>/opening-film|opening-poster|home-film\.js/.test(r.name)).length),0);
   await reduced.screenshot({path:path.join(OUT,'15-home-reduced-motion-mobile.jpg'),type:'jpeg',quality:85,fullPage:false});
   await reduced.close();
   // Mocked transport checks prove client behavior; no live-provider inference claim.

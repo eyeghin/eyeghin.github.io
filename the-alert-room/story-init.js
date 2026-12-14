@@ -7,10 +7,9 @@
   window.ARStory={
     home:()=>home,
     afterRender(){
-      window.ARHomeFilm?.mount?.();
       const anchor=location.hash.split('/')[1];
       if(!['about','contact','contact-details'].includes(anchor)){
-        // A real Home navigation returns to the first full-screen cinematic scene.
+        // A real Home navigation returns to the top of the landing page.
         if(!anchor || anchor==='home')requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
         return;
       }
