@@ -96,7 +96,8 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     assert.equal(await page.locator('#site-back').isVisible(),false);
     await page.locator('#ar-theme-toggle').selectOption('dark');
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-    assert.ok(await page.locator('.ar-editorial-art svg').isVisible());
+    assert.equal(await page.locator('.ar-concept-panel').count(),3);
+    assert.ok(await page.locator('.ar-concept-photo').first().isVisible());
     for(const route of ['home','learn','workspace','case/AR-3002/ledger','case/AR-3002/flow','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
       await visit(route,name==='chromium');
       const x=await page.evaluate(()=>({canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,h:getComputedStyle(document.querySelector('#view h1')).color,theme:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth}));
