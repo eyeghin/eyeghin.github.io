@@ -2,7 +2,7 @@
 /* Floating Analyst: a sitewide AI agent, not a separate destination.
    The chat/model is owned by analyst.js; this file owns access and focus. */
 (()=>{"use strict";
-let open=false,previousFocus=null,greetingTimer=0,lastCase="";
+let open=false,previousFocus=null,greetingTimer=0,focusTimer=0,lastCase="";
 const $=(q,r=document)=>r.querySelector(q);
 const launcher=$('#ag-launcher'),panel=$('#analyst-drawer'),closeButton=$('#ag-close'),greeting=$('#ag-greeting');
 if(!launcher||!panel)return;
@@ -40,10 +40,10 @@ function openAgent(requestedCase){
  launcher.hidden=true;
  caseContext(requestedCase||parsedCase());
  syncModal();
- setTimeout(()=>{$('#analyst-input',panel)?.focus()},170);
+ clearTimeout(focusTimer);focusTimer=setTimeout(()=>{if(open)$('#analyst-input',panel)?.focus()},170);
 }
 function closeAgent(){
- if(!open)return;open=false;
+ if(!open)return;open=false;clearTimeout(focusTimer);
  // Closing the drawer discards prior questions and model responses by design.
  window.AlertAnalyst?.clearConversation?.();
  panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');panel.setAttribute('inert','');

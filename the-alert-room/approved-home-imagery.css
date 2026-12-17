@@ -156,3 +156,14 @@ html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-
 html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-stat-ai b{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-stat-alert div>span,
 html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-stat-ai div>span{color:#e8e2fa!important}
+
+/* Launch readability: light metrics stay legible in every appearance mode.
+   Real training counts, not illustrative performance claims. */
+html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening :is(.ar-stat-closed,.ar-stat-sar,.ar-stat-risk,.ar-stat-volume) :is(strong,b,small,span){color:#191b37!important;-webkit-text-fill-color:#191b37!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening :is(.ar-stat-closed,.ar-stat-sar,.ar-stat-volume) small{color:#4e5069!important;-webkit-text-fill-color:#4e5069!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-stat-closed .ar-stat-icon{color:#087747!important;-webkit-text-fill-color:#087747!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-stat-sar>b{white-space:nowrap;font-size:14px}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-stat-progress i{width:100%;background:repeating-linear-gradient(90deg,#7447cd 0 calc(100% / 9 - 3px),transparent calc(100% / 9 - 3px) calc(100% / 9))}
+html body[data-ar-route] .nav-shell .brand-word,html body[data-ar-route] .footer .brand-word{font-family:Inter,system-ui,sans-serif!important;font-weight:750!important;font-size:clamp(18px,1.7vw,23px)!important;letter-spacing:-.045em!important}
+@media(max-width:800px){html body[data-ar-route] .nav-shell .brand-word{font-size:17px!important}html body[data-ar-route="home"] #view .ar-approved-home .ar-stat-sar>b{font-size:12px}}
+@media(max-width:360px){html body[data-ar-route] .nav-shell .brand-word{font-size:15px!important}}
