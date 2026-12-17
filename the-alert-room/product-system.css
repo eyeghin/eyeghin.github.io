@@ -1,7 +1,7 @@
 /* The Alert Room: white canvas, original navy and restrained violet, accessible larger type. */
 :root{color-scheme:light;--ar-ink:#101D34;--ar-paper:#FFFFFF;--ar-canvas:#FFFFFF;--ar-soft:#F1F2FA;--ar-line:#D6D9E4;--ar-muted:#47546A;--ar-mint:#5146A5;--ar-green:#5146A5;--ar-violet:#5146A5;--ar-danger:#A02D38;--ar-warning:#805119;--ar-radius:14px;--ar-heading:clamp(36px,4.2vw,60px);--ar-body:16px;--ar-nav-height:80px;--ink:#101D34!important;--paper:#FFFFFF!important;--white:#101D34!important;--muted:#47546A!important;--line:#D6D9E4!important;--surface:#FFFFFF!important;--signal:#5146A5!important;--ag-accent:#5146A5!important;--ag-line:#D6D9E4!important;--ag-ink:#101D34!important;--ag-paper:#FFFFFF!important;--blue:#5146A5!important;--blue-dark:#E6E3FA!important;--navy:#FFFFFF!important;--ivory:#101D34!important;--bg:#FFFFFF!important;--bg2:#FFFFFF!important;--card:#FFFFFF!important;--card2:#F1F2FA!important;}
 :root{--ar-on-action:#FFFFFF;--ar-success:#075D43;--ar-stripe:#F8F9FC;--ar-action:#101D34;--ar-on-accent:#FFFFFF}
-:root[data-theme="dark"],:root[data-theme="studio"]:has(body[data-ar-route="home"]){color-scheme:dark;--ar-ink:#F9FAFF;--ar-paper:#151931;--ar-canvas:#080A1A;--ar-soft:#1C2140;--ar-line:#3A4168;--ar-muted:#C6CEE4;--ar-mint:#B8B7FF;--ar-green:#B8B7FF;--ar-violet:#B8B7FF;--ar-danger:#FF9EAE;--ar-warning:#F5CA8D;--ar-success:#A9E6CB;--ar-stripe:#181D36;--ar-action:#F9FAFF;--ar-on-action:#080A1A;--ar-on-accent:#080A1A;--ink:var(--ar-ink)!important;--paper:var(--ar-paper)!important;--white:var(--ar-ink)!important;--muted:var(--ar-muted)!important;--line:var(--ar-line)!important;--surface:var(--ar-canvas)!important;--signal:var(--ar-violet)!important;--ag-accent:var(--ar-violet)!important;--ag-line:var(--ar-line)!important;--ag-ink:var(--ar-ink)!important;--ag-paper:var(--ar-paper)!important;--blue:var(--ar-violet)!important;--blue-dark:var(--ar-soft)!important;--navy:var(--ar-canvas)!important;--ivory:var(--ar-ink)!important;--bg:var(--ar-canvas)!important;--bg2:var(--ar-paper)!important;--card:var(--ar-paper)!important;--card2:var(--ar-soft)!important}
+:root[data-theme="dark"],:root[data-theme="studio"]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"])){color-scheme:dark;--ar-ink:#F9FAFF;--ar-paper:#151931;--ar-canvas:#080A1A;--ar-soft:#1C2140;--ar-line:#3A4168;--ar-muted:#C6CEE4;--ar-mint:#B8B7FF;--ar-green:#B8B7FF;--ar-violet:#B8B7FF;--ar-danger:#FF9EAE;--ar-warning:#F5CA8D;--ar-success:#A9E6CB;--ar-stripe:#181D36;--ar-action:#F9FAFF;--ar-on-action:#080A1A;--ar-on-accent:#080A1A;--ink:var(--ar-ink)!important;--paper:var(--ar-paper)!important;--white:var(--ar-ink)!important;--muted:var(--ar-muted)!important;--line:var(--ar-line)!important;--surface:var(--ar-canvas)!important;--signal:var(--ar-violet)!important;--ag-accent:var(--ar-violet)!important;--ag-line:var(--ar-line)!important;--ag-ink:var(--ar-ink)!important;--ag-paper:var(--ar-paper)!important;--blue:var(--ar-violet)!important;--blue-dark:var(--ar-soft)!important;--navy:var(--ar-canvas)!important;--ivory:var(--ar-ink)!important;--bg:var(--ar-canvas)!important;--bg2:var(--ar-paper)!important;--card:var(--ar-paper)!important;--card2:var(--ar-soft)!important}
 
 :root{accent-color:var(--ar-violet)}
 body[data-ar-route]:not([data-ar-route="home"]) #view{color:var(--ar-ink)!important}
@@ -434,28 +434,28 @@ html body[data-ar-route] .toast{background:var(--ar-action)!important;color:var(
 @media(max-width:390px){html body[data-ar-route] .ar-theme-toggle{width:44px;padding:8px;min-height:44px}html body[data-ar-route] .ar-theme-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html body[data-ar-route] .nav-inner{gap:8px!important;padding-inline:14px!important}}
 
 /* SVG charts use theme tokens while PDF and CSV exports retain their own print styling. */
-html[data-theme=dark] #view .ar-performance-chart text{fill:var(--ar-muted)!important}
-html[data-theme=dark] #view .ar-performance-chart path[stroke="#d9dfdd"]{stroke:var(--ar-line)!important}
-html[data-theme=dark] #view .ar-performance-chart [stroke="#075d43"]{stroke:var(--ar-success)!important}
-html[data-theme=dark] #view .ar-performance-chart [fill="#075d43"]{fill:var(--ar-success)!important}
-html[data-theme=dark] #view .network-stage{background:var(--ar-paper)!important;border-color:var(--ar-line)!important}
-html[data-theme=dark] #view .network-stage svg text{fill:var(--ar-ink)!important}
-html[data-theme=dark] #view .network-stage svg circle{fill:var(--ar-soft)!important;stroke:var(--ar-violet)!important}
-html[data-theme=dark] #view .network-stage svg rect{fill:var(--ar-soft)!important;stroke:var(--ar-line)!important}
-html[data-theme=dark] #view .network-stage svg .network-edge path{stroke:var(--ar-violet)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) #view .ar-performance-chart text{fill:var(--ar-muted)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) #view .ar-performance-chart path[stroke="#d9dfdd"]{stroke:var(--ar-line)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) #view .ar-performance-chart [stroke="#075d43"]{stroke:var(--ar-success)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) #view .ar-performance-chart [fill="#075d43"]{fill:var(--ar-success)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) #view .network-stage{background:var(--ar-paper)!important;border-color:var(--ar-line)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) #view .network-stage svg text{fill:var(--ar-ink)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) #view .network-stage svg circle{fill:var(--ar-soft)!important;stroke:var(--ar-violet)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) #view .network-stage svg rect{fill:var(--ar-soft)!important;stroke:var(--ar-line)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) #view .network-stage svg .network-edge path{stroke:var(--ar-violet)!important}
 
 /* Founder letter: eliminate inherited light-only backgrounds in dark mode. */
-html[data-theme=dark] body[data-ar-route] #view .founder-opening-grid,
-html[data-theme=dark] body[data-ar-route] #view .founder-opening-grid > *,
-html[data-theme=dark] body[data-ar-route] #view .founder-deck{background:var(--ar-canvas)!important;color:var(--ar-ink)!important;border-color:var(--ar-line)!important}
-html[data-theme=dark] body[data-ar-route] #view .founder-signoff > span{color:var(--ar-violet)!important}
-html[data-theme=dark] body[data-ar-route] #view .network-stage svg .network-edge path[stroke="#9ab5a0"]{stroke:var(--ar-success)!important}
-html[data-theme=dark] body[data-ar-route] #view .network-stage svg .network-edge path[stroke="#c6b09d"]{stroke:var(--ar-warning)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) body[data-ar-route] #view .founder-opening-grid,
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) body[data-ar-route] #view .founder-opening-grid > *,
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) body[data-ar-route] #view .founder-deck{background:var(--ar-canvas)!important;color:var(--ar-ink)!important;border-color:var(--ar-line)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) body[data-ar-route] #view .founder-signoff > span{color:var(--ar-violet)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) body[data-ar-route] #view .network-stage svg .network-edge path[stroke="#9ab5a0"]{stroke:var(--ar-success)!important}
+html:is([data-theme=dark],[data-theme=studio]:has(body[data-ar-route]:not([data-ar-route="workspace"]):not([data-ar-route="case"]))) body[data-ar-route] #view .network-stage svg .network-edge path[stroke="#c6b09d"]{stroke:var(--ar-warning)!important}
 
 /* Studio mode follows the supplied references: dark cinematic opening, blue study
    library, white investigation/product surfaces. Manual modes override globally. */
 :root[data-theme="studio"]:has(body:is([data-ar-route="learn"],[data-ar-route="course"],[data-ar-route="lesson"],[data-ar-route="quiz"],[data-ar-route="sar-lab"])){
- color-scheme:dark;--ar-canvas:#061943;--ar-paper:#0D2856;--ar-soft:#173969;--ar-line:#355681;--ar-ink:#F6F9FF;--ar-muted:#C5D9F5;--ar-violet:#91D6FF;--ar-mint:#91D6FF;--ar-green:#91D6FF;--ar-action:#91D6FF;--ar-on-action:#061943;--ar-on-accent:#061943;--ar-stripe:#102E5C;--ar-success:#A3E8C6;--ar-danger:#FFA6B5;--ar-warning:#F9D291;
+ color-scheme:dark;--ar-canvas:#101D34;--ar-paper:#172744;--ar-soft:#223451;--ar-line:#42516E;--ar-ink:#F9FAFF;--ar-muted:#C6CEE4;--ar-violet:#B8B7FF;--ar-mint:#B8B7FF;--ar-green:#B8B7FF;--ar-action:#B8B7FF;--ar-on-action:#101D34;--ar-on-accent:#101D34;--ar-stripe:#192B48;--ar-success:#A3E8C6;--ar-danger:#FFA6B5;--ar-warning:#F9D291;
  --ink:var(--ar-ink)!important;--paper:var(--ar-paper)!important;--white:var(--ar-ink)!important;--muted:var(--ar-muted)!important;--line:var(--ar-line)!important;--surface:var(--ar-canvas)!important;--signal:var(--ar-violet)!important;--ag-accent:var(--ar-violet)!important;--ag-line:var(--ar-line)!important;--ag-ink:var(--ar-ink)!important;--ag-paper:var(--ar-paper)!important;--blue:var(--ar-violet)!important;--blue-dark:var(--ar-soft)!important;--navy:var(--ar-canvas)!important;--ivory:var(--ar-ink)!important;--bg:var(--ar-canvas)!important;--bg2:var(--ar-paper)!important;--card:var(--ar-paper)!important;--card2:var(--ar-soft)!important;
 }
 html body[data-ar-route] .ar-theme-toggle{appearance:auto;font:600 14px/1.25 Inter,system-ui,sans-serif;padding:8px 10px;width:auto;min-width:88px;min-height:44px;border-color:var(--ar-line);background:var(--ar-paper);color:var(--ar-ink)}
@@ -478,8 +478,8 @@ html body[data-ar-route] #view .ar-study-feature-row{display:grid;grid-template-
 html body[data-ar-route] #view .ar-study-feature{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:180px;overflow:hidden;padding:20px 18px;border:1px solid var(--ar-line);border-radius:12px;background:var(--ar-paper);text-decoration:none!important;color:var(--ar-ink)!important;transition:transform .25s,border-color .25s;isolation:isolate}
 html body[data-ar-route] #view .ar-study-feature:hover{transform:translateY(-3px);border-color:var(--ar-violet)}
 html body[data-ar-route] #view .ar-study-feature::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(135deg,var(--ar-soft),transparent 90%)}
-html[data-theme="studio"] body[data-ar-route="learn"] #view .ar-study-feature{background:linear-gradient(115deg,#103A79 0%,#12559A 100%);border-color:#4B83B8}
-html[data-theme="studio"] body[data-ar-route="learn"] #view .ar-study-feature::before{background:radial-gradient(ellipse at 100% 10%,#4CA6F366,transparent 68%)}
+html[data-theme="studio"] body[data-ar-route="learn"] #view .ar-study-feature{background:linear-gradient(115deg,#203451 0%,#38366B 100%);border-color:#515C81}
+html[data-theme="studio"] body[data-ar-route="learn"] #view .ar-study-feature::before{background:radial-gradient(ellipse at 100% 10%,#9185D944,transparent 68%)}
 html body[data-ar-route] #view .ar-study-feature h2{font-size:21px!important;line-height:1.2;margin:12px 0 8px;color:var(--ar-ink)!important}
 html body[data-ar-route] #view .ar-study-feature p{font-size:14px;line-height:1.45;margin:0 0 16px;color:var(--ar-muted)!important}
 html body[data-ar-route] #view .ar-study-feature-icon{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--ar-line);background:var(--ar-paper);color:var(--ar-violet);border-radius:10px}
@@ -501,3 +501,25 @@ html body[data-ar-route] #view .ar-academy-capstone{margin-top:24px}
 @media(max-width:1100px){html body[data-ar-route] #view .ar-study-feature-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){html body[data-ar-route] #view .ar-study-feature-row{grid-template-columns:1fr 1fr;gap:8px}html body[data-ar-route] #view .ar-study-feature{padding:14px 12px;min-height:190px}html body[data-ar-route] #view .ar-study-feature h2{font-size:17px!important}html body[data-ar-route] #view .ar-study-feature p{font-size:13px}html body[data-ar-route] #view .ar-study-feature-action{font-size:12px}html body[data-ar-route] #view .ar-study-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}html body[data-ar-route] #view .ar-study-chip{white-space:nowrap;flex:none}}
 @media(prefers-reduced-motion:reduce){html body[data-ar-route] #view .ar-study-feature{transition:none}html body[data-ar-route] #view .ar-study-feature:hover{transform:none}}
+
+/* One typography system across all routes. The Studio theme's only white surfaces
+   are the investigation queue and case screens. Explicit Light/Dark remain overrides. */
+html body[data-ar-route] .nav-shell .top-links a{font-size:16px!important;font-weight:600!important;border-radius:9px!important}
+html body[data-ar-route] .nav-shell .brand-word{font-weight:750!important;letter-spacing:-.045em!important}
+html body[data-ar-route] #view :is(.well,.sideblock,.context-card,.quiz-card,.learning-tile,.ar-study-feature){border-radius:14px!important}
+html body[data-ar-route] #view :is(.well-head h2,.well-head h3,.sideblock h3){font-weight:700!important;letter-spacing:-.035em!important}
+html body[data-ar-route] #view :is(.desk-pagehead h1,.console-top h1,.ops-case-header h1,.ar-academy-header h1){font-weight:730!important;letter-spacing:-.05em!important}
+html body[data-ar-route] #view .ar-customer-identity{display:flex;align-items:center;gap:18px;padding:18px 22px;border-bottom:1px solid var(--ar-line);background:var(--ar-paper);color:var(--ar-ink)}
+.ar-customer-portrait{display:block;flex:none;width:80px;height:80px;border:1px solid var(--ar-line);border-radius:12px;overflow:hidden;background:var(--ar-soft)}
+.ar-customer-portrait img{display:block;width:100%;height:100%;object-fit:cover}
+.ar-customer-portrait svg{width:100%;height:100%;padding:15px;color:var(--ar-violet)}
+html body[data-ar-route] #view .ar-customer-identity h3{font-size:22px!important;margin:0 0 5px;line-height:1.2}
+html body[data-ar-route] #view .ar-customer-identity p{margin:0;font-size:14px!important;line-height:1.5;color:var(--ar-muted)!important}
+html body[data-ar-route] #view .ar-customer-identity .ar-fictional-label{display:inline-block;font-size:12px;font-weight:650;margin-top:7px;color:var(--ar-violet);border:1px solid var(--ar-line);background:var(--ar-soft);border-radius:6px;padding:4px 8px}
+html body[data-ar-route] #view .ops-case-header{background:var(--ar-soft)!important;border:1px solid var(--ar-line)!important;border-radius:14px;padding:24px!important;margin-bottom:16px}
+html body[data-ar-route] #view .ops-case-header h1{font-size:clamp(32px,3.6vw,49px)!important}
+html body[data-ar-route] #view .ops-case-steps a{border-radius:9px!important}
+html body[data-ar-route] #view .ar-study-feature{min-height:190px;border-radius:14px!important}
+html body[data-ar-route] #view .ar-study-feature-icon{border-radius:12px}
+@media(max-width:620px){html body[data-ar-route] #view .ar-customer-identity{padding:15px;gap:12px}.ar-customer-portrait{width:64px;height:64px}html body[data-ar-route] #view .ar-customer-identity h3{font-size:19px!important}html body[data-ar-route] #view .ops-case-header{padding:18px!important}}
+@media(max-width:1000px){html body[data-ar-route] .nav-shell.open .top-links a{font-size:16px!important}}
