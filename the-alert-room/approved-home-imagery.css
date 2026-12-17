@@ -150,3 +150,9 @@ html body[data-ar-route="home"] #view .ar-home.ar-approved-home>section.ar-welco
 html body[data-ar-route="home"] #view .ar-home.ar-approved-home>section.ar-home-hero{box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important}
 html body[data-ar-route="home"] #view .ar-home.ar-approved-home :is(.ar-welcome-links,.ar-concept-panels){box-sizing:border-box;width:100%!important;max-width:1320px;margin-inline:auto!important}
 @media(max-width:800px){html body[data-ar-route="home"] #view .ar-home.ar-approved-home :is(.ar-welcome-links,.ar-concept-panels){max-width:490px}}
+
+/* Explicit contrast in dark hero tiles, independent of inherited typography tokens. */
+html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-stat-alert strong,
+html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-stat-ai b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-stat-alert div>span,
+html body[data-ar-route="home"] #view .ar-approved-home .ar-welcome-opening .ar-stat-ai div>span{color:#e8e2fa!important}
