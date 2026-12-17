@@ -79,8 +79,8 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     for(const route of ['home','learn','workspace','case/AR-3002/ledger','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
       await visit(route,false);
       const x=await page.evaluate(()=>{const n=document.querySelector('.nav-shell'),h=document.querySelector('#view h1');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(n).backgroundColor,height:Math.round(n.getBoundingClientRect().height),font:getComputedStyle(h).fontSize,text:getComputedStyle(h).color,link:getComputedStyle(document.querySelector('.top-links a')).fontSize};});
-      samples.push({route,...x});assert.equal(x.canvas,'rgb(255, 255, 255)',route);assert.equal(x.nav,'rgb(255, 255, 255)',route);assert.equal(x.height,80,route);assert.equal(x.text,'rgb(16, 29, 52)',route);
-      if(route==='home')assert.ok(parseFloat(x.font)>=60,'Editorial hero');else if(!route.startsWith('case/')&&samples.length>2)assert.equal(x.font,samples[1].font,route+' inner heading scale');assert.equal(x.link,samples[0].link,route+' nav font');assert.ok(parseFloat(x.font)>=36,route+' readable heading');assert.ok(parseFloat(x.link)>=16,route+' readable navigation');
+      samples.push({route,...x});assert.equal(x.canvas,'rgb(255, 255, 255)',route);assert.equal(x.nav,'rgb(255, 255, 255)',route);assert.equal(x.height,80,route);assert.equal(x.text,route==='home'?'rgb(249, 250, 255)':'rgb(16, 29, 52)',route);
+      if(route==='home')assert.ok(parseFloat(x.font)>=35,'Editorial panel title');else if(!route.startsWith('case/')&&samples.length>2)assert.equal(x.font,samples[1].font,route+' inner heading scale');assert.equal(x.link,samples[0].link,route+' nav font');assert.ok(parseFloat(x.font)>=36,route+' readable heading');assert.ok(parseFloat(x.link)>=16,route+' readable navigation');
       if(['home','learn','workspace','case/AR-3002/ledger','qa','progress'].includes(route))await page.screenshot({path:path.join(OUT,name+'-theme-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
     }
     report.theme=samples;
@@ -88,7 +88,9 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
   await check('site-wide dark theme, editorial homepage, route continuity and fresh-session default',async()=>{
     await visit('home',false);
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-    assert.ok(await page.locator('.ar-editorial-art svg').isVisible());
+    assert.equal(await page.locator('.ar-concept-panel').count(),3);
+    assert.equal(await page.locator('.ar-white-editorial').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+    assert.ok(await page.locator('.ar-brand-mark svg').first().isVisible());
     assert.equal(await page.locator('.ar-editorial-chapter').count(),2);
     assert.equal(await page.locator('.ar-product-tour,.ar-home-grid').count(),0);
     assert.equal(await page.locator('#site-back').isVisible(),false);
