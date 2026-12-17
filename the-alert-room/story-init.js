@@ -28,6 +28,7 @@
   cleanup();
   const page=view.querySelector('.ar-home'),tour=view.querySelector('.ar-product-tour');
   if(!page||!tour)return;
+  const hero=page.querySelector('.ar-home-hero');const heroMotion=document.createElement('button');heroMotion.type='button';heroMotion.className='ar-hero-motion';heroMotion.textContent='Pause animation';heroMotion.setAttribute('aria-pressed','false');hero.append(heroMotion);heroMotion.addEventListener('click',()=>{const paused=hero.dataset.motion!=='paused';hero.dataset.motion=paused?'paused':'playing';heroMotion.textContent=paused?'Play animation':'Pause animation';heroMotion.setAttribute('aria-pressed',String(paused))});
   const panel=tour.querySelector('#ar-tour-panel'),tabs=[...tour.querySelectorAll('[data-tour-step]')],progress=tour.querySelector('.ar-tour-progress'),motion=tour.querySelector('#ar-tour-motion'),next=tour.querySelector('#ar-tour-next'),status=tour.querySelector('#ar-tour-status');
   let index=0,timer=null,paused=reduce.matches,visible=false,hovered=false,observer,sections;
   function stop(){clearTimeout(timer);timer=null;progress.classList.remove('running')}

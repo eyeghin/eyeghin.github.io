@@ -24,12 +24,15 @@ async function fillEventEvidence(page,ids,decision){
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.waitForSelector('.ar-home');
   assert.equal(await page.locator('#view h1').count(),1);
-  assert.match(await page.locator('#home-title').innerText(),/THINK LIKE AN INVESTIGATOR/);
+  assert.match(await page.locator('#home-title').innerText(),/The Alert Room.*AML & financial crime training/is);
   assert.equal(await page.locator('.ar-home-grid[aria-label="Training resources"] a').count(),6);
   assert.equal(await page.locator('.ar-home-cases a').count(),3);
   assert.equal(await page.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0,'No film or decorative network on homepage');
   assert.equal(await page.locator('script[src*="home-film.js"]').count(),0);
   assert.equal(await page.locator('html').getAttribute('data-theme'),'studio');
+  assert.ok(await page.locator('.ar-home-lead').innerText().then(t=>t.includes('independent, free training platform')));
+  await page.locator('.ar-hero-motion').click();assert.equal(await page.locator('.ar-home-hero').getAttribute('data-motion'),'paused');
+  await page.locator('.ar-hero-motion').click();
   await page.screenshot({path:path.join(OUT,'00-studio-home.jpg'),type:'jpeg',quality:90,animations:'disabled'});
   await page.locator('#ar-theme-toggle').selectOption('light');
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ar-home-card')).backgroundColor==='rgb(255, 255, 255)');
@@ -66,7 +69,7 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await page.locator('#view .console-main').evaluate(el=>getComputedStyle(el).backgroundColor),homeStyle.canvas,'Home and investigation use the same canvas');
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.locator('a[href="#home/about"]').first().click();await page.waitForURL(/#home\/about$/);await page.waitForSelector('#about-title');
-  assert.match(await page.locator('#about-title').innerText(),/Built for better judgment/);
+  assert.match(await page.locator('#about-title').innerText(),/About The Alert Room/);
   assert.equal(await page.locator('#about svg, #about video').count(),0);
   await page.screenshot({path:path.join(OUT,'20-why-desktop.jpg'),type:'jpeg',quality:86});
   const whyMobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});

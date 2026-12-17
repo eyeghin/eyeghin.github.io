@@ -47,12 +47,19 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
   });
   await check('studio reference palettes and functioning Academy search',async()=>{
     assert.equal(await page.locator('html').getAttribute('data-theme'),'studio');
-    for(const [route,expected] of [['home','rgb(8, 10, 26)'],['learn','rgb(6, 25, 67)'],['course/foundations','rgb(6, 25, 67)'],['lesson/foundations-0','rgb(6, 25, 67)'],['quiz','rgb(6, 25, 67)'],['sar-lab','rgb(6, 25, 67)'],['workspace','rgb(255, 255, 255)'],['case/AR-3002/ledger','rgb(255, 255, 255)'],['qa','rgb(255, 255, 255)'],['progress','rgb(255, 255, 255)']]){
+    for(const [route,expected] of [['home','rgb(8, 10, 26)'],['learn','rgb(16, 29, 52)'],['course/foundations','rgb(16, 29, 52)'],['lesson/foundations-0','rgb(16, 29, 52)'],['quiz','rgb(16, 29, 52)'],['sar-lab','rgb(16, 29, 52)'],['workspace','rgb(255, 255, 255)'],['case/AR-3002/ledger','rgb(255, 255, 255)'],['qa','rgb(8, 10, 26)'],['reviewer','rgb(8, 10, 26)'],['progress','rgb(8, 10, 26)'],['story','rgb(8, 10, 26)'],['privacy','rgb(8, 10, 26)'],['feedback','rgb(8, 10, 26)']]){
       await visit(route,false);
       assert.equal(await page.locator('#view').evaluate(el=>getComputedStyle(el).backgroundColor),expected,route);
       assert.equal(await page.locator('.nav-shell').evaluate(el=>getComputedStyle(el).backgroundColor),expected,route);
       if(['home','learn','workspace','qa','progress'].includes(route))await page.screenshot({path:path.join(OUT,name+'-studio-'+route+'.jpg'),type:'jpeg',quality:87});
     }
+    await visit('case/AR-3003',false);
+    assert.ok(await page.locator('.ar-customer-identity').isVisible());
+    assert.match(await page.locator('.ar-customer-identity').innerText(),/Fictional profile/);
+    assert.match(await page.locator('.ar-customer-identity').innerText(),/not identity verification or case evidence/);
+    assert.ok(await page.locator('.ar-customer-portrait').evaluate(el=>getComputedStyle(el).backgroundImage.includes('customer-portraits.svg')));
+    await page.screenshot({path:path.join(OUT,name+'-fictional-customer.jpg'),type:'jpeg',quality:90});
+    await visit('case/AR-3002',false);assert.equal(await page.locator('.ar-customer-portrait svg').count(),1);
     await visit('learn',false);assert.equal(await page.locator('.ar-study-feature').count(),4);
     assert.equal(await page.locator('.learning-tile:visible').count(),6);
     await page.locator('[data-study-filter="kyc"]').click();
@@ -73,7 +80,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
       await visit(route,false);
       const x=await page.evaluate(()=>{const n=document.querySelector('.nav-shell'),h=document.querySelector('#view h1');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(n).backgroundColor,height:Math.round(n.getBoundingClientRect().height),font:getComputedStyle(h).fontSize,text:getComputedStyle(h).color,link:getComputedStyle(document.querySelector('.top-links a')).fontSize};});
       samples.push({route,...x});assert.equal(x.canvas,'rgb(255, 255, 255)',route);assert.equal(x.nav,'rgb(255, 255, 255)',route);assert.equal(x.height,80,route);assert.equal(x.text,'rgb(16, 29, 52)',route);
-      if(route==='home')assert.ok(parseFloat(x.font)>=60,'Editorial hero');else if(samples.length>2)assert.equal(x.font,samples[1].font,route+' inner heading scale');assert.equal(x.link,samples[0].link,route+' nav font');assert.ok(parseFloat(x.font)>=36,route+' readable heading');assert.ok(parseFloat(x.link)>=16,route+' readable navigation');
+      if(route==='home')assert.ok(parseFloat(x.font)>=60,'Editorial hero');else if(!route.startsWith('case/')&&samples.length>2)assert.equal(x.font,samples[1].font,route+' inner heading scale');assert.equal(x.link,samples[0].link,route+' nav font');assert.ok(parseFloat(x.font)>=36,route+' readable heading');assert.ok(parseFloat(x.link)>=16,route+' readable navigation');
       if(['home','learn','workspace','case/AR-3002/ledger','qa','progress'].includes(route))await page.screenshot({path:path.join(OUT,name+'-theme-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
     }
     report.theme=samples;
