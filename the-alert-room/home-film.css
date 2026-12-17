@@ -141,3 +141,44 @@ html body[data-ar-route] #view .ar-home-contact{scroll-margin-top:calc(var(--ar-
  html body[data-ar-route] #view .ar-home-card h3{font-size:23px}
 }
 @media(prefers-reduced-motion:reduce){.ar-home *,.ar-home *::before,.ar-home *::after{animation:none!important;transition:none!important}}
+
+/* Reference-inspired full-width liquid hero, not a video or a split layout. */
+html body[data-ar-route="home"] #view .ar-home{width:100%!important;padding-bottom:76px}
+html body[data-ar-route="home"] #view .ar-home>section:not(.ar-home-hero){width:min(1200px,calc(100% - 64px));margin-inline:auto}
+html body[data-ar-route="home"] #view .ar-home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:610px;padding:85px 24px 44px;margin-bottom:30px;background:var(--ar-canvas)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:1px solid var(--ar-line)}
+html body[data-ar-route="home"] #view .ar-home #home-title{font-size:clamp(32px,5.5vw,77px)!important;max-width:1120px;line-height:1.08!important;letter-spacing:-.055em!important;font-weight:800!important;margin:20px auto!important;position:relative;z-index:1}
+html body[data-ar-route="home"] #view .ar-home #home-title em{display:block;font-size:clamp(44px,7vw,100px);line-height:1;letter-spacing:-.065em;color:var(--ar-violet)!important;font-style:normal}
+html body[data-ar-route="home"] #view .ar-home #home-title br{display:none}
+html body[data-ar-route="home"] #view .ar-home-hero .ar-home-kicker{font-size:13px!important;letter-spacing:.13em;margin:0 auto 8px;color:var(--ar-violet)!important;z-index:1}
+html body[data-ar-route="home"] #view .ar-home-hero .ar-home-lead{font-size:clamp(17px,1.6vw,21px)!important;max-width:720px;margin:0 auto 30px;z-index:1}
+html body[data-ar-route="home"] #view .ar-home-actions{z-index:1;gap:12px;flex-wrap:wrap}
+html body[data-ar-route="home"] #view .ar-home .ar-home-primary{background:var(--ar-violet)!important;color:var(--ar-on-accent)!important;border-color:var(--ar-violet)!important}
+html body[data-ar-route="home"] #view .ar-home .ar-home-primary:hover{filter:brightness(1.1)}
+html body[data-ar-route="home"] #view .ar-home .ar-home-secondary{background:var(--ar-paper)!important;border-color:var(--ar-line)!important;color:var(--ar-ink)!important}
+html body[data-ar-route="home"] #view .ar-home-hero .ar-home-fine{margin-top:18px;z-index:1;color:var(--ar-muted)!important}
+.ar-liquid-stage{position:absolute!important;inset:0;overflow:hidden;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 45% 8%,#6b4d9d27,transparent 66%),var(--ar-canvas)}
+.ar-liquid-wave{position:absolute;width:155%;height:68%;left:-30%;border-radius:42% 58% 46% 54%/40% 46% 54% 60%;transform:rotate(-12deg);background:linear-gradient(176deg,transparent 14%,#a5a3d51f 27%,#e5ddff15 30%,transparent 35%,#665a9a30 43%,transparent 53%,#b8b7ff19 67%,transparent 75%);box-shadow:inset 0 18px 45px #a5a0f318,inset 0 -7px 22px #9994df15;animation:ar-liquid-drift 18s ease-in-out infinite alternate}
+.ar-liquid-wave-a{top:-20%;transform:rotate(-9deg)}
+.ar-liquid-wave-b{top:33%;left:-15%;transform:rotate(13deg);animation-delay:-6s;opacity:.8}
+.ar-liquid-wave-c{top:72%;left:-34%;transform:rotate(-13deg);animation-delay:-12s;opacity:.65}
+@keyframes ar-liquid-drift{from{translate:-2% -1%;rotate:-3deg}to{translate:4% 4%;rotate:3deg}}
+.ar-hero-symbol{position:absolute!important;width:61px;height:61px;display:grid;place-items:center;border-radius:50%;border:1px solid #b8b7ff66;background:radial-gradient(circle at 30% 15%,#8e7be7,#4c4190 60%,#24204d);color:#fff;box-shadow:0 0 32px #9f8cff45,inset 0 1px 8px #cfc8ff66;z-index:0;pointer-events:none;animation:ar-symbol-float 6s ease-in-out infinite alternate}
+.ar-hero-symbol svg{width:31px;height:31px}
+.ar-hero-bank{left:8%;top:20%}
+.ar-hero-shield{right:9%;top:15%;animation-delay:-1.5s}
+.ar-hero-card{left:15%;bottom:24%;animation-delay:-3s}
+.ar-hero-network{right:7%;bottom:20%;animation-delay:-4s}
+@keyframes ar-symbol-float{from{translate:0 -6px}to{translate:0 10px}}
+.ar-hero-facts{display:flex;justify-content:center;align-items:center;gap:0;margin:48px auto 0;width:min(100%,650px);z-index:1}
+.ar-hero-facts>div{flex:1;min-width:0;padding:0 14px;border-right:1px solid var(--ar-line)}
+.ar-hero-facts>div:last-child{border:0}
+.ar-hero-facts strong{display:block;font-size:clamp(30px,4vw,48px);line-height:1.1;font-weight:750;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.ar-hero-facts span{display:block;margin-top:7px;font-size:13px;color:var(--ar-muted);font-weight:550}
+html[data-theme="light"] .ar-liquid-stage{background:radial-gradient(ellipse at 45% 8%,#d9d3fc55,transparent 66%),#fff}
+html[data-theme="light"] .ar-liquid-wave{background:linear-gradient(176deg,transparent 14%,#9b90dc14 27%,#b8b7ff25 30%,transparent 35%,#7665ab13 43%,transparent 53%,#b8b7ff19 67%,transparent 75%);box-shadow:inset 0 18px 45px #a5a0f318}
+.ar-home.ar-animate .ar-home-hero>.ar-liquid-stage{animation:none}
+.ar-home.ar-animate .ar-home-hero>.ar-hero-symbol{animation:ar-symbol-float 6s ease-in-out infinite alternate}
+html body[data-ar-route="home"] #view .ar-product-tour{width:min(1050px,calc(100% - 64px))!important}
+@media(max-width:1000px){html body[data-ar-route="home"] #view .ar-home-hero{min-height:560px;padding-top:72px}.ar-hero-symbol{width:48px;height:48px}.ar-hero-symbol svg{width:24px;height:24px}.ar-hero-bank{left:4%;top:12%}.ar-hero-shield{right:4%;top:12%}.ar-hero-card{left:5%;bottom:19%}.ar-hero-network{right:5%;bottom:19%}}
+@media(max-width:620px){html body[data-ar-route="home"] #view .ar-home>section:not(.ar-home-hero),html body[data-ar-route="home"] #view .ar-product-tour{width:calc(100% - 32px)!important}html body[data-ar-route="home"] #view .ar-home-hero{min-height:0;padding:67px 18px 32px}html body[data-ar-route="home"] #view .ar-home #home-title{font-size:clamp(31px,7.6vw,48px)!important}html body[data-ar-route="home"] #view .ar-home #home-title em{font-size:clamp(39px,10vw,63px)}.ar-hero-symbol{width:33px;height:33px;opacity:.45}.ar-hero-symbol svg{width:18px;height:18px}.ar-hero-bank{left:5%;top:4%}.ar-hero-shield{right:5%;top:4%}.ar-hero-card,.ar-hero-network{display:none!important}.ar-hero-facts{margin-top:28px}.ar-hero-facts>div{padding:0 6px}.ar-hero-facts span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ar-liquid-wave,.ar-hero-symbol,.ar-home.ar-animate .ar-home-hero>*{animation:none!important}}
