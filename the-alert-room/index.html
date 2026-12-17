@@ -81,8 +81,6 @@ html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home
 html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-card:hover{padding:24px 28px}
 html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-card :is(h3,p,.ar-home-link){margin:0;padding:0}
 html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-link{justify-self:end}
-html body[data-ar-route="home"] #view .ar-home .ar-home-about{display:grid;grid-template-columns:1.7fr 1fr;gap:40px;align-items:start}
-html body[data-ar-route="home"] #view .ar-home-about-note{padding:0 0 0 28px;border-top:0;border-left:1px solid var(--ar-line)}
 }
 @media(max-width:700px){
 html body[data-ar-route="home"] #view .ar-home-hero{min-height:0;padding-bottom:76px}
@@ -103,6 +101,62 @@ html body[data-ar-route] #view .ar-study-feature-row{grid-template-columns:1fr}
 @media(prefers-reduced-motion:reduce){
 html body[data-ar-route] #view *,html body[data-ar-route] #view *::before,html body[data-ar-route] #view *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+</style>
+<style id="ar-type-system">
+/* Canonical typography and spacing system, all routes. */
+:root{--ar-font:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ar-display:clamp(44px,5.5vw,76px);--ar-page-title:clamp(36px,3.35vw,48px);--ar-section-title:clamp(26px,2.5vw,32px);--ar-panel-title:22px;--ar-subtitle:18px;--ar-copy:16px;--ar-secondary:14px;--ar-meta:13px;--ar-space-1:8px;--ar-space-2:16px;--ar-space-3:24px;--ar-space-4:32px;--ar-space-5:48px}
+html body[data-ar-route]{font-family:var(--ar-font)!important;font-size:var(--ar-copy);line-height:1.6;font-optical-sizing:auto}
+html body[data-ar-route] :is(button,input,textarea,select){font-family:var(--ar-font)!important}
+html body[data-ar-route] #view :is(h1,h2,h3,h4,h5,h6){font-family:var(--ar-font)!important;font-style:normal;overflow-wrap:break-word}
+html body[data-ar-route]:not([data-ar-route="home"]) #view :is(h1,.inner-hero h1,.desk-pagehead h1,.console-top h1,.ops-case-header h1,.ar-academy-header h1){font-size:var(--ar-page-title)!important;font-weight:730!important;letter-spacing:-.045em!important;line-height:1.14!important;margin:12px 0 16px!important;text-wrap:balance}
+html body[data-ar-route] #view h2{font-size:var(--ar-section-title)!important;font-weight:700!important;line-height:1.22!important;letter-spacing:-.035em!important}
+html body[data-ar-route] #view h3{font-size:var(--ar-panel-title)!important;font-weight:680!important;line-height:1.3!important;letter-spacing:-.025em!important}
+html body[data-ar-route] #view h4{font-size:var(--ar-subtitle)!important;font-weight:650!important;line-height:1.4!important;letter-spacing:-.015em!important}
+html body[data-ar-route] #view :is(.well-head h2,.well-head h3,.ops-table-head h2,.sideblock h3,.ar-study-feature h2,.learning-tile h3,.ar-customer-identity h3,.ops-mobile-card h3,.ar-performance-rec h3){font-size:var(--ar-panel-title)!important;line-height:1.3!important;letter-spacing:-.025em!important}
+html body[data-ar-route] #view :is(.ops-case-stephead h2,.ar-study-heading,.section-title){font-size:var(--ar-section-title)!important;line-height:1.22!important}
+html body[data-ar-route] #view :is(p,li,dd,.body-copy,.learning-tile p,.ar-home-card p,.article-body>p,.ar-performance-rec p,.ar-sar-check p){font-size:var(--ar-copy)!important;line-height:1.65!important}
+html body[data-ar-route] #view :is(.desk-pagehead p,.console-top p,.ops-case-header p,.ar-academy-header .ar-academy-lead,.inner-hero .lead){font-size:var(--ar-subtitle)!important;line-height:1.55!important;max-width:72ch}
+html body[data-ar-route] #view :is(.eyebrow,.micro-label,.console-kicker,.private-note,.note-text,.form-help,.table-foot,.ops-disclaimer,.ar-level,.ar-lesson-status,.tile-number,.ar-scope,.ops-status,.ops-priority,.tag,.ar-home-index,.ar-home-eyebrow,.ar-tour-overline){font-size:var(--ar-meta)!important;line-height:1.45!important}
+html body[data-ar-route] #view :is(label,.field-control,.notice,.insight,.qa-finding,.context-grid dd,.score-row,.ar-performance-module,.ar-study-chip,.queue-segments button,.ops-case-steps a){font-size:var(--ar-secondary)!important;line-height:1.55!important}
+html body[data-ar-route] #view :is(.field-control,input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:var(--ar-copy)!important;line-height:1.5!important}
+html body[data-ar-route] #view :is(.data-grid td,.data-grid td strong){font-size:15px!important;line-height:1.5!important;font-variant-numeric:tabular-nums}
+html body[data-ar-route] #view :is(.data-grid th,.data-grid td small,.ops-open-case,.transaction-id){font-size:var(--ar-meta)!important;line-height:1.5!important}
+html body[data-ar-route] #view :is(.well-head,.ops-table-head){padding:var(--ar-space-2) var(--ar-space-3)!important;gap:var(--ar-space-2);align-items:center}
+html body[data-ar-route] #view :is(.well-head,.ops-table-head) :is(h2,h3){margin:0!important}
+html body[data-ar-route] #view :is(.well-head>span,.ops-table-head>span,.ar-lesson-row small,.tile-bottom,.ar-study-feature-action,.ar-customer-identity p){font-size:var(--ar-secondary)!important;line-height:1.45!important}
+html body[data-ar-route] #view :is(.desk-summary,.metric-strip,.ledger-summary,.case-summary-bar) span{font-size:var(--ar-meta)!important;line-height:1.45!important}
+html body[data-ar-route] #view :is(.desk-summary,.metric-strip,.ledger-summary) strong{font-size:clamp(26px,2.6vw,36px)!important;line-height:1.15!important;letter-spacing:-.045em!important;font-weight:720!important}
+html body[data-ar-route] #view :is(.btn,.button,.button-outline,.connect-button,.ops-case-next,.queue-pagination button,.exercise-choices button,.quiz-choice){font-size:var(--ar-copy)!important;line-height:1.35!important;font-weight:650!important}
+html body[data-ar-route] #view .ar-product-shell .console-main{padding:clamp(24px,3vw,40px);min-width:0}
+html body[data-ar-route] #view .ops-rail-link{font-size:var(--ar-secondary)!important;line-height:1.4!important;letter-spacing:0!important}
+html body[data-ar-route] #view .ops-rail-support button{font-size:var(--ar-secondary)!important}
+html body[data-ar-route] #view .ar-lesson-row strong{font-size:var(--ar-subtitle)!important;line-height:1.35!important}
+html body[data-ar-route] .nav-shell .brand-word{font-size:18px!important;line-height:1.2!important;font-weight:750!important;letter-spacing:-.04em!important}
+html body[data-ar-route] .nav-shell .top-links a{font-size:var(--ar-copy)!important;line-height:1.4!important;font-weight:600!important}
+html body[data-ar-route] .nav-shell :is(.nav-cta,.ar-theme-toggle){font-size:var(--ar-secondary)!important;line-height:1.35!important}
+html body[data-ar-route] .footer :is(a,p){font-size:var(--ar-secondary)!important;line-height:1.65!important}
+html body[data-ar-route] .footer :is(small,.footer-bottom){font-size:var(--ar-meta)!important;line-height:1.6!important}
+html body[data-ar-route="home"] #view .ar-home #home-title{font-size:var(--ar-display)!important;line-height:1.07!important;font-weight:750!important;letter-spacing:-.055em!important}
+html body[data-ar-route="home"] #view .ar-home #home-title em{font-size:var(--ar-section-title)!important;line-height:1.24!important;font-weight:600!important;letter-spacing:-.025em!important}
+html body[data-ar-route="home"] #view .ar-home-hero .ar-home-lead{font-size:var(--ar-subtitle)!important;line-height:1.65!important}
+html body[data-ar-route="home"] #view .ar-home :is(.ar-home-sectionhead h2,.ar-home-about h2){font-size:var(--ar-section-title)!important;line-height:1.22!important}
+html body[data-ar-route="home"] #view .ar-home :is(.ar-home-card h3,.ar-home-contact h2){font-size:var(--ar-panel-title)!important;line-height:1.3!important}
+html body[data-ar-route="home"] #view .ar-home :is(.ar-home-link,.ar-home-textlink){font-size:var(--ar-secondary)!important;line-height:1.5!important}
+html body[data-ar-route="home"] #view .ar-home-about{display:flex;flex-direction:column;align-items:stretch;gap:var(--ar-space-3)}
+html body[data-ar-route="home"] #view .ar-home-about-note{padding:var(--ar-space-3) 0 0;border-left:0;border-top:1px solid var(--ar-line)}
+html body[data-ar-route] #analyst-drawer :is(.analyst-message .content,.analyst-welcome p,#analyst-input){font-size:var(--ar-copy)!important;line-height:1.6!important}
+html body[data-ar-route] #analyst-drawer :is(.ag-quick button,.ag-context label,#analyst-clear){font-size:var(--ar-secondary)!important;line-height:1.45!important}
+html body[data-ar-route] #analyst-drawer .ag-disclosure{font-size:var(--ar-meta)!important;line-height:1.5!important}
+@media(max-width:740px){
+:root{--ar-display:clamp(40px,9vw,60px);--ar-page-title:clamp(32px,6vw,40px);--ar-section-title:26px;--ar-panel-title:20px;--ar-subtitle:17px}
+html body[data-ar-route] #view .ar-product-shell .console-main{padding:16px;min-width:0}
+html body[data-ar-route] #view :is(.well-head,.ops-table-head){padding:16px!important;gap:8px;flex-wrap:wrap}
+html body[data-ar-route] #view .ar-study-feature-row{grid-template-columns:minmax(0,1fr)}
+html body[data-ar-route] #view .ar-study-feature{min-height:0}
+html body[data-ar-route] #view :is(.data-grid td,.data-grid td strong){font-size:14px!important}
+html body[data-ar-route] #view :is(.desk-summary,.metric-strip,.ledger-summary) strong{font-size:26px!important}
+}
+
 </style>
 </head>
 <body>
