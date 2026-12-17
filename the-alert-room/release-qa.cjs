@@ -38,23 +38,77 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     assert.ok(meta.overflow<=4,route+' overflow '+meta.overflow);
     report.routes.push({route,ms:Date.now()-t,...meta});
     await collect();
-    if(scan){if(!await page.evaluate(()=>typeof window.axe==='object'))await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'));const result=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));report.accessibility.push({route,violations:result.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:result.incomplete.map(v=>({id:v.id,nodes:v.nodes.length})),passes:result.passes.length});}
+    if(scan){if(!await page.evaluate(()=>typeof window.axe==='object'))await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'));const result=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));report.accessibility.push({route,theme:await page.locator('html').getAttribute('data-theme'),violations:result.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:result.incomplete.map(v=>({id:v.id,nodes:v.nodes.length})),passes:result.passes.length});}
   }
   await check('desktop route census and accessibility scan',async()=>{for(const route of routeList){try{await visit(route,name==='chromium'&&auditRoutes.has(route));}catch(e){report.errors.push(route+': '+String(e));}}assert.equal(report.routes.length,routeList.length,'Route census incomplete');});
   await check('internal link targets and local assets',async()=>{
     const expected=new Set(routeList);for(const h of hashes){if(h==='main'||h==='coach'||h==='analyst'||h.startsWith('analyst/')||h==='home/contact-details')continue;assert.ok(expected.has(h)||h.startsWith('coach/')||h.startsWith('case/')&&data.cases.some(c=>h.split('/')[1]===c.id)&&['overview','ledger','flow','timeline','workpaper','notes','audit'].includes(h.split('/')[2]),'Unknown internal link #'+h);}
     for(const url of assets){const r=await context.request.get(url,{timeout:12000});report.links.push({url,status:r.status()});assert.ok(r.ok(),url);}
   });
+  await check('studio reference palettes and functioning Academy search',async()=>{
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'studio');
+    for(const [route,expected] of [['home','rgb(8, 10, 26)'],['learn','rgb(6, 25, 67)'],['course/foundations','rgb(6, 25, 67)'],['lesson/foundations-0','rgb(6, 25, 67)'],['quiz','rgb(6, 25, 67)'],['sar-lab','rgb(6, 25, 67)'],['workspace','rgb(255, 255, 255)'],['case/AR-3002/ledger','rgb(255, 255, 255)'],['qa','rgb(255, 255, 255)'],['progress','rgb(255, 255, 255)']]){
+      await visit(route,false);
+      assert.equal(await page.locator('#view').evaluate(el=>getComputedStyle(el).backgroundColor),expected,route);
+      assert.equal(await page.locator('.nav-shell').evaluate(el=>getComputedStyle(el).backgroundColor),expected,route);
+      if(['home','learn','workspace','qa','progress'].includes(route))await page.screenshot({path:path.join(OUT,name+'-studio-'+route+'.jpg'),type:'jpeg',quality:87});
+    }
+    await visit('learn',false);assert.equal(await page.locator('.ar-study-feature').count(),4);
+    assert.equal(await page.locator('.learning-tile:visible').count(),6);
+    await page.locator('[data-study-filter="kyc"]').click();
+    assert.equal(await page.locator('.learning-tile:visible').count(),1);
+    assert.equal(await page.locator('.learning-tile:visible').getAttribute('data-study-track'),'kyc');
+    await page.locator('[data-study-filter="all"]').click();
+    await page.locator('#ar-study-search').fill('transaction monitoring');
+    assert.ok(await page.locator('.learning-tile:visible').count()>=1);
+    await page.locator('#ar-study-search').fill('no matching test track zzz');
+    assert.equal(await page.locator('.learning-tile:visible').count(),0);
+    await page.locator('#ar-study-search').fill('');
+    assert.equal(await page.locator('.learning-tile:visible').count(),6);
+  });
   await check('consistent palette, navigation dimensions and heading scale across product routes',async()=>{
+    await page.locator('#ar-theme-toggle').selectOption('light');
     const samples=[];
     for(const route of ['home','learn','workspace','case/AR-3002/ledger','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
       await visit(route,false);
       const x=await page.evaluate(()=>{const n=document.querySelector('.nav-shell'),h=document.querySelector('#view h1');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(n).backgroundColor,height:Math.round(n.getBoundingClientRect().height),font:getComputedStyle(h).fontSize,text:getComputedStyle(h).color,link:getComputedStyle(document.querySelector('.top-links a')).fontSize};});
       samples.push({route,...x});assert.equal(x.canvas,'rgb(255, 255, 255)',route);assert.equal(x.nav,'rgb(255, 255, 255)',route);assert.equal(x.height,80,route);assert.equal(x.text,'rgb(16, 29, 52)',route);
-      assert.equal(x.font,samples[0].font,route+' heading scale');assert.equal(x.link,samples[0].link,route+' nav font');assert.ok(parseFloat(x.font)>=36,route+' readable heading');assert.ok(parseFloat(x.link)>=16,route+' readable navigation');
+      if(route==='home')assert.ok(parseFloat(x.font)>=60,'Editorial hero');else if(samples.length>2)assert.equal(x.font,samples[1].font,route+' inner heading scale');assert.equal(x.link,samples[0].link,route+' nav font');assert.ok(parseFloat(x.font)>=36,route+' readable heading');assert.ok(parseFloat(x.link)>=16,route+' readable navigation');
       if(['home','learn','workspace','case/AR-3002/ledger','qa','progress'].includes(route))await page.screenshot({path:path.join(OUT,name+'-theme-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
     }
     report.theme=samples;
+  });
+  await check('site-wide dark theme, route continuity, tour controls and fresh-session default',async()=>{
+    await visit('home',false);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await page.locator('#ar-tour-motion').innerText(),'Play tour');
+    await page.locator('[data-tour-step="1"]').click();
+    assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Academy');
+    await page.locator('[data-tour-step="1"]').press('End');
+    assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Performance');
+    await page.locator('#ar-theme-toggle').selectOption('dark');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Performance');
+    for(const route of ['home','learn','workspace','case/AR-3002/ledger','case/AR-3002/flow','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
+      await visit(route,name==='chromium');
+      const x=await page.evaluate(()=>({canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,h:getComputedStyle(document.querySelector('#view h1')).color,theme:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth}));
+      assert.equal(x.theme,'dark',route);assert.equal(x.canvas,'rgb(8, 10, 26)',route);assert.equal(x.nav,x.canvas,route);assert.equal(x.h,'rgb(249, 250, 255)',route);assert.ok(x.overflow<=4,route);
+      if(['home','workspace','case/AR-3002/ledger'].includes(route))await page.screenshot({path:path.join(OUT,name+'-dark-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
+    }
+    await visit('case/AR-3002/ledger',false);await page.locator('[data-evidence]').nth(15).check();
+    await page.locator('#ar-theme-toggle').selectOption('light');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await page.locator('[data-evidence-count]').innerText(),'1','Theme switch must preserve investigation state');
+    assert.equal(await page.locator('[data-evidence]').nth(15).isChecked(),true);
+    await page.locator('[data-evidence]').nth(15).uncheck();
+    await page.setViewportSize({width:390,height:844});await visit('home',false);
+    await page.locator('#ar-theme-toggle').selectOption('dark');await page.locator('.nav-toggle').click();
+    assert.ok(await page.locator('.top-links').isVisible());assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    await page.locator('.nav-toggle').click();
+    await page.screenshot({path:path.join(OUT,name+'-dark-mobile.jpg'),type:'jpeg',quality:85});
+    await page.locator('#ar-theme-toggle').selectOption('light');
+    await page.setViewportSize({width:1440,height:900});
+    const fresh=await context.newPage();try{await fresh.goto(BASE+'#home');await fresh.waitForSelector('.ar-home');assert.equal(await fresh.locator('html').getAttribute('data-theme'),'studio');}finally{await fresh.close();}
   });
   await check('keyboard skip and native case links',async()=>{
     await visit('workspace',false);const before=page.url();
