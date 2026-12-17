@@ -24,11 +24,14 @@ async function fillEventEvidence(page,ids,decision){
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.waitForSelector('.ar-home');
   assert.equal(await page.locator('#view h1').count(),1);
-  assert.match(await page.locator('#home-title').innerText(),/Follow the evidence/);
+  assert.match(await page.locator('#home-title').innerText(),/THINK LIKE AN INVESTIGATOR/);
   assert.equal(await page.locator('.ar-home-grid[aria-label="Training resources"] a').count(),6);
   assert.equal(await page.locator('.ar-home-cases a').count(),3);
   assert.equal(await page.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0,'No film or decorative network on homepage');
   assert.equal(await page.locator('script[src*="home-film.js"]').count(),0);
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'studio');
+  await page.screenshot({path:path.join(OUT,'00-studio-home.jpg'),type:'jpeg',quality:90,animations:'disabled'});
+  await page.locator('#ar-theme-toggle').selectOption('light');
   const homeStyle=await page.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect(),a=document.querySelector('.ar-home-actions').getBoundingClientRect(),nav=document.querySelector('.nav-shell'),card=document.querySelector('.ar-home-card');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(nav).backgroundColor,card:getComputedStyle(card).backgroundColor,heading:r.left+r.width/2,actions:a.left+a.width/2,center:innerWidth/2,align:getComputedStyle(document.querySelector('#home-title')).textAlign,overflow:document.documentElement.scrollWidth-innerWidth,cta:document.querySelector('.ar-home-primary').getBoundingClientRect().bottom,vh:innerHeight};});
   assert.equal(homeStyle.canvas,'rgb(255, 255, 255)');
   assert.equal(homeStyle.nav,'rgb(255, 255, 255)');
@@ -50,11 +53,11 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await page.locator('#ar-tour-motion').innerText(),'Play tour');
   await page.locator('[data-tour-step="2"]').press('Home');
   assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Investigation desk');
-  await page.locator('#ar-theme-toggle').click();
+  await page.locator('#ar-theme-toggle').selectOption('dark');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.evaluate(()=>scrollTo(0,0));
   await page.screenshot({path:path.join(OUT,'00-opening-dark-desktop.jpg'),type:'jpeg',quality:90,animations:'disabled'});
-  await page.locator('#ar-theme-toggle').click();
+  await page.locator('#ar-theme-toggle').selectOption('light');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   await page.evaluate(()=>scrollTo(0,0));
   await page.screenshot({path:path.join(OUT,'00-opening-desktop.jpg'),type:'jpeg',quality:90,fullPage:false});
@@ -319,6 +322,8 @@ async function fillEventEvidence(page,ids,decision){
   mobile.on('pageerror',e=>errors.push('MOBILE: '+e.message));
   await mobile.goto(BASE+'#home',{waitUntil:'networkidle'});
   await mobile.waitForSelector('#home-title',{timeout:12000});
+  await mobile.screenshot({path:path.join(OUT,'00-studio-mobile.jpg'),type:'jpeg',quality:85,animations:'disabled'});
+  await mobile.locator('#ar-theme-toggle').selectOption('light');
   assert.ok(await mobile.locator('.ar-home-primary').isVisible(),'Mobile CTA available without waiting');
   assert.equal(await mobile.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0);
   assert.ok(await mobile.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<3&&document.documentElement.scrollWidth<=innerWidth+2;}));
