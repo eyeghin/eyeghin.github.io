@@ -432,3 +432,14 @@ html body[data-ar-route] .toast{background:var(--ar-action)!important;color:var(
 @media(max-width:1150px){html body[data-ar-route] .nav-shell .nav-cta{display:none!important}}
 @media(max-width:1000px){html body[data-ar-route] .nav-shell .ar-theme-toggle{margin-left:auto}html body[data-ar-route] .nav-shell .nav-toggle{margin-left:0!important}}
 @media(max-width:390px){html body[data-ar-route] .ar-theme-toggle{width:44px;padding:8px;min-height:44px}html body[data-ar-route] .ar-theme-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html body[data-ar-route] .nav-inner{gap:8px!important;padding-inline:14px!important}}
+
+/* SVG charts use theme tokens while PDF and CSV exports retain their own print styling. */
+html[data-theme=dark] #view .ar-performance-chart text{fill:var(--ar-muted)!important}
+html[data-theme=dark] #view .ar-performance-chart path[stroke="#d9dfdd"]{stroke:var(--ar-line)!important}
+html[data-theme=dark] #view .ar-performance-chart [stroke="#075d43"]{stroke:var(--ar-success)!important}
+html[data-theme=dark] #view .ar-performance-chart [fill="#075d43"]{fill:var(--ar-success)!important}
+html[data-theme=dark] #view .network-stage{background:var(--ar-paper)!important;border-color:var(--ar-line)!important}
+html[data-theme=dark] #view .network-stage svg text{fill:var(--ar-ink)!important}
+html[data-theme=dark] #view .network-stage svg circle{fill:var(--ar-soft)!important;stroke:var(--ar-violet)!important}
+html[data-theme=dark] #view .network-stage svg rect{fill:var(--ar-soft)!important;stroke:var(--ar-line)!important}
+html[data-theme=dark] #view .network-stage svg .network-edge path{stroke:var(--ar-violet)!important}
