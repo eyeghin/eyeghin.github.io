@@ -78,10 +78,12 @@ async function fillEventEvidence(page,ids,decision){
   await page.locator('a[href="#home/about"]').first().click();await page.waitForURL(/#home\/about$/);await page.waitForSelector('#about-title');
   assert.match(await page.locator('#about-title').innerText(),/Financial crime training, made practical/);
   assert.equal(await page.locator('#about svg, #about video').count(),0);
+  await page.waitForFunction(()=>{const r=document.querySelector('#about-title').getBoundingClientRect();return window.scrollY>100&&r.top>=0&&r.top<innerHeight*.65;});
   await page.screenshot({path:path.join(OUT,'20-why-desktop.jpg'),type:'jpeg',quality:86});
   const whyMobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
   await whyMobile.goto(BASE+'#home/about',{waitUntil:'networkidle'});await whyMobile.waitForSelector('#about-title');
   assert.ok(await whyMobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await whyMobile.waitForFunction(()=>{const r=document.querySelector('#about-title').getBoundingClientRect();return window.scrollY>100&&r.top>=0&&r.top<innerHeight*.65;});
   await whyMobile.screenshot({path:path.join(OUT,'21-why-mobile.jpg'),type:'jpeg',quality:85});
   await whyMobile.close();
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
