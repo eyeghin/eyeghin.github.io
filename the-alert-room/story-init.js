@@ -26,6 +26,7 @@
   const control=document.createElement('button');control.type='button';control.className='ar-hero-motion';hero.append(control);
   function pause(paused){
    hero.dataset.motion=paused?'paused':'playing';
+   const orb=page.querySelector('.ar-orb');if(orb)orb.style.animationPlayState=paused?'paused':'running';
    control.textContent=paused?'Play animation':'Pause animation';
    control.setAttribute('aria-pressed',String(paused));
   }
