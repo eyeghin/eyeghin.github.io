@@ -85,24 +85,27 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     }
     report.theme=samples;
   });
-  await check('site-wide dark theme, route continuity, tour controls and fresh-session default',async()=>{
+  await check('site-wide dark theme, editorial homepage, route continuity and fresh-session default',async()=>{
     await visit('home',false);
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-    assert.equal(await page.locator('#ar-tour-motion').innerText(),'Play tour');
-    await page.locator('[data-tour-step="1"]').click();
-    assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Academy');
-    await page.locator('[data-tour-step="1"]').press('End');
-    assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Performance');
+    assert.ok(await page.locator('.ar-editorial-art svg').isVisible());
+    assert.equal(await page.locator('.ar-editorial-chapter').count(),2);
+    assert.equal(await page.locator('.ar-product-tour,.ar-home-grid').count(),0);
+    assert.equal(await page.locator('#site-back').isVisible(),false);
     await page.locator('#ar-theme-toggle').selectOption('dark');
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-    assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Performance');
+    assert.ok(await page.locator('.ar-editorial-art svg').isVisible());
     for(const route of ['home','learn','workspace','case/AR-3002/ledger','case/AR-3002/flow','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
       await visit(route,name==='chromium');
       const x=await page.evaluate(()=>({canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,h:getComputedStyle(document.querySelector('#view h1')).color,theme:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth}));
       assert.equal(x.theme,'dark',route);assert.equal(x.canvas,'rgb(8, 10, 26)',route);assert.equal(x.nav,x.canvas,route);assert.equal(x.h,'rgb(249, 250, 255)',route);assert.ok(x.overflow<=4,route);
       if(['home','workspace','case/AR-3002/ledger'].includes(route))await page.screenshot({path:path.join(OUT,name+'-dark-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
     }
-    await visit('case/AR-3002/ledger',false);await page.locator('[data-evidence]').nth(15).check();
+    await visit('case/AR-3002/ledger',false);
+    assert.ok(await page.locator('#site-back').isVisible());
+    assert.equal(await page.locator('#site-back').getAttribute('href'),'#workspace');
+    assert.ok(await page.locator('.ar-home-nav-icon').isVisible());
+    await page.locator('[data-evidence]').nth(15).check();
     await page.locator('#ar-theme-toggle').selectOption('light');
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     assert.equal(await page.locator('[data-evidence-count]').innerText(),'1','Theme switch must preserve investigation state');
