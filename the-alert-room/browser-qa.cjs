@@ -25,8 +25,11 @@ async function fillEventEvidence(page,ids,decision){
   await page.waitForSelector('.ar-home');
   assert.equal(await page.locator('#view h1').count(),1);
   assert.match(await page.locator('#home-title').innerText(),/The Alert Room.*AML & financial crime training/is);
-  assert.equal(await page.locator('.ar-home-grid[aria-label="Training resources"] a').count(),6);
-  assert.equal(await page.locator('.ar-home-cases a').count(),3);
+  assert.equal(await page.locator('.ar-editorial-art svg').count(),1);
+  assert.equal(await page.locator('.ar-editorial-chapter').count(),2);
+  assert.equal(await page.locator('.ar-product-tour,.ar-home-grid,.ar-home-cases').count(),0,'Editorial home must not duplicate product pages');
+  assert.ok(await page.locator('.ar-editorial-principle').isVisible());
+  assert.ok(await page.locator('.ar-home-nav-icon').isVisible());
   assert.equal(await page.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0,'No film or decorative network on homepage');
   assert.equal(await page.locator('script[src*="home-film.js"]').count(),0);
   assert.equal(await page.locator('html').getAttribute('data-theme'),'studio');
@@ -35,8 +38,8 @@ async function fillEventEvidence(page,ids,decision){
   await page.locator('.ar-hero-motion').click();
   await page.screenshot({path:path.join(OUT,'00-studio-home.jpg'),type:'jpeg',quality:90,animations:'disabled'});
   await page.locator('#ar-theme-toggle').selectOption('light');
-  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ar-home-card')).backgroundColor==='rgb(255, 255, 255)');
-  const homeStyle=await page.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect(),a=document.querySelector('.ar-home-actions').getBoundingClientRect(),nav=document.querySelector('.nav-shell'),card=document.querySelector('.ar-home-card');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(nav).backgroundColor,card:getComputedStyle(card).backgroundColor,heading:r.left+r.width/2,actions:a.left+a.width/2,center:innerWidth/2,align:getComputedStyle(document.querySelector('#home-title')).textAlign,overflow:document.documentElement.scrollWidth-innerWidth,cta:document.querySelector('.ar-home-primary').getBoundingClientRect().bottom,vh:innerHeight};});
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ar-editorial-principle')).backgroundColor==='rgb(255, 255, 255)');
+  const homeStyle=await page.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect(),a=document.querySelector('.ar-home-actions').getBoundingClientRect(),nav=document.querySelector('.nav-shell'),card=document.querySelector('.ar-editorial-principle');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(nav).backgroundColor,card:getComputedStyle(card).backgroundColor,heading:r.left+r.width/2,actions:a.left+a.width/2,center:innerWidth/2,align:getComputedStyle(document.querySelector('#home-title')).textAlign,overflow:document.documentElement.scrollWidth-innerWidth,cta:document.querySelector('.ar-home-primary').getBoundingClientRect().bottom,vh:innerHeight};});
   assert.equal(homeStyle.canvas,'rgb(255, 255, 255)');
   assert.equal(homeStyle.nav,'rgb(255, 255, 255)');
   assert.equal(homeStyle.card,'rgb(255, 255, 255)');
@@ -46,17 +49,12 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await page.locator('#home-title em').evaluate(el=>getComputedStyle(el).color),'rgb(81, 70, 165)');
   assert.ok(Math.abs(homeStyle.heading-homeStyle.center)<3&&Math.abs(homeStyle.actions-homeStyle.center)<3);
   assert.ok(homeStyle.overflow<=2&&homeStyle.cta<=homeStyle.vh);
-  const singleColumn=await page.evaluate(()=>{const stacked=selector=>{const rows=[...document.querySelectorAll(selector)].map(e=>e.getBoundingClientRect());return rows.length>1&&rows.every((r,i)=>i===0||(Math.abs(r.left-rows[0].left)<2&&Math.abs(r.width-rows[0].width)<2&&r.top>=rows[i-1].bottom-1));};return {modules:stacked('.ar-home-grid[aria-label="Training resources"] a'),cases:stacked('.ar-home-cases a'),about:stacked('.ar-home-about>div'),actions:stacked('.ar-home-actions>a'),metrics:document.querySelector('.ar-home-metrics').children.length};});
-  assert.ok(singleColumn.modules&&singleColumn.cases&&singleColumn.about,'Keep resource and case sections in single columns');
-  assert.equal(singleColumn.metrics,1,'Retain the compact site summary');
-
-  await page.locator('[data-tour-step="1"]').click();
-  assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Academy');
-  await page.locator('[data-tour-step="1"]').press('ArrowRight');
-  assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Quality assurance');
-  assert.equal(await page.locator('#ar-tour-motion').innerText(),'Play tour');
-  await page.locator('[data-tour-step="2"]').press('Home');
-  assert.equal(await page.locator('#ar-tour-panel h2').innerText(),'Investigation desk');
+  assert.equal(await page.locator('.ar-home-hero .ar-hero-motion').count(),1);
+  assert.ok(await page.locator('.ar-editorial-art').evaluate(el=>el.getBoundingClientRect().width>300),'Illustration must be prominent');
+  assert.equal(await page.locator('#site-back').isVisible(),false,'Back is not needed on home');
+  await page.locator('.ar-hero-motion').click();
+  assert.equal(await page.locator('.ar-home-hero').getAttribute('data-motion'),'paused');
+  await page.locator('.ar-hero-motion').click();
   await page.locator('#ar-theme-toggle').selectOption('dark');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.evaluate(()=>scrollTo(0,0));
@@ -66,6 +64,9 @@ async function fillEventEvidence(page,ids,decision){
   await page.evaluate(()=>scrollTo(0,0));
   await page.screenshot({path:path.join(OUT,'00-opening-desktop.jpg'),type:'jpeg',quality:90,fullPage:false});
   await page.locator('.ar-home-primary').click();await page.waitForURL(/#workspace$/);await page.waitForSelector('#queue-body');
+  assert.ok(await page.locator('#site-back').isVisible(),'Workspace must have a visible return control');
+  assert.equal(await page.locator('#site-back').getAttribute('href'),'#home');
+  assert.ok(await page.locator('.ar-home-nav-icon').isVisible());
   assert.equal(await page.locator('#view .console-main').evaluate(el=>getComputedStyle(el).backgroundColor),homeStyle.canvas,'Home and investigation use the same canvas');
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.locator('a[href="#home/about"]').first().click();await page.waitForURL(/#home\/about$/);await page.waitForSelector('#about-title');
@@ -423,8 +424,8 @@ async function fillEventEvidence(page,ids,decision){
   assert.ok(await reduced.locator('.ar-home-primary').isVisible());
   assert.equal(await reduced.evaluate(()=>performance.getEntriesByType('resource').filter(r=>/opening-film|opening-poster|home-film\.js/.test(r.name)).length),0);
   await reduced.screenshot({path:path.join(OUT,'15-home-reduced-motion-mobile.jpg'),type:'jpeg',quality:85,fullPage:false});
-  assert.equal(await reduced.locator('#ar-tour-motion').innerText(),'Play tour');
-  assert.equal(await reduced.locator('.ar-tour-progress.running').count(),0);
+  assert.equal(await reduced.locator('.ar-home-hero').getAttribute('data-motion'),'paused');
+  assert.equal(await reduced.locator('.ar-art-trace').evaluate(el=>getComputedStyle(el).animationName),'none');
   await reduced.close();
   // Mocked transport checks prove client behavior; no live-provider inference claim.
   const hosted=await browser.newPage({viewport:{width:390,height:844}});
