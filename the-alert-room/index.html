@@ -33,7 +33,7 @@
 <script defer src="./academy-curriculum.js?v=20261213-7"></script>
 <script defer src="./sar-lab.js?v=20261213-7"></script>
 
-<script defer src="./story-init.js?v=20261216-cinematic"></script>
+<script defer src="./story-init.js?v=20261217-editorial"></script>
 <script defer src="./qa-engine.js?v=20261213-qa-v3"></script>
 <script defer src="./performance.js?v=20261214-session"></script>
 <script defer src="./frame.js?v=20261216-profiles"></script>
@@ -158,13 +158,55 @@ html body[data-ar-route] #view :is(.desk-summary,.metric-strip,.ledger-summary) 
 }
 
 </style>
+<style id="ar-editorial-system">
+/* Editorial homepage: a distinct introduction, no operational dashboard. */
+html body[data-ar-route] .nav-shell #site-back:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;flex:none;padding:8px 12px;background:var(--ar-paper);border:1px solid var(--ar-line);border-radius:9px;color:var(--ar-ink)!important;font:600 14px/1.3 var(--ar-font)!important;text-decoration:none}
+html body[data-ar-route] .nav-shell #site-back[hidden]{display:none!important}
+#site-back>span:first-child{font-size:22px;line-height:1}
+html body[data-ar-route] .nav-shell #site-back:hover{border-color:var(--ar-violet);background:var(--ar-soft)}
+html body[data-ar-route] .nav-shell .brand{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;flex:none}
+.ar-home-nav-icon{display:grid;place-items:center;width:27px;height:27px;color:var(--ar-violet)}
+.ar-home-nav-icon svg{width:23px;height:23px}
+html body[data-ar-route]:not([data-ar-route="home"]) .nav-shell .nav-cta{display:none!important}
+html body[data-ar-route] .nav-inner{gap:16px!important}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-hero{min-height:0;padding:70px 24px 62px;margin:0;border-bottom:1px solid var(--ar-line)}
+html body[data-ar-route="home"] #view .ar-editorial-opening{position:relative;z-index:1;max-width:880px;width:100%;margin:0 auto;text-align:center}
+html body[data-ar-route="home"] #view .ar-editorial-home #home-title{font-size:clamp(52px,6.9vw,98px)!important;letter-spacing:-.075em!important;margin:20px auto 20px!important}
+html body[data-ar-route="home"] #view .ar-editorial-home #home-title em{font-size:clamp(24px,3.1vw,42px)!important;letter-spacing:-.04em!important;margin-top:10px}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-lead{max-width:680px;font-size:20px!important;margin:0 auto 27px}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-actions{margin:0 auto;justify-content:center;gap:10px}
+.ar-editorial-art{position:relative;z-index:1;width:min(100%,1120px);margin:12px auto 0;padding:0}
+.ar-editorial-art svg{display:block;width:100%;height:auto;max-height:340px;margin:0 auto;filter:drop-shadow(0 20px 45px #080A1A55)}
+.ar-editorial-art figcaption{display:flex;justify-content:space-between;gap:12px;width:min(100%,740px);margin:0 auto;padding:12px 0 0;border-top:1px solid var(--ar-line);font-size:13px;line-height:1.5;color:var(--ar-muted);letter-spacing:.025em}
+.ar-art-trace{animation:ar-art-breathe 5s ease-in-out infinite alternate}
+@keyframes ar-art-breathe{from{opacity:.55}to{opacity:1}}
+.ar-home-hero[data-motion="paused"] .ar-art-trace{animation-play-state:paused!important}
+html[data-theme="light"] .ar-editorial-art svg{filter:drop-shadow(0 16px 24px #101D3426)}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-fine{margin-top:20px;font-size:13px!important}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-editorial-chapter{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.4fr);gap:clamp(30px,7vw,100px);width:min(1040px,calc(100% - 64px));margin:0 auto;padding:clamp(54px,8vw,108px) 0!important;border:0!important;border-bottom:1px solid var(--ar-line)!important;border-radius:0!important;background:transparent!important;align-items:start}
+.ar-editorial-chapter-label>span{font:650 38px/1 var(--ar-font);letter-spacing:-.055em;color:var(--ar-violet)}
+html body[data-ar-route="home"] #view .ar-editorial-chapter-label .ar-home-eyebrow{margin-top:14px;font-size:13px!important;letter-spacing:.12em}
+html body[data-ar-route="home"] #view .ar-editorial-copy h2{font-size:clamp(34px,4.2vw,59px)!important;line-height:1.08!important;margin:0 0 24px!important;letter-spacing:-.055em!important}
+html body[data-ar-route="home"] #view .ar-editorial-copy p{margin:0 0 20px!important;font-size:18px!important;line-height:1.7!important;max-width:67ch}
+html body[data-ar-route="home"] #view .ar-editorial-copy .ar-editorial-lead{font-size:clamp(21px,2.1vw,28px)!important;color:var(--ar-ink)!important;font-weight:550;line-height:1.5!important}
+html body[data-ar-route="home"] #view .ar-editorial-copy .ar-home-textlink{display:inline-flex;min-height:44px;align-items:center;font-size:16px!important}
+html body[data-ar-route="home"] #view .ar-editorial-principle{width:min(1040px,calc(100% - 64px));margin:64px auto;padding:clamp(32px,6vw,78px);background:var(--ar-paper);border:1px solid var(--ar-line);border-radius:24px;text-align:center}
+html body[data-ar-route="home"] #view .ar-editorial-principle h2{font-size:clamp(30px,4vw,51px)!important;line-height:1.15!important;margin:18px auto 20px!important}
+html body[data-ar-route="home"] #view .ar-editorial-principle p:not(.ar-home-eyebrow){max-width:680px;margin:0 auto 20px;font-size:17px!important;line-height:1.65!important}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-contact{width:min(1040px,calc(100% - 64px));margin:0 auto;padding:28px 0 36px;display:flex;flex-direction:row;justify-content:space-between;align-items:center}
+@media(max-width:1150px){html body[data-ar-route] .nav-inner{gap:10px!important}html body[data-ar-route] #site-back-label{display:none}}
+@media(max-width:700px){html body[data-ar-route] .nav-shell .brand{gap:5px}html body[data-ar-route] .nav-shell .brand-word{font-size:14px!important}.ar-home-nav-icon{width:21px;height:21px}.ar-home-nav-icon svg{width:19px;height:19px}html body[data-ar-route] .nav-inner{gap:8px!important}html body[data-ar-route] .nav-shell #site-back:not([hidden]){padding:6px;min-width:40px;min-height:44px}html body[data-ar-route] .nav-shell .ar-theme-toggle{min-width:70px;padding:6px;font-size:13px!important}html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-hero{padding:53px 18px 67px}html body[data-ar-route="home"] #view .ar-editorial-home #home-title{font-size:clamp(42px,10vw,60px)!important}html body[data-ar-route="home"] #view .ar-editorial-home #home-title em{font-size:clamp(22px,5.5vw,30px)!important}html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-lead{font-size:17px!important}.ar-editorial-art{margin-top:24px}.ar-editorial-art figcaption{font-size:11px;flex-wrap:wrap}html body[data-ar-route="home"] #view .ar-editorial-home .ar-editorial-chapter{width:calc(100% - 36px);grid-template-columns:1fr;gap:16px;padding:48px 0!important}.ar-editorial-chapter-label{display:flex;align-items:center;gap:12px}.ar-editorial-chapter-label>span{font-size:25px}html body[data-ar-route="home"] #view .ar-editorial-chapter-label .ar-home-eyebrow{margin:0}html body[data-ar-route="home"] #view .ar-editorial-copy h2{font-size:34px!important}html body[data-ar-route="home"] #view .ar-editorial-copy p{font-size:16px!important}html body[data-ar-route="home"] #view .ar-editorial-copy .ar-editorial-lead{font-size:20px!important}html body[data-ar-route="home"] #view .ar-editorial-principle{width:calc(100% - 36px);margin:32px auto;padding:30px 20px}html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-contact{width:calc(100% - 36px);align-items:flex-start;flex-direction:column}}
+@media(max-width:360px){html body[data-ar-route] .nav-shell .brand-word{font-size:12px!important}html body[data-ar-route] .nav-shell .brand{gap:3px}html body[data-ar-route] .nav-inner{gap:5px!important;padding-inline:9px!important}}
+@media(prefers-reduced-motion:reduce){.ar-art-trace{animation:none!important}}
+
+</style>
 </head>
 <body>
 <a href="#main" class="skip">Skip to main content</a>
 <header class="nav-shell">
  <div class="nav-inner">
   <a id="site-back" href="#home" class="site-back" aria-label="Back" hidden><span aria-hidden="true">←</span><span id="site-back-label">Back</span></a>
-  <a href="#home" class="brand" aria-label="The Alert Room home"><span class="brand-word">THE ALERT ROOM<span class="brand-dot">.</span></span></a>
+  <a href="#home" class="brand" aria-label="The Alert Room home"><span class="ar-home-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span class="brand-word">THE ALERT ROOM<span class="brand-dot">.</span></span></a>
   <nav class="top-links" id="site-navigation" aria-label="Main navigation">
    <a href="#home">Home</a><a href="#learn">Learn</a><a href="#workspace">Investigate</a><a href="#qa">Quality review</a><a href="#analyst">Analyst</a>
   </nav>
@@ -174,59 +216,67 @@ html body[data-ar-route] #view :is(.desk-summary,.metric-strip,.ledger-summary) 
  </div>
 </header>
 <main id="main" class="page"><div id="view">
-<div class="ar-home">
+<div class="ar-home ar-editorial-home">
  <section class="ar-home-hero" aria-labelledby="home-title">
   <div class="ar-liquid-stage" aria-hidden="true"><div class="ar-satin-scene"></div></div>
-  <p class="ar-home-kicker"><span aria-hidden="true"></span> INDEPENDENT LEARNING ENVIRONMENT</p>
-  <h1 id="home-title">The Alert Room.<br><em>AML &amp; financial crime training.</em></h1>
-  <p class="ar-home-lead">An independent, free training platform for anti-money laundering and financial-crime investigations. Explore fictional customer profiles, examine transaction evidence, develop your case narrative and learn through transparent quality review.</p>
-  <div class="ar-home-actions"><a class="ar-home-primary" href="#workspace">Start investigating <span aria-hidden="true">→</span></a><a class="ar-home-secondary" href="#learn">Explore Academy <span aria-hidden="true">→</span></a></div>
-  <p class="ar-home-fine">Free access · No account required · All data fictional</p><div class="ar-hero-facts" aria-label="Platform content"><div><strong>40</strong><span>Training cases</span></div><div><strong>960</strong><span>Ledger records</span></div><div><strong>36</strong><span>Academy lessons</span></div><div><strong>8</strong><span>Case typologies</span></div></div>
- </section>
- <section class="ar-product-tour" aria-label="Interactive illustrative product tour">
- <div class="ar-tour-top"><strong>The Alert Room / Workspace</strong><span>Interactive product preview</span></div>
- <div class="ar-tour-layout">
-  <div class="ar-tour-rail" role="tablist" aria-label="Preview workflow">
-   <button type="button" class="ar-tour-tab" id="ar-tour-tab-0" role="tab" aria-selected="true" aria-controls="ar-tour-panel" data-tour-step="0"><span>01</span> Investigate</button>
-   <button type="button" class="ar-tour-tab" id="ar-tour-tab-1" role="tab" aria-selected="false" aria-controls="ar-tour-panel" tabindex="-1" data-tour-step="1"><span>02</span> Learn</button>
-   <button type="button" class="ar-tour-tab" id="ar-tour-tab-2" role="tab" aria-selected="false" aria-controls="ar-tour-panel" tabindex="-1" data-tour-step="2"><span>03</span> Review</button>
-   <button type="button" class="ar-tour-tab" id="ar-tour-tab-3" role="tab" aria-selected="false" aria-controls="ar-tour-panel" tabindex="-1" data-tour-step="3"><span>04</span> Improve</button>
+  <div class="ar-editorial-opening">
+   <p class="ar-home-kicker"><span aria-hidden="true"></span> INDEPENDENT · OPEN · EDUCATIONAL</p>
+   <h1 id="home-title">The Alert Room.<em>AML &amp; financial crime training.</em></h1>
+   <p class="ar-home-lead">An independent, free training platform built to make the work behind financial crime investigations accessible to everyone.</p>
+   <div class="ar-home-actions"><a class="ar-home-primary" href="#workspace">Enter The Alert Room <span aria-hidden="true">↗</span></a><a class="ar-home-secondary" href="#home/about">Discover our story <span aria-hidden="true">↓</span></a></div>
   </div>
-  <div class="ar-tour-main"><div id="ar-tour-panel" class="ar-tour-panel" role="tabpanel" aria-labelledby="ar-tour-tab-0">
-   <p class="ar-tour-overline">FICTIONAL CASEWORK</p><h2>Investigation desk</h2><p>Review the signal. Establish the facts. Record a defensible decision.</p>
-   <div class="ar-tour-stats"><div><strong>40</strong><span>Fictional cases</span></div><div><strong>960</strong><span>Ledger records</span></div><div><strong>8</strong><span>Typology scenarios</span></div></div>
-   <div class="ar-tour-row"><div><strong>AR-3002 · A busy weekend</strong><small>Payment velocity</small></div><a href="#case/AR-3002">Open ↗</a></div>
-   <div class="ar-tour-row"><div><strong>AR-3004 · Follow the cash</strong><small>Cash activity</small></div><a href="#case/AR-3004">Open ↗</a></div>
-   <div class="ar-tour-row"><div><strong>AR-3003 · A new destination</strong><small>Beneficiary change</small></div><a href="#case/AR-3003">Open ↗</a></div>
-  </div></div>
- </div>
- <div class="ar-tour-footer"><span id="ar-tour-status">01 / 04 · Investigation desk</span><div><button type="button" id="ar-tour-motion">Pause tour</button><button type="button" id="ar-tour-next">Next step →</button></div></div>
- <div class="ar-tour-progress" aria-hidden="true"><i></i></div>
+  <figure class="ar-editorial-art">
+   <svg viewBox="0 0 1200 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+     <linearGradient id="ar-art-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B8B7FF"/><stop offset=".32" stop-color="#646795"/><stop offset=".68" stop-color="#262945"/><stop offset="1" stop-color="#7E82C4"/></linearGradient>
+     <linearGradient id="ar-art-panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#333856"/><stop offset="1" stop-color="#14182D"/></linearGradient>
+     <linearGradient id="ar-art-ribbon"><stop stop-color="#4F4D79" stop-opacity="0"/><stop offset=".4" stop-color="#A9A7EF"/><stop offset=".65" stop-color="#DAD9FF"/><stop offset="1" stop-color="#4F4D79" stop-opacity="0"/></linearGradient>
+     <radialGradient id="ar-art-halo"><stop stop-color="#9E99E7" stop-opacity=".36"/><stop offset="1" stop-color="#9E99E7" stop-opacity="0"/></radialGradient>
+     <pattern id="ar-art-grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#8586B7" stroke-opacity=".13"/></pattern>
+    </defs>
+    <ellipse cx="600" cy="228" rx="480" ry="202" fill="url(#ar-art-halo)"/>
+    <path d="M105 366 600 100 1095 366 600 440Z" fill="url(#ar-art-grid)" opacity=".65"/>
+    <g fill="none" stroke="#9699CF" stroke-opacity=".21"><ellipse cx="600" cy="300" rx="480" ry="105"/><ellipse cx="600" cy="300" rx="380" ry="78"/><ellipse cx="600" cy="300" rx="280" ry="53"/></g>
+    <g transform="translate(212 121)">
+     <path d="M0 79 115 14 229 79 115 143Z" fill="url(#ar-art-metal)" stroke="#C1C2E8"/>
+     <path d="M0 79V185L115 247V143Z" fill="#20253F" stroke="#747AA9"/><path d="M115 143 229 79V185L115 247Z" fill="#151A30" stroke="#747AA9"/>
+     <path d="M25 101V171L46 182V113ZM62 122V191L84 203V134ZM138 138V208L160 196V126ZM178 116V186L199 174V104Z" fill="#858AB8" fill-opacity=".5"/>
+     <path d="M-7 185 115 253 237 185" fill="none" stroke="#B0B0E4" stroke-width="2"/>
+     <path d="M21 79 115 28 207 79 115 130Z" fill="#A9ACD7" fill-opacity=".25"/>
+    </g>
+    <g transform="translate(738 113) rotate(9)">
+     <rect x="12" y="16" width="201" height="234" rx="16" fill="#11152A" stroke="#555B84"/>
+     <rect width="201" height="234" rx="16" fill="url(#ar-art-panel)" stroke="#A4A7DC"/>
+     <path d="M24 48H176M24 75H139M24 102H175M24 129H121" stroke="#B6B9E1" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+     <path d="M24 193V165M51 193V151M78 193V173M105 193V138M132 193V159M159 193V146" stroke="#B8B7FF" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+     <path d="M20 211H181" stroke="#777CA7"/>
+    </g>
+    <g class="ar-art-trace" fill="none" stroke="url(#ar-art-ribbon)" stroke-width="2.5"><path d="M110 285C270 35 428 406 600 222S894 75 1090 289"/><path d="M102 331C302 411 386 70 600 222S880 409 1106 240" opacity=".6"/></g>
+    <g fill="#D4D4FF"><circle cx="277" cy="217" r="5"/><circle cx="449" cy="279" r="4"/><circle cx="800" cy="167" r="5"/><circle cx="962" cy="227" r="4"/></g>
+    <g transform="translate(600 215) rotate(-28)">
+     <rect x="-14" y="82" width="28" height="114" rx="14" fill="url(#ar-art-metal)" stroke="#9E9ED6" stroke-width="1.5"/>
+     <circle r="103" fill="#171B30" stroke="#8589B7" stroke-width="14"/>
+     <circle r="95" fill="url(#ar-art-halo)" stroke="#C5C5F3" stroke-width="2"/>
+     <circle r="76" fill="#A5A6E0" fill-opacity=".09" stroke="#8D90C4" stroke-opacity=".6"/>
+     <path d="M-43 16-16-11 11 8 41-33" stroke="#DAD9FF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+     <g fill="#DAD9FF"><circle cx="-43" cy="16" r="6"/><circle cx="-16" cy="-11" r="6"/><circle cx="11" cy="8" r="6"/><circle cx="41" cy="-33" r="6"/></g>
+     <path d="M-68-21A71 71 0 0 1-15-68" fill="none" stroke="#F0EEFF" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+    </g>
+   </svg>
+   <figcaption><span>01 / THE ART OF INVESTIGATION</span><span>Every signal has a context.</span></figcaption>
+  </figure>
+  <p class="ar-home-fine">Free access · No account required · Entirely fictional training data</p>
  </section>
- <section class="ar-home-metrics" aria-label="Training platform features">
-  <p><strong>Practice the complete investigation workflow.</strong> Learn the concepts, work the evidence, document your decision and review the result.</p>
+ <section id="about" class="ar-editorial-chapter ar-home-about" aria-labelledby="about-title">
+  <div class="ar-editorial-chapter-label"><span>01</span><p class="ar-home-eyebrow">OUR STORY</p></div>
+  <div class="ar-editorial-copy"><h2 id="about-title">About The Alert Room.</h2><p class="ar-editorial-lead">Financial crime prevention is a discipline built on curiosity, evidence and judgment. Learning the rules is only the beginning.</p><p>The Alert Room was created by Erik Yeghinyan to bridge the distance between studying anti-money laundering and doing the work of an investigator. It is an independent environment for practicing how financial activity is understood, questioned and documented.</p><a class="ar-home-textlink" href="#story">Read the founder’s story ↗</a></div>
  </section>
- <section class="ar-home-section" aria-labelledby="resources-title">
-  <div class="ar-home-sectionhead"><div><p class="ar-home-eyebrow">YOUR WORKSPACE</p><h2 id="resources-title">Explore the training platform.</h2><p>Move from learning to practical casework, reporting and quality review in one connected training environment.</p></div></div>
-  <nav class="ar-home-grid" aria-label="Training resources">
-   <a class="ar-home-card" href="#workspace"><h3>Investigation desk</h3><p>Review alerts, trace payments and document evidence.</p><span class="ar-home-link">Open workspace <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#learn"><h3>Academy</h3><p>Six learning tracks, practical exercises and knowledge checks.</p><span class="ar-home-link">Explore Academy <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#qa"><h3>Quality assurance</h3><p>Evaluate your investigation against an evidence-based rubric.</p><span class="ar-home-link">Open QA <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#analyst"><h3>Analyst</h3><p>Explore case evidence and AML concepts with local rule-based guidance.</p><span class="ar-home-link">Ask Analyst <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#sar-lab"><h3>SAR training</h3><p>Practice structured, fictional reporting decisions and narratives.</p><span class="ar-home-link">Open SAR lab <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#progress"><h3>My progress</h3><p>Track session learning and QA performance. Export your reports.</p><span class="ar-home-link">View progress <span aria-hidden="true">→</span></span></a>
-  </nav>
+ <section class="ar-editorial-chapter ar-editorial-purpose" aria-labelledby="purpose-title">
+  <div class="ar-editorial-chapter-label"><span>02</span><p class="ar-home-eyebrow">OUR PURPOSE</p></div>
+  <div class="ar-editorial-copy"><h2 id="purpose-title">Make the invisible work visible.</h2><p class="ar-editorial-lead">Behind a transaction is a customer, a reason and a story. An alert is an invitation to investigate—not an answer.</p><p>Our purpose is to provide a safe place to build practical understanding of customer due diligence, transaction monitoring, evidence-led analysis, reporting and quality review. The experience is designed for curious learners, aspiring analysts and professionals who want to strengthen their reasoning.</p></div>
  </section>
- <section class="ar-home-section" aria-labelledby="cases-title">
-  <div class="ar-home-sectionhead"><div><p class="ar-home-eyebrow">INVESTIGATIONS</p><h2 id="cases-title">Sample cases</h2><p>Open a fictional investigation.</p></div><a class="ar-home-textlink" href="#workspace">View all 40 cases →</a></div>
-  <div class="ar-home-grid ar-home-cases">
-   <a class="ar-home-card" href="#case/AR-3002"><span class="ar-home-index">AR-3002 · PAYMENT VELOCITY</span><h3>A busy weekend</h3><p>Compare incoming ticket payments with venue and supplies invoices.</p><span class="ar-home-link">Open case <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#case/AR-3004"><span class="ar-home-index">AR-3004 · CASH ACTIVITY</span><h3>Follow the cash</h3><p>Assess cash deposits against a fictional restaurant's trading records.</p><span class="ar-home-link">Open case <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#case/AR-3003"><span class="ar-home-index">AR-3003 · BENEFICIARY CHANGE</span><h3>A new destination</h3><p>Examine an unusual wire and unresolved customer authorization.</p><span class="ar-home-link">Open case <span aria-hidden="true">→</span></span></a>
-  </div>
- </section>
- <section id="about" class="ar-home-about" aria-labelledby="about-title"><div><p class="ar-home-eyebrow">ABOUT THE ALERT ROOM</p><h2 id="about-title">About The Alert Room.</h2><p>Created independently by Erik Yeghinyan to make hands-on AML and financial-crime education accessible. The platform brings learning, simulated transaction monitoring, evidence-based casework and quality assessment into one environment, without using real customer information or bank systems.</p><a class="ar-home-textlink" href="#story">Read my story →</a></div><div class="ar-home-about-note"><strong>Practice responsibly.</strong><p>All cases are fictional. This is an educational simulator, not a bank system, certification or real SAR filing service. Your work resets on refresh.</p><a class="ar-home-textlink" href="#privacy">Privacy and limitations →</a></div></section>
- <section id="contact" class="ar-home-contact" aria-labelledby="contact-title"><div><h2 id="contact-title">Help improve The Alert Room.</h2><p id="contact-details" tabindex="-1">Share feedback on the platform and its training experience.</p></div><a class="ar-home-secondary" href="#feedback">Send feedback →</a></section>
+ <section class="ar-editorial-principle" aria-labelledby="principle-title"><p class="ar-home-eyebrow">THE PRINCIPLE BEHIND THE PLATFORM</p><h2 id="principle-title">Learn through evidence.<br>Practice with responsibility.</h2><p>Every customer, account, transaction and document is fictional. This is an educational simulator—not a bank system, a certification or an actual SAR filing service. Your practice session resets on refresh.</p><a class="ar-home-textlink" href="#privacy">Privacy and limitations ↗</a></section>
+ <section id="contact" class="ar-home-contact" aria-labelledby="contact-title"><div><h2 id="contact-title">Built to keep learning.</h2><p id="contact-details" tabindex="-1">Help shape The Alert Room with your feedback.</p></div><a class="ar-home-secondary" href="#feedback">Share feedback ↗</a></section>
 </div>
 </div></main>
 <footer class="footer">
