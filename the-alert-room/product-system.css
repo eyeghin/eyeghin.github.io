@@ -443,3 +443,11 @@ html[data-theme=dark] #view .network-stage svg text{fill:var(--ar-ink)!important
 html[data-theme=dark] #view .network-stage svg circle{fill:var(--ar-soft)!important;stroke:var(--ar-violet)!important}
 html[data-theme=dark] #view .network-stage svg rect{fill:var(--ar-soft)!important;stroke:var(--ar-line)!important}
 html[data-theme=dark] #view .network-stage svg .network-edge path{stroke:var(--ar-violet)!important}
+
+/* Founder letter: eliminate inherited light-only backgrounds in dark mode. */
+html[data-theme=dark] body[data-ar-route] #view .founder-opening-grid,
+html[data-theme=dark] body[data-ar-route] #view .founder-opening-grid > *,
+html[data-theme=dark] body[data-ar-route] #view .founder-deck{background:var(--ar-canvas)!important;color:var(--ar-ink)!important;border-color:var(--ar-line)!important}
+html[data-theme=dark] body[data-ar-route] #view .founder-signoff > span{color:var(--ar-violet)!important}
+html[data-theme=dark] body[data-ar-route] #view .network-stage svg .network-edge path[stroke="#9ab5a0"]{stroke:var(--ar-success)!important}
+html[data-theme=dark] body[data-ar-route] #view .network-stage svg .network-edge path[stroke="#c6b09d"]{stroke:var(--ar-warning)!important}
