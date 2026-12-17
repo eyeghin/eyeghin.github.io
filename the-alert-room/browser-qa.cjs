@@ -24,8 +24,11 @@ async function fillEventEvidence(page,ids,decision){
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.waitForSelector('.ar-home');
   assert.equal(await page.locator('#view h1').count(),1);
-  assert.match(await page.locator('#home-title').innerText(),/Learn the art of financial crime investigation/i);
+  assert.match(await page.locator('#home-title').innerText(),/AML After Dark/i);
   assert.equal(await page.locator('.ar-concept-panel').count(),3);
+  assert.equal(await page.locator('.ar-welcome-link').count(),3);
+  assert.ok(await page.locator('.ar-welcome-opening').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.ar-home-hero').getBoundingClientRect().top+2),'Welcome opening must precede photo panels');
+  assert.ok(await page.locator('.ar-orb').isVisible());
   assert.equal(await page.locator('.ar-concept-photo').count(),3);
   assert.ok(await page.locator('.ar-brand-mark svg').first().isVisible());
   assert.equal(await page.locator('.ar-editorial-chapter').count(),2);
@@ -38,7 +41,7 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await page.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0,'No film or decorative network on homepage');
   assert.equal(await page.locator('script[src*="home-film.js"]').count(),0);
   assert.equal(await page.locator('html').getAttribute('data-theme'),'studio');
-  assert.ok(await page.locator('.ar-home-lead').innerText().then(t=>t.includes('independent training platform')));
+  assert.ok(await page.locator('.ar-home-lead').innerText().then(t=>t.includes('financial crime professionals')));
   await page.locator('.ar-hero-motion').click();assert.equal(await page.locator('.ar-home-hero').getAttribute('data-motion'),'paused');
   await page.locator('.ar-hero-motion').click();
   await page.screenshot({path:path.join(OUT,'00-studio-home.jpg'),type:'jpeg',quality:90,animations:'disabled'});
@@ -48,10 +51,10 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(homeStyle.canvas,'rgb(255, 255, 255)');
   assert.equal(homeStyle.nav,'rgb(255, 255, 255)');
   assert.equal(homeStyle.card,'rgb(255, 255, 255)');
-  assert.equal(homeStyle.align,'left');
+  assert.equal(homeStyle.align,'center');
   assert.ok(await page.locator('.ar-home-lead').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=15));
   assert.ok(await page.locator('.ar-home-primary').evaluate(el=>el.getBoundingClientRect().height>=48&&parseFloat(getComputedStyle(el).fontSize)>=16));
-  assert.equal(await page.locator('#home-title em').evaluate(el=>getComputedStyle(el).color),'rgb(198, 164, 255)');
+  assert.equal(await page.locator('#home-title em').evaluate(el=>getComputedStyle(el).color),'rgb(117, 69, 206)');
   assert.ok(await page.locator('.ar-concept-panels').evaluate(el=>{const a=[...el.children].map(n=>n.getBoundingClientRect());return a.length===3&&a[0].right<a[1].left&&a[1].right<a[2].left;}),'Three panels must align side by side on desktop');
   assert.ok(homeStyle.overflow<=2&&homeStyle.cta<=homeStyle.vh);
   assert.equal(await page.locator('.ar-home-hero .ar-hero-motion').count(),1);

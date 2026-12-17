@@ -79,7 +79,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     for(const route of ['home','learn','workspace','case/AR-3002/ledger','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
       await visit(route,false);
       const x=await page.evaluate(()=>{const n=document.querySelector('.nav-shell'),h=document.querySelector('#view h1');return {canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(n).backgroundColor,height:Math.round(n.getBoundingClientRect().height),font:getComputedStyle(h).fontSize,text:getComputedStyle(h).color,link:getComputedStyle(document.querySelector('.top-links a')).fontSize};});
-      samples.push({route,...x});assert.equal(x.canvas,'rgb(255, 255, 255)',route);assert.equal(x.nav,'rgb(255, 255, 255)',route);assert.equal(x.height,80,route);assert.equal(x.text,route==='home'?'rgb(249, 250, 255)':'rgb(16, 29, 52)',route);
+      samples.push({route,...x});assert.equal(x.canvas,'rgb(255, 255, 255)',route);assert.equal(x.nav,'rgb(255, 255, 255)',route);assert.equal(x.height,80,route);assert.equal(x.text,route==='home'?'rgb(16, 19, 46)':'rgb(16, 29, 52)',route);
       if(route==='home')assert.ok(parseFloat(x.font)>=35,'Editorial panel title');else if(!route.startsWith('case/')&&samples.length>2)assert.equal(x.font,samples[1].font,route+' inner heading scale');assert.equal(x.link,samples[0].link,route+' nav font');assert.ok(parseFloat(x.font)>=36,route+' readable heading');assert.ok(parseFloat(x.link)>=16,route+' readable navigation');
       if(['home','learn','workspace','case/AR-3002/ledger','qa','progress'].includes(route))await page.screenshot({path:path.join(OUT,name+'-theme-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
     }
@@ -101,7 +101,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     for(const route of ['home','learn','workspace','case/AR-3002/ledger','case/AR-3002/flow','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
       await visit(route,name==='chromium');
       const x=await page.evaluate(()=>({canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,h:getComputedStyle(document.querySelector('#view h1')).color,theme:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth}));
-      assert.equal(x.theme,'dark',route);assert.equal(x.canvas,'rgb(8, 10, 26)',route);assert.equal(x.nav,x.canvas,route);assert.equal(x.h,'rgb(249, 250, 255)',route);assert.ok(x.overflow<=4,route);
+      assert.equal(x.theme,'dark',route);assert.equal(x.canvas,'rgb(8, 10, 26)',route);assert.equal(x.nav,x.canvas,route);assert.equal(x.h,route==='home'?'rgb(16, 19, 46)':'rgb(249, 250, 255)',route);assert.ok(x.overflow<=4,route);
       if(['home','workspace','case/AR-3002/ledger'].includes(route))await page.screenshot({path:path.join(OUT,name+'-dark-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
     }
     await visit('case/AR-3002/ledger',false);
