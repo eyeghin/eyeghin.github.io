@@ -52,7 +52,8 @@ async function fillEventEvidence(page,ids,decision){
   assert.ok(await page.locator('.ar-concept-panels').evaluate(el=>{const a=[...el.children].map(n=>n.getBoundingClientRect());return a.length===3&&a[0].right<a[1].left&&a[1].right<a[2].left;}),'Three panels must align side by side on desktop');
   assert.ok(homeStyle.overflow<=2&&homeStyle.cta<=homeStyle.vh);
   assert.equal(await page.locator('.ar-home-hero .ar-hero-motion').count(),1);
-  assert.ok(await page.locator('.ar-concept-photo').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('data:image/webp')),'Approved illustration must be present');
+  const artwork=await page.locator('.ar-concept-photo').evaluateAll(async nodes=>Promise.all(nodes.map(async node=>{const bg=getComputedStyle(node).backgroundImage;const url=bg.slice(5,-2);const image=new Image();image.src=url;await image.decode();return {width:image.naturalWidth,height:image.naturalHeight,loaded:node.getBoundingClientRect().height>300};})));assert.equal(artwork.length,3);assert.ok(artwork.every(a=>a.width===512&&a.height===1024&&a.loaded),'Each original portrait must decode at its full resolution');
+  assert.ok(await page.locator('.ar-concept-panel').evaluateAll(nodes=>Math.max(...nodes.map(n=>n.offsetHeight))-Math.min(...nodes.map(n=>n.offsetHeight))<=2),'All three desktop panels must share the same height');
   assert.equal(await page.locator('#site-back').isVisible(),false,'Back is not needed on home');
   await page.locator('.ar-hero-motion').click();
   assert.equal(await page.locator('.ar-home-hero').getAttribute('data-motion'),'paused');
