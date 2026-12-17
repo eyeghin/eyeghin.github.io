@@ -16,7 +16,7 @@
  const stages=[
  {name:'Investigation desk',label:'FICTIONAL CASEWORK',desc:'Review the signal. Establish the facts. Record a defensible decision.',stats:[['40','Fictional cases'],['960','Ledger records'],['8','Typology scenarios']],rows:[['AR-3002 · A busy weekend','Payment velocity','case/AR-3002'],['AR-3004 · Follow the cash','Cash activity','case/AR-3004'],['AR-3003 · A new destination','Beneficiary change','case/AR-3003']]},
  {name:'Academy',label:'FREE LEARNING',desc:'Develop AML knowledge and apply it to practical exercises.',stats:[['6','Learning tracks'],['36','Lessons'],['49','Practice questions']],rows:[['Core AML concepts','Learn the foundations','learn'],['Knowledge checks','Test your understanding','quiz'],['SAR preparation','Practice fictional reporting','sar-lab']]},
- {name:'Quality assurance',label:'EVIDENCE-LED REVIEW',desc:'Assess the reasoning and evidence behind a completed investigation.',stats:[['100','Rubric points'],['78','Passing threshold'],['7','Scoring dimensions']],rows:[['Evidence references','Review the facts','qa'],['Investigation reasoning','Assess the decision','reviewer'],['Training rubric','Open quality review','qa']]},
+ {name:'Quality assurance',label:'EVIDENCE-LED REVIEW',desc:'Assess the reasoning and evidence behind a completed investigation. A passing score also requires evidence and integrity checks.',stats:[['100','Rubric points'],['78','Minimum pass score'],['6','Scoring dimensions']],rows:[['Evidence references','Review the facts','qa'],['Investigation reasoning','Assess the decision','reviewer'],['Training rubric','Open quality review','qa']]},
  {name:'Performance',label:'SESSION LEARNING',desc:'Track your own learning and review activity during this visit.',stats:[['0','Initial submissions'],['0','Initial completed lessons'],['2','Export formats']],rows:[['Learning performance','Review session progress','progress'],['PDF and CSV reports','Export your summary','progress'],['Session privacy','Understand data handling','privacy']]}
  ];
  let cleanup=()=>{};
@@ -25,10 +25,10 @@
   const page=view.querySelector('.ar-home'),tour=view.querySelector('.ar-product-tour');
   if(!page||!tour)return;
   const panel=tour.querySelector('#ar-tour-panel'),tabs=[...tour.querySelectorAll('[data-tour-step]')],progress=tour.querySelector('.ar-tour-progress'),motion=tour.querySelector('#ar-tour-motion'),next=tour.querySelector('#ar-tour-next'),status=tour.querySelector('#ar-tour-status');
-  let index=0,timer=null,paused=reduce.matches,visible=false,observer,sections;
+  let index=0,timer=null,paused=reduce.matches,visible=false,hovered=false,observer,sections;
   function stop(){clearTimeout(timer);timer=null;progress.classList.remove('running')}
   function schedule(){
-   stop();if(paused||!visible||document.hidden||tour.contains(document.activeElement)||!tour.isConnected)return;
+   stop();if(paused||!visible||hovered||document.hidden||tour.contains(document.activeElement)||!tour.isConnected)return;
    progress.classList.add('running');
    timer=setTimeout(()=>{if(!tour.isConnected||document.hidden||tour.contains(document.activeElement))return;index=(index+1)%stages.length;draw(true)},6000);
   }
@@ -58,7 +58,7 @@
   next.addEventListener('click',()=>select((index+1)%stages.length));
   motion.addEventListener('click',()=>setPaused(!paused));
   tour.addEventListener('focusin',stop);tour.addEventListener('focusout',()=>queueMicrotask(schedule));
-  tour.addEventListener('pointerenter',stop);tour.addEventListener('pointerleave',schedule);
+  tour.addEventListener('pointerenter',()=>{hovered=true;stop()});tour.addEventListener('pointerleave',()=>{hovered=false;schedule()});
   const onVisibility=()=>document.hidden?stop():schedule();
   const onPreference=()=>{if(reduce.matches)setPaused(true)};
   document.addEventListener('visibilitychange',onVisibility);reduce.addEventListener('change',onPreference);
