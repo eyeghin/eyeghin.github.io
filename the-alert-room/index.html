@@ -33,7 +33,7 @@
 <script defer src="./academy-curriculum.js?v=20261213-7"></script>
 <script defer src="./sar-lab.js?v=20261213-7"></script>
 
-<script defer src="./story-init.js?v=20261217-editorial"></script>
+<script defer src="./story-init.js?v=20261217-approved"></script>
 <script defer src="./qa-engine.js?v=20261213-qa-v3"></script>
 <script defer src="./performance.js?v=20261214-session"></script>
 <script defer src="./frame.js?v=20261216-profiles"></script>
@@ -200,13 +200,15 @@ html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-contact{width:
 @media(prefers-reduced-motion:reduce){.ar-art-trace{animation:none!important}}
 
 </style>
+<link rel="stylesheet" href="./approved-home-imagery.css?v=1">
+<link rel="stylesheet" href="./approved-home.css?v=20261217-1">
 </head>
 <body>
 <a href="#main" class="skip">Skip to main content</a>
 <header class="nav-shell">
  <div class="nav-inner">
   <a id="site-back" href="#home" class="site-back" aria-label="Back" hidden><span aria-hidden="true">←</span><span id="site-back-label">Back</span></a>
-  <a href="#home" class="brand" aria-label="The Alert Room home"><span class="ar-home-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span class="brand-word">THE ALERT ROOM<span class="brand-dot">.</span></span></a>
+  <a href="#home" class="brand" aria-label="The Alert Room home"><span class="ar-home-nav-icon ar-brand-mark" aria-hidden="true"><svg viewBox="0 0 46 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 22 15 10 10 34 0 46Z"/><path d="M17 13 30 2 24 29 12 42Z" opacity=".87"/><path d="M32 9 45 0 39 23 27 35Z" opacity=".72"/></svg></span><span class="brand-word">The Alert Room</span></a>
   <nav class="top-links" id="site-navigation" aria-label="Main navigation">
    <a href="#home">Home</a><a href="#learn">Learn</a><a href="#workspace">Investigate</a><a href="#qa">Quality review</a><a href="#analyst">Analyst</a>
   </nav>
@@ -216,72 +218,66 @@ html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-contact{width:
  </div>
 </header>
 <main id="main" class="page"><div id="view">
-<div class="ar-home ar-editorial-home">
+<div class="ar-home ar-editorial-home ar-approved-home">
  <section class="ar-home-hero" aria-labelledby="home-title">
-  <div class="ar-liquid-stage" aria-hidden="true"><div class="ar-satin-scene"></div></div>
-  <div class="ar-editorial-opening">
-   <p class="ar-home-kicker"><span aria-hidden="true"></span> INDEPENDENT · OPEN · EDUCATIONAL</p>
-   <h1 id="home-title">The Alert Room.<em>AML &amp; financial crime training.</em></h1>
-   <p class="ar-home-lead">An independent, free training platform built to make the work behind financial crime investigations accessible to everyone.</p>
-   <div class="ar-home-actions"><a class="ar-home-primary" href="#workspace">Enter The Alert Room <span aria-hidden="true">↗</span></a><a class="ar-home-secondary" href="#home/about">Discover our story <span aria-hidden="true">↓</span></a></div>
+  <div class="ar-concept-ambient" aria-hidden="true"></div>
+  <div class="ar-concept-panels">
+   <article class="ar-concept-panel ar-concept-panel--investigate">
+    <div class="ar-concept-photo" aria-hidden="true"></div>
+    <div class="ar-panel-top"><span>The Alert Room</span><a href="#home/about" aria-label="Discover the story" class="ar-panel-round">↓</a></div>
+    <div class="ar-panel-copy">
+     <p class="ar-panel-kicker">INDEPENDENT · FREE · EDUCATIONAL</p>
+     <h1 id="home-title">Learn the art of <em>financial crime</em> investigation.</h1>
+     <p class="ar-home-lead">An independent training platform for AML, fraud, case review and evidence-led analysis.</p>
+     <div class="ar-home-actions"><a class="ar-home-primary" href="#workspace">Enter the workspace <span aria-hidden="true">↗</span></a><a class="ar-story-link" href="#home/about"><span aria-hidden="true">▷</span> Discover the story</a></div>
+    </div>
+   </article>
+   <article class="ar-concept-panel ar-concept-panel--evidence">
+    <div class="ar-concept-photo" aria-hidden="true"></div>
+    <div class="ar-panel-top"><span>The Alert Room</span><a href="#learn" aria-label="Explore the Academy" class="ar-panel-round">↗</a></div>
+    <div class="ar-panel-copy">
+     <h2><em>40</em> fictional cases<br><em>36</em> learning lessons</h2>
+     <p class="ar-panel-description">Independent. Free. Educational.</p>
+     <a class="ar-panel-outline" href="#learn">Built for curious analysts <span aria-hidden="true">↗</span></a>
+    </div>
+   </article>
+   <article class="ar-concept-panel ar-concept-panel--review">
+    <div class="ar-concept-photo" aria-hidden="true"></div>
+    <div class="ar-panel-top"><span>The Alert Room</span><a href="#qa" aria-label="Explore quality review" class="ar-panel-round">↗</a></div>
+    <div class="ar-panel-copy">
+     <h2>Evidence-led <em>review.</em></h2>
+     <p class="ar-panel-description">Practice. Investigate. Decide.</p>
+     <div class="ar-panel-topics">
+      <a href="#learn"><span aria-hidden="true">◇</span> AML &amp; financial crime</a>
+      <a href="#workspace"><span aria-hidden="true">▱</span> Case review &amp; analysis</a>
+      <a href="#qa"><span aria-hidden="true">◎</span> Risk, typologies &amp; red flags</a>
+     </div>
+    </div>
+   </article>
   </div>
-  <figure class="ar-editorial-art">
-   <svg viewBox="0 0 1200 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-    <defs>
-     <linearGradient id="ar-art-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B8B7FF"/><stop offset=".32" stop-color="#646795"/><stop offset=".68" stop-color="#262945"/><stop offset="1" stop-color="#7E82C4"/></linearGradient>
-     <linearGradient id="ar-art-panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#333856"/><stop offset="1" stop-color="#14182D"/></linearGradient>
-     <linearGradient id="ar-art-ribbon"><stop stop-color="#4F4D79" stop-opacity="0"/><stop offset=".4" stop-color="#A9A7EF"/><stop offset=".65" stop-color="#DAD9FF"/><stop offset="1" stop-color="#4F4D79" stop-opacity="0"/></linearGradient>
-     <radialGradient id="ar-art-halo"><stop stop-color="#9E99E7" stop-opacity=".36"/><stop offset="1" stop-color="#9E99E7" stop-opacity="0"/></radialGradient>
-     <pattern id="ar-art-grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#8586B7" stroke-opacity=".13"/></pattern>
-    </defs>
-    <ellipse cx="600" cy="228" rx="480" ry="202" fill="url(#ar-art-halo)"/>
-    <path d="M105 366 600 100 1095 366 600 440Z" fill="url(#ar-art-grid)" opacity=".65"/>
-    <g fill="none" stroke="#9699CF" stroke-opacity=".21"><ellipse cx="600" cy="300" rx="480" ry="105"/><ellipse cx="600" cy="300" rx="380" ry="78"/><ellipse cx="600" cy="300" rx="280" ry="53"/></g>
-    <g transform="translate(212 121)">
-     <path d="M0 79 115 14 229 79 115 143Z" fill="url(#ar-art-metal)" stroke="#C1C2E8"/>
-     <path d="M0 79V185L115 247V143Z" fill="#20253F" stroke="#747AA9"/><path d="M115 143 229 79V185L115 247Z" fill="#151A30" stroke="#747AA9"/>
-     <path d="M25 101V171L46 182V113ZM62 122V191L84 203V134ZM138 138V208L160 196V126ZM178 116V186L199 174V104Z" fill="#858AB8" fill-opacity=".5"/>
-     <path d="M-7 185 115 253 237 185" fill="none" stroke="#B0B0E4" stroke-width="2"/>
-     <path d="M21 79 115 28 207 79 115 130Z" fill="#A9ACD7" fill-opacity=".25"/>
-    </g>
-    <g transform="translate(738 113) rotate(9)">
-     <rect x="12" y="16" width="201" height="234" rx="16" fill="#11152A" stroke="#555B84"/>
-     <rect width="201" height="234" rx="16" fill="url(#ar-art-panel)" stroke="#A4A7DC"/>
-     <path d="M24 48H176M24 75H139M24 102H175M24 129H121" stroke="#B6B9E1" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-     <path d="M24 193V165M51 193V151M78 193V173M105 193V138M132 193V159M159 193V146" stroke="#B8B7FF" stroke-width="10" stroke-linecap="round" opacity=".85"/>
-     <path d="M20 211H181" stroke="#777CA7"/>
-    </g>
-    <g class="ar-art-trace" fill="none" stroke="url(#ar-art-ribbon)" stroke-width="2.5"><path d="M110 285C270 35 428 406 600 222S894 75 1090 289"/><path d="M102 331C302 411 386 70 600 222S880 409 1106 240" opacity=".6"/></g>
-    <g fill="#D4D4FF"><circle cx="277" cy="217" r="5"/><circle cx="449" cy="279" r="4"/><circle cx="800" cy="167" r="5"/><circle cx="962" cy="227" r="4"/></g>
-    <g transform="translate(600 215) rotate(-28)">
-     <rect x="-14" y="82" width="28" height="114" rx="14" fill="url(#ar-art-metal)" stroke="#9E9ED6" stroke-width="1.5"/>
-     <circle r="103" fill="#171B30" stroke="#8589B7" stroke-width="14"/>
-     <circle r="95" fill="url(#ar-art-halo)" stroke="#C5C5F3" stroke-width="2"/>
-     <circle r="76" fill="#A5A6E0" fill-opacity=".09" stroke="#8D90C4" stroke-opacity=".6"/>
-     <path d="M-43 16-16-11 11 8 41-33" stroke="#DAD9FF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-     <g fill="#DAD9FF"><circle cx="-43" cy="16" r="6"/><circle cx="-16" cy="-11" r="6"/><circle cx="11" cy="8" r="6"/><circle cx="41" cy="-33" r="6"/></g>
-     <path d="M-68-21A71 71 0 0 1-15-68" fill="none" stroke="#F0EEFF" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-    </g>
-   </svg>
-   <figcaption><span>01 / THE ART OF INVESTIGATION</span><span>Every signal has a context.</span></figcaption>
-  </figure>
-  <p class="ar-home-fine">Free access · No account required · Entirely fictional training data</p>
+  <div class="ar-home-wave" aria-hidden="true"><svg viewBox="0 0 1440 112" preserveAspectRatio="none"><path fill="#DAD0F7" d="M0 5C330 100 1010 116 1440 0V112H0Z"/><path fill="#fff" d="M0 29C340 112 1080 117 1440 24V112H0Z"/></svg></div>
  </section>
- <section id="about" class="ar-editorial-chapter ar-home-about" aria-labelledby="about-title">
-  <div class="ar-editorial-chapter-label"><span>01</span><p class="ar-home-eyebrow">OUR STORY</p></div>
-  <div class="ar-editorial-copy"><h2 id="about-title">About The Alert Room.</h2><p class="ar-editorial-lead">Financial crime prevention is a discipline built on curiosity, evidence and judgment. Learning the rules is only the beginning.</p><p>The Alert Room was created by Erik Yeghinyan to bridge the distance between studying anti-money laundering and doing the work of an investigator. It is an independent environment for practicing how financial activity is understood, questioned and documented.</p><a class="ar-home-textlink" href="#story">Read the founder’s story ↗</a></div>
- </section>
- <section class="ar-editorial-chapter ar-editorial-purpose" aria-labelledby="purpose-title">
-  <div class="ar-editorial-chapter-label"><span>02</span><p class="ar-home-eyebrow">OUR PURPOSE</p></div>
-  <div class="ar-editorial-copy"><h2 id="purpose-title">Make the invisible work visible.</h2><p class="ar-editorial-lead">Behind a transaction is a customer, a reason and a story. An alert is an invitation to investigate—not an answer.</p><p>Our purpose is to provide a safe place to build practical understanding of customer due diligence, transaction monitoring, evidence-led analysis, reporting and quality review. The experience is designed for curious learners, aspiring analysts and professionals who want to strengthen their reasoning.</p></div>
- </section>
- <section class="ar-editorial-principle" aria-labelledby="principle-title"><p class="ar-home-eyebrow">THE PRINCIPLE BEHIND THE PLATFORM</p><h2 id="principle-title">Learn through evidence.<br>Practice with responsibility.</h2><p>Every customer, account, transaction and document is fictional. This is an educational simulator—not a bank system, a certification or an actual SAR filing service. Your practice session resets on refresh.</p><a class="ar-home-textlink" href="#privacy">Privacy and limitations ↗</a></section>
- <section id="contact" class="ar-home-contact" aria-labelledby="contact-title"><div><h2 id="contact-title">Built to keep learning.</h2><p id="contact-details" tabindex="-1">Help shape The Alert Room with your feedback.</p></div><a class="ar-home-secondary" href="#feedback">Share feedback ↗</a></section>
+ <div class="ar-white-editorial">
+  <section id="about" class="ar-about-flow" aria-labelledby="about-title">
+   <div class="ar-about-intro"><p class="ar-home-eyebrow">ABOUT THE ALERT ROOM</p><h2 id="about-title">A training space for the <em>financially curious.</em></h2></div>
+   <div class="ar-about-column"><h3>Why it exists</h3><p>To make high-quality AML and financial crime training accessible, practical and genuinely engaging — without the paywall.</p></div>
+   <div class="ar-about-column"><h3>Learn through evidence</h3><p>Realistic fictional cases and structured lessons help build the judgment and investigative mindset used in financial crime work.</p></div>
+  </section>
+  <section class="ar-editorial-chapter ar-story-flow" aria-labelledby="story-title">
+   <div><p class="ar-home-eyebrow">THE STORY</p><h2 id="story-title">From knowledge to <em>judgment.</em></h2></div>
+   <div><p class="ar-editorial-lead">Behind every transaction is context. Behind every alert is a question that deserves a thoughtful investigation.</p><p>Created independently by Erik Yeghinyan, The Alert Room bridges the gap between studying financial crime prevention and practicing the work of an analyst. Explore customer profiles, follow transaction activity, develop a case narrative and learn from evidence-led review.</p><a class="ar-editorial-link" href="#story">Read the founder’s story ↗</a></div>
+  </section>
+  <section class="ar-editorial-chapter ar-editorial-principle" aria-labelledby="principle-title">
+   <div><p class="ar-home-eyebrow">OUR PRINCIPLE</p><h2 id="principle-title">Practice with responsibility.</h2></div>
+   <div><p class="ar-editorial-lead">An open learning environment, built around entirely fictional data.</p><p>The Alert Room is an educational simulator, not a bank system, a certification or a real SAR filing service. No account is required. Your training session resets on refresh.</p><a class="ar-editorial-link" href="#privacy">Privacy and limitations ↗</a></div>
+  </section>
+  <section id="contact" class="ar-home-contact ar-editorial-contact" aria-labelledby="contact-title"><div><p class="ar-home-eyebrow">BUILT TO KEEP LEARNING</p><h2 id="contact-title">Help shape The Alert Room.</h2><p id="contact-details" tabindex="-1">Share feedback about your learning and investigation experience.</p></div><a class="ar-editorial-link" href="#feedback">Share feedback ↗</a></section>
+ </div>
 </div>
 </div></main>
 <footer class="footer">
  <div class="wrap footer-main">
-  <div><a href="#home" class="brand"><span class="ar-logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="38" height="38" rx="10" stroke="#6483A3" stroke-width="1.5"/><path d="M10 28L18 12L26 28M13 23H23" stroke="#6483A3" stroke-width="2.7" stroke-linecap="square"/><circle cx="29" cy="13" r="3" fill="#6483A3"/></svg></span><span class="brand-word">THE ALERT ROOM.</span></a>
+  <div><a href="#home" class="brand"><span class="ar-logo ar-brand-mark" aria-hidden="true"><svg viewBox="0 0 46 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 22 15 10 10 34 0 46Z"/><path d="M17 13 30 2 24 29 12 42Z" opacity=".87"/><path d="M32 9 45 0 39 23 27 35Z" opacity=".72"/></svg></span><span class="brand-word">The Alert Room</span></a>
    <p class="footer-summary">Free, evidence-led financial crime training. Investigate fictional cases, write your findings and learn from review.</p>
    <small style="font-size:11px">Created independently by Erik Yeghinyan.</small></div>
   <div class="footer-col"><b>EXPLORE</b><a href="#learn">Academy</a><a href="#workspace">Investigations</a><a href="#qa">Quality review</a></div>
