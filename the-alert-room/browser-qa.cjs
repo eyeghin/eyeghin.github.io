@@ -32,6 +32,14 @@ async function fillEventEvidence(page,ids,decision){
   assert.ok(await page.locator('.ar-orb').evaluate(async el=>{await el.decode();return el.naturalWidth>0&&el.naturalHeight>0&&Math.abs(el.getBoundingClientRect().width-el.getBoundingClientRect().height)<2;}),'Orb must load and retain its circular proportions');
   const aligned=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const c=rect('.ar-welcome-center'),l=rect('.ar-stat-alert'),r=rect('.ar-stat-risk'),links=rect('.ar-welcome-links'),photos=rect('.ar-concept-panels'),nav=rect('.nav-shell');return {sides:l.right<c.left&&r.left>c.right,rows:links.bottom<photos.top-30,width:Math.abs(links.left-photos.left)<3&&Math.abs(links.right-photos.right)<3,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,navVisible:nav.top>=0&&nav.bottom<=innerHeight,linksVisible:[...document.querySelectorAll('.top-links a')].every(a=>{const b=a.getBoundingClientRect();return b.width>0&&b.right<=innerWidth&&b.left>=0;})};});assert.ok(aligned.sides&&aligned.rows&&aligned.width&&aligned.navVisible&&aligned.linksVisible,JSON.stringify(aligned));assert.equal(aligned.nav,'rgb(255, 255, 255)');
   assert.ok(await page.locator('.ar-stat-alert strong,.ar-stat-ai b').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).color==='rgb(255, 255, 255)')),'Dark welcome tiles must have white headline text');
+  for(const theme of ['studio','light','dark']){
+    await page.locator('#ar-theme-toggle').selectOption(theme);
+    assert.ok(await page.locator('.ar-stat-closed strong,.ar-stat-volume strong,.ar-stat-sar>b,.ar-risk-legend b').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).color==='rgb(25, 27, 55)'&&getComputedStyle(n).webkitTextFillColor==='rgb(25, 27, 55)')),'Light statistic values must remain visible in '+theme);
+  }
+  await page.locator('#ar-theme-toggle').selectOption('studio');
+  const counts=await page.evaluate(()=>({cases:window.AR_CASES.length,lessons:window.AR_COURSES.reduce((n,c)=>n+c.lessons.length,0),records:window.AR_CASES.reduce((n,c)=>n+c.transactions.length,0),p1:window.AR_CASES.filter(c=>c.priority===1).length,p2:window.AR_CASES.filter(c=>c.priority===2).length,p3:window.AR_CASES.filter(c=>c.priority===3).length}));
+  for(const [key,value] of Object.entries(counts))assert.equal(await page.locator('[data-ar-home-stat="'+key+'"]').innerText(),value.toLocaleString('en-US'),'Homepage dataset count '+key);
+  assert.equal(await page.locator('.ar-welcome-link-analyst h2').innerText(),'Analyst');
 
   assert.equal(await page.locator('.ar-concept-photo').count(),3);
   assert.ok(await page.locator('.ar-brand-mark svg').first().isVisible());
@@ -347,6 +355,8 @@ async function fillEventEvidence(page,ids,decision){
   assert.ok(await mobile.locator('.ar-home-primary').isVisible(),'Mobile CTA available without waiting');
   assert.equal(await mobile.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0);
   assert.ok(await mobile.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+2&&document.documentElement.scrollWidth<=innerWidth+2;}));
+  assert.ok(await mobile.locator('.ar-stat-sar').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Mobile SAR tile must not overflow');
+  assert.ok(await mobile.locator('.ar-stat-sar small').evaluate(el=>el.getBoundingClientRect().height<60),'Mobile SAR copy must not become a tall word stack');
   await mobile.screenshot({path:path.join(OUT,'00-opening-mobile.jpg'),type:'jpeg',quality:85,fullPage:false});
   await mobile.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   await mobile.screenshot({path:path.join(OUT,'05-home-mobile.jpg'),type:'jpeg',quality:70,fullPage:true,animations:'disabled'});

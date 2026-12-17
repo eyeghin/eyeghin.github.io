@@ -22,6 +22,10 @@
   cleanup();
   const page=view.querySelector('.ar-editorial-home');
   if(!page)return;
+  const cases=window.AR_CASES||[],courses=window.AR_COURSES||[];
+  const totals={cases:cases.length,lessons:courses.reduce((n,c)=>n+c.lessons.length,0),records:cases.reduce((n,c)=>n+c.transactions.length,0),p1:cases.filter(c=>c.priority===1).length,p2:cases.filter(c=>c.priority===2).length,p3:cases.filter(c=>c.priority===3).length};
+  for(const [key,value] of Object.entries(totals)){const el=page.querySelector('[data-ar-home-stat="'+key+'"]');if(el)el.textContent=value.toLocaleString('en-US')}
+  const ring=page.querySelector('.ar-risk-ring');if(ring&&totals.cases){ring.querySelector('span').textContent=String(totals.cases);ring.style.background='conic-gradient(#7447cd 0 '+(100*totals.p1/totals.cases)+'%,#9a79e0 '+(100*totals.p1/totals.cases)+'% '+(100*(totals.p1+totals.p2)/totals.cases)+'%,#dcd5f6 0)';}
   const hero=page.querySelector('.ar-home-hero');
   const control=document.createElement('button');control.type='button';control.className='ar-hero-motion';hero.append(control);
   function pause(paused){

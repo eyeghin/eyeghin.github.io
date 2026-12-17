@@ -20,3 +20,6 @@ For a private real-provider smoke test, use `node analyst-worker/live-smoke.mjs`
 
 ## Publication gate
 Do not deploy or enable the frontend endpoint until provider inference, model quality, authorized runtime, abuse protection, spending limits, origin restrictions and privacy are verified. Set only the approved HTTPS /chat URL in analyst-config.js after separate approval.
+
+## Public launch handoff
+The public site intentionally uses the local rule-based Analyst, with no inference request, account, model download or secret. The private worker is an unactivated candidate. In addition to the gates above, configure the exact approved worker origin in the frontend CSP `connect-src` and endpoint config together (never a wildcard); run browser and live provider smoke tests with opt-in and failure recovery. Do not enable until budget and authorization controls are approved. CI mocks are not a live provider verification.

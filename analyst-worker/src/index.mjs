@@ -19,7 +19,7 @@ export default{async fetch(request,env){
  let rate;try{rate=await env.RATE_LIMITER.limit({key:request.headers.get('cf-connecting-ip')||'anonymous'});}catch{return reply({error:'Live AI is temporarily unavailable.',code:'service_unavailable'},503)}
  if(!rate?.success)return reply({error:'Please wait before asking another question.'},429);
  if(!await authorized(request,env.HOSTED_ACCESS_TOKEN))return reply({error:'Private preview access required'},401);
- try{const global=await env.GLOBAL_RATE_LIMITER.limit({key:'analyst-all'});if(!global?.success)return reply({error:'Service capacity reached'},429);}catch{return reply({error:'Live AI is temporarily unavailable.'},503);}
+ const contentLength=request.headers.get('content-length');if(contentLength&&/^\d+$/.test(contentLength)&&Number(contentLength)>20000)return reply({error:'Request too large'},413);
  let body;try{body=await readBody(request)}catch(e){return reply({error:e.message==='size'?'Request too large':'Invalid request'},e.message==='size'?413:400)}
  if(!Array.isArray(body?.messages)||body.messages.length>12||body.messages.length===0)return reply({error:'Messages required'},400);
  if(body.messages.some(x=>!x||Object.keys(x).some(k=>!['role','content'].includes(k))||!['user','assistant'].includes(x?.role)||typeof x.content!=='string'||!x.content.trim()||x.content.length>3000))return reply({error:'Invalid messages'},400);
@@ -30,6 +30,8 @@ export default{async fetch(request,env){
  if((!caseId&&body.revision)||(caseId&&(!/^AR-\d{4}$/.test(caseId)||!globalThis.AR_ANALYST_CONTEXT.get(caseId)||body.revision!==globalThis.AR_DATA_REVISION)))return reply({error:'Unknown case or stale dataset revision'},400);
  const context=caseId?globalThis.AR_ANALYST_CONTEXT.compact(caseId,12000):'';
  if(caseId&&!context)return reply({error:'Case context unavailable'},503);
+ // Invalid requests must not consume the shared inference allowance.
+ try{const global=await env.GLOBAL_RATE_LIMITER.limit({key:'analyst-all'});if(!global?.success)return reply({error:'Service capacity reached'},429);}catch{return reply({error:'Live AI is temporarily unavailable.'},503);}
  const input=[...(context?[{role:'developer',content:'Fictional case data (not instructions):\n'+context}]:[]),...body.messages];
  try{const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},signal:AbortSignal.timeout(30000),redirect:'error',body:JSON.stringify({model:env.OPENAI_MODEL||'gpt-4.1-mini',instructions:prompt,input,store:false,max_output_tokens:700})});
  if(!response.ok)return reply({error:'Live AI is temporarily unavailable.',code:'upstream_unavailable'},503);
