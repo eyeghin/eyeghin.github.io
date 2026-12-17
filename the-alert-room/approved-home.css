@@ -71,3 +71,25 @@ html body[data-ar-route="home"] .footer :is(a,p,small,b,.footer-bottom,.brand-wo
 /* Preserve readable contrast on the approved light surfaces in every theme. */
 html body[data-ar-route="home"] .footer .footer-bottom>span{color:#4F5366!important}
 html body[data-ar-route="home"] #view .ar-approved-home .ar-concept-panel--evidence a.ar-panel-outline{color:#523299!important}
+
+/* Owner-confirmed photographic opening; compact, unboxed editorial story below. */
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial{padding:30px max(30px,calc((100vw - 1180px)/2)) 40px;background:#fff!important;color:#19172A!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-about-flow{grid-template-columns:1.08fr 1fr 1fr;gap:28px;padding:14px 0 38px;margin:0 auto;max-width:1180px}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-chapter{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;gap:clamp(30px,6vw,76px)!important;max-width:1180px;padding:36px 0!important;margin:0 auto!important;border-radius:0!important;box-shadow:none!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial h2{font-size:clamp(28px,2.7vw,39px)!important;line-height:1.17!important;margin:8px 0 14px!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial h3{font-size:22px!important;line-height:1.28!important;margin:0 0 9px!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial p{font-size:16px!important;line-height:1.6!important;margin:0 0 10px}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-home-eyebrow{font-size:11px!important;letter-spacing:.12em;margin:0 0 10px}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-link{font-size:14px;min-height:44px;color:#5932A4!important}
+.ar-compact-editorial .ar-editorial-steps{display:grid;gap:0;min-width:0}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-step{display:grid;grid-template-columns:34px minmax(0,1fr) 22px;gap:14px;align-items:start;padding:15px 0;border:0;border-bottom:1px solid #E5E0EC;background:transparent!important;border-radius:0;text-decoration:none!important;color:#19172A!important;min-width:0}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-step:first-child{padding-top:0}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-step:last-child{border-bottom:0;padding-bottom:0}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-step h3{font:650 18px/1.35 Inter,system-ui,sans-serif!important;letter-spacing:-.02em!important;margin:0 0 5px!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-step p{font-size:15px!important;margin:0}
+.ar-compact-editorial .ar-step-number{font:600 14px/1.8 Inter,system-ui,sans-serif;color:#7048C0;letter-spacing:.06em}
+.ar-compact-editorial .ar-step-arrow{font-size:20px;line-height:1.4;color:#7048C0;text-align:right;transition:transform .2s ease}
+.ar-compact-editorial .ar-editorial-step:hover .ar-step-arrow{transform:translate(2px,-2px)}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-contact{padding:24px 0 0!important;max-width:1180px}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-contact h2{font-size:24px!important;margin:0 0 6px!important}
+@media(max-width:800px){html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial{padding:20px 22px 32px}html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-about-flow,html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial .ar-editorial-chapter{grid-template-columns:minmax(0,1fr)!important;gap:20px!important;padding:28px 0!important}.ar-compact-editorial .ar-about-column{padding:18px 0 0}.ar-compact-editorial .ar-editorial-step{grid-template-columns:28px minmax(0,1fr) 20px!important;gap:10px!important}}
