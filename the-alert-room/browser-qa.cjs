@@ -29,6 +29,9 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await page.locator('.ar-welcome-link').count(),3);
   assert.ok(await page.locator('.ar-welcome-opening').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.ar-home-hero').getBoundingClientRect().top+2),'Welcome opening must precede photo panels');
   assert.ok(await page.locator('.ar-orb').isVisible());
+  assert.ok(await page.locator('.ar-orb').evaluate(async el=>{await el.decode();return el.naturalWidth>0&&el.naturalHeight>0&&Math.abs(el.getBoundingClientRect().width-el.getBoundingClientRect().height)<2;}),'Orb must load and retain its circular proportions');
+  const aligned=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const c=rect('.ar-welcome-center'),l=rect('.ar-stat-alert'),r=rect('.ar-stat-risk'),links=rect('.ar-welcome-links'),photos=rect('.ar-concept-panels'),nav=rect('.nav-shell');return {sides:l.right<c.left&&r.left>c.right,rows:links.bottom<photos.top-30,width:Math.abs(links.left-photos.left)<3&&Math.abs(links.right-photos.right)<3,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,navVisible:nav.top>=0&&nav.bottom<=innerHeight,linksVisible:[...document.querySelectorAll('.top-links a')].every(a=>{const b=a.getBoundingClientRect();return b.width>0&&b.right<=innerWidth&&b.left>=0;})};});assert.ok(aligned.sides&&aligned.rows&&aligned.width&&aligned.navVisible&&aligned.linksVisible,JSON.stringify(aligned));assert.equal(aligned.nav,'rgb(255, 255, 255)');
+
   assert.equal(await page.locator('.ar-concept-photo').count(),3);
   assert.ok(await page.locator('.ar-brand-mark svg').first().isVisible());
   assert.equal(await page.locator('.ar-editorial-chapter').count(),2);

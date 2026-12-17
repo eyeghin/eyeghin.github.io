@@ -101,7 +101,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     for(const route of ['home','learn','workspace','case/AR-3002/ledger','case/AR-3002/flow','qa','reviewer','progress','sar-lab','privacy','feedback','story','lesson/foundations-0']){
       await visit(route,name==='chromium');
       const x=await page.evaluate(()=>({canvas:getComputedStyle(document.querySelector('#view')).backgroundColor,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,h:getComputedStyle(document.querySelector('#view h1')).color,theme:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth}));
-      assert.equal(x.theme,'dark',route);assert.equal(x.canvas,'rgb(8, 10, 26)',route);assert.equal(x.nav,x.canvas,route);assert.equal(x.h,route==='home'?'rgb(16, 19, 46)':'rgb(249, 250, 255)',route);assert.ok(x.overflow<=4,route);
+      assert.equal(x.theme,'dark',route);assert.equal(x.canvas,'rgb(8, 10, 26)',route);assert.equal(x.nav,route==='home'?'rgb(255, 255, 255)':x.canvas,route);assert.equal(x.h,route==='home'?'rgb(16, 19, 46)':'rgb(249, 250, 255)',route);assert.ok(x.overflow<=4,route);
       if(['home','workspace','case/AR-3002/ledger'].includes(route))await page.screenshot({path:path.join(OUT,name+'-dark-'+route.replace(/\//g,'-')+'.jpg'),type:'jpeg',quality:85});
     }
     await visit('case/AR-3002/ledger',false);
