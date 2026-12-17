@@ -5,14 +5,18 @@
  if(!view)throw new Error('The Alert Room home mount is missing');
  const home=view.innerHTML,reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const toggle=document.getElementById('ar-theme-toggle');
- function setTheme(dark){
-  root.dataset.theme=dark?'dark':'light';
-  toggle.setAttribute('aria-pressed',String(dark));
-  toggle.querySelector('.ar-theme-label').textContent=dark?'Light mode':'Dark mode';
-  document.querySelector('meta[name="theme-color"]').content=dark?'#080A1A':'#FFFFFF';
+ function setTheme(mode){
+  root.dataset.theme=['studio','light','dark'].includes(mode)?mode:'studio';
+  toggle.value=root.dataset.theme;
+  updateChrome();
  }
- toggle.addEventListener('click',()=>setTheme(root.dataset.theme!=='dark'));
- setTheme(false);
+ function updateChrome(){
+  const color=getComputedStyle(document.body).getPropertyValue('--ar-canvas').trim();
+  document.querySelector('meta[name="theme-color"]').content=color||'#080A1A';
+ }
+ toggle.addEventListener('change',()=>setTheme(toggle.value));
+ new MutationObserver(updateChrome).observe(document.body,{attributes:true,attributeFilter:['data-ar-route']});
+ setTheme('studio');
  const stages=[
  {name:'Investigation desk',label:'FICTIONAL CASEWORK',desc:'Review the signal. Establish the facts. Record a defensible decision.',stats:[['40','Fictional cases'],['960','Ledger records'],['8','Typology scenarios']],rows:[['AR-3002 · A busy weekend','Payment velocity','case/AR-3002'],['AR-3004 · Follow the cash','Cash activity','case/AR-3004'],['AR-3003 · A new destination','Beneficiary change','case/AR-3003']]},
  {name:'Academy',label:'FREE LEARNING',desc:'Develop AML knowledge and apply it to practical exercises.',stats:[['6','Learning tracks'],['36','Lessons'],['49','Practice questions']],rows:[['Core AML concepts','Learn the foundations','learn'],['Knowledge checks','Test your understanding','quiz'],['SAR preparation','Practice fictional reporting','sar-lab']]},
