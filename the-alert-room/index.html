@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#FFFFFF">
@@ -33,7 +33,7 @@
 <script defer src="./academy-curriculum.js?v=20261213-7"></script>
 <script defer src="./sar-lab.js?v=20261213-7"></script>
 
-<script defer src="./story-init.js?v=20261213-film"></script>
+<script defer src="./story-init.js?v=20261216-tour"></script>
 <script defer src="./qa-engine.js?v=20261213-qa-v3"></script>
 <script defer src="./performance.js?v=20261214-session"></script>
 <script defer src="./frame.js?v=20261214-session"></script>
@@ -55,8 +55,8 @@
 <link rel="stylesheet" href="./orbit-v3.css?v=20261105-2">
 <link rel="stylesheet" href="./why-created.css?v=20261105-amltrace1">
 <link rel="stylesheet" href="./centered-film-v4.css?v=20261105-3">
-<link rel="stylesheet" href="./product-system.css?v=20261214-white-readable">
-<link rel="stylesheet" href="./home-film.css?v=20261214-white-readable">
+<link rel="stylesheet" href="./product-system.css?v=20261216-dual-theme">
+<link rel="stylesheet" href="./home-film.css?v=20261216-animated">
 </head>
 <body>
 <a href="#main" class="skip">Skip to main content</a>
@@ -68,28 +68,49 @@
    <a href="#home">Home</a><a href="#learn">Learn</a><a href="#workspace">Investigate</a><a href="#qa">Quality review</a><a href="#analyst">Analyst</a>
   </nav>
   <a href="#workspace" class="nav-cta">Open the workspace <span aria-hidden="true">→</span></a>
-  <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-controls="site-navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+  <button type="button" class="ar-theme-toggle" id="ar-theme-toggle" aria-label="Dark mode" aria-pressed="false"><svg class="ar-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/></svg><svg class="ar-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span class="ar-theme-label">Dark mode</span></button>
+ <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-controls="site-navigation" aria-expanded="false"><span></span><span></span><span></span></button>
  </div>
 </header>
 <main id="main" class="page"><div id="view">
 <div class="ar-home">
  <section class="ar-home-hero" aria-labelledby="home-title">
   <p class="ar-home-kicker"><span aria-hidden="true"></span> INDEPENDENT AML TRAINING PLATFORM</p>
-  <h1 id="home-title">The Alert Room.<br> <em>Investigate with confidence.</em></h1>
-  <p class="ar-home-lead">A free AML training platform. Review fictional alerts, learn investigation techniques and defend your decisions with evidence.</p>
+  <h1 id="home-title">Build the judgment.<br> <em>Follow the evidence.</em></h1>
+  <p class="ar-home-lead">The Alert Room is a free, independent training platform for financial crime investigations. Learn the concepts, investigate fictional alerts and defend your decisions.</p>
   <div class="ar-home-actions"><a class="ar-home-primary" href="#workspace">Start investigating <span aria-hidden="true">→</span></a><a class="ar-home-secondary" href="#learn">Explore Academy <span aria-hidden="true">→</span></a></div>
   <p class="ar-home-fine">Free to use · No account required · Fictional data only</p>
+ </section>
+ <section class="ar-product-tour" aria-label="Interactive illustrative product tour">
+ <div class="ar-tour-top"><strong>The Alert Room / Workspace</strong><span>Interactive product preview</span></div>
+ <div class="ar-tour-layout">
+  <div class="ar-tour-rail" role="tablist" aria-label="Preview workflow">
+   <button type="button" class="ar-tour-tab" id="ar-tour-tab-0" role="tab" aria-selected="true" aria-controls="ar-tour-panel" data-tour-step="0"><span>01</span> Investigate</button>
+   <button type="button" class="ar-tour-tab" id="ar-tour-tab-1" role="tab" aria-selected="false" aria-controls="ar-tour-panel" tabindex="-1" data-tour-step="1"><span>02</span> Learn</button>
+   <button type="button" class="ar-tour-tab" id="ar-tour-tab-2" role="tab" aria-selected="false" aria-controls="ar-tour-panel" tabindex="-1" data-tour-step="2"><span>03</span> Review</button>
+   <button type="button" class="ar-tour-tab" id="ar-tour-tab-3" role="tab" aria-selected="false" aria-controls="ar-tour-panel" tabindex="-1" data-tour-step="3"><span>04</span> Improve</button>
+  </div>
+  <div class="ar-tour-main"><div id="ar-tour-panel" class="ar-tour-panel" role="tabpanel" aria-labelledby="ar-tour-tab-0">
+   <p class="ar-tour-overline">FICTIONAL CASEWORK</p><h2>Investigation desk</h2><p>Review the signal. Establish the facts. Record a defensible decision.</p>
+   <div class="ar-tour-stats"><div><strong>40</strong><span>Fictional cases</span></div><div><strong>960</strong><span>Ledger records</span></div><div><strong>8</strong><span>Typology scenarios</span></div></div>
+   <div class="ar-tour-row"><div><strong>AR-3002 · A busy weekend</strong><small>Payment velocity</small></div><a href="#case/AR-3002">Open ↗</a></div>
+   <div class="ar-tour-row"><div><strong>AR-3004 · Follow the cash</strong><small>Cash activity</small></div><a href="#case/AR-3004">Open ↗</a></div>
+   <div class="ar-tour-row"><div><strong>AR-3003 · A new destination</strong><small>Beneficiary change</small></div><a href="#case/AR-3003">Open ↗</a></div>
+  </div></div>
+ </div>
+ <div class="ar-tour-footer"><span id="ar-tour-status">01 / 04 · Investigation desk</span><div><button type="button" id="ar-tour-motion">Pause tour</button><button type="button" id="ar-tour-next">Next step →</button></div></div>
+ <div class="ar-tour-progress" aria-hidden="true"><i></i></div>
  </section>
  <section class="ar-home-metrics" aria-label="Training platform features">
   <p><strong>40 fictional cases</strong>, 960 ledger transactions and 36 Academy lessons.</p>
  </section>
  <section class="ar-home-section" aria-labelledby="resources-title">
-  <div class="ar-home-sectionhead"><div><p class="ar-home-eyebrow">YOUR WORKSPACE</p><h2 id="resources-title">Explore the platform</h2><p>Choose where to begin.</p></div></div>
+  <div class="ar-home-sectionhead"><div><p class="ar-home-eyebrow">YOUR WORKSPACE</p><h2 id="resources-title">Practice the entire workflow.</h2><p>From the first alert to your final assessment, every step is built around evidence, reasoning and learning.</p></div></div>
   <nav class="ar-home-grid" aria-label="Training resources">
    <a class="ar-home-card" href="#workspace"><h3>Investigation desk</h3><p>Review alerts, trace payments and document evidence.</p><span class="ar-home-link">Open workspace <span aria-hidden="true">→</span></span></a>
    <a class="ar-home-card" href="#learn"><h3>Academy</h3><p>Six learning tracks, practical exercises and knowledge checks.</p><span class="ar-home-link">Explore Academy <span aria-hidden="true">→</span></span></a>
    <a class="ar-home-card" href="#qa"><h3>Quality assurance</h3><p>Evaluate your investigation against an evidence-based rubric.</p><span class="ar-home-link">Open QA <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#analyst"><h3>Analyst</h3><p>Ask about AML concepts, fictional ledgers and investigation steps.</p><span class="ar-home-link">Ask Analyst <span aria-hidden="true">→</span></span></a>
+   <a class="ar-home-card" href="#analyst"><h3>Analyst</h3><p>Explore case evidence and AML concepts with local rule-based guidance.</p><span class="ar-home-link">Ask Analyst <span aria-hidden="true">→</span></span></a>
    <a class="ar-home-card" href="#sar-lab"><h3>SAR training</h3><p>Practice structured, fictional reporting decisions and narratives.</p><span class="ar-home-link">Open SAR lab <span aria-hidden="true">→</span></span></a>
    <a class="ar-home-card" href="#progress"><h3>My progress</h3><p>Track session learning and QA performance. Export your reports.</p><span class="ar-home-link">View progress <span aria-hidden="true">→</span></span></a>
   </nav>
