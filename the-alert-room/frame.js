@@ -41,7 +41,7 @@ function makePage(html,title){
  document.body.dataset.arRoute=pageRoute().name;
  document.body.classList.toggle('desk-mode',['workspace','case','qa','reviewer','progress'].includes(pageRoute().name));
  root.innerHTML=html;
- if(changed&&!matchMedia('(prefers-reduced-motion:reduce)').matches)root.animate([{opacity:.3,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:document.body.classList.contains('desk-mode')?180:460,easing:'cubic-bezier(.16,1,.3,1)'});
+ if(changed&&!(pageRoute().name==='home'&&pageRoute().id)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)root.animate([{opacity:.3,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:document.body.classList.contains('desk-mode')?180:460,easing:'cubic-bezier(.16,1,.3,1)'});
  if(pageRoute().name==='workspace')queueRefresh();
  document.title=title==='Home'?'The Alert Room':title+' | The Alert Room';
  if(changed)routeFocus();

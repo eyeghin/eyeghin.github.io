@@ -51,6 +51,6 @@
   if(!['about','contact','contact-details'].includes(anchor)){
    if(!anchor||anchor==='home')requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));return;
   }
-  requestAnimationFrame(()=>{const node=document.getElementById(anchor);if(!node)return;node.scrollIntoView({block:'start'});node.tabIndex=-1;node.focus({preventScroll:true})});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(location.hash.split('/')[1]!==anchor||document.body.dataset.arRoute!=='home')return;const node=document.getElementById(anchor);if(!node)return;node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'start',behavior:'instant'}); }));
  }};
 })();
