@@ -29,6 +29,9 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await page.locator('.ar-concept-photo').count(),3);
   assert.ok(await page.locator('.ar-brand-mark svg').first().isVisible());
   assert.equal(await page.locator('.ar-editorial-chapter').count(),2);
+  assert.equal(await page.locator('.ar-editorial-step').count(),3);
+  assert.equal(await page.locator('.ar-compact-editorial').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+  assert.ok(await page.locator('.ar-editorial-step').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).borderRadius==='0px')),'Editorial rows must remain unboxed');
   assert.equal(await page.locator('.ar-product-tour,.ar-home-grid,.ar-home-cases').count(),0,'Editorial home must not duplicate product pages');
   assert.ok(await page.locator('.ar-editorial-principle').isVisible());
   assert.ok(await page.locator('.ar-home-nav-icon').isVisible());
@@ -73,7 +76,7 @@ async function fillEventEvidence(page,ids,decision){
   assert.equal(await page.locator('#view .console-main').evaluate(el=>getComputedStyle(el).backgroundColor),homeStyle.canvas,'Home and investigation use the same canvas');
   await page.goto(BASE+'#home',{waitUntil:'networkidle'});
   await page.locator('a[href="#home/about"]').first().click();await page.waitForURL(/#home\/about$/);await page.waitForSelector('#about-title');
-  assert.match(await page.locator('#about-title').innerText(),/A training space for the financially curious/);
+  assert.match(await page.locator('#about-title').innerText(),/Financial crime training, made practical/);
   assert.equal(await page.locator('#about svg, #about video').count(),0);
   await page.screenshot({path:path.join(OUT,'20-why-desktop.jpg'),type:'jpeg',quality:86});
   const whyMobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
