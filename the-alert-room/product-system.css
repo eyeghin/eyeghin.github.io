@@ -523,3 +523,5 @@ html body[data-ar-route] #view .ar-study-feature{min-height:190px;border-radius:
 html body[data-ar-route] #view .ar-study-feature-icon{border-radius:12px}
 @media(max-width:620px){html body[data-ar-route] #view .ar-customer-identity{padding:15px;gap:12px}.ar-customer-portrait{width:64px;height:64px}html body[data-ar-route] #view .ar-customer-identity h3{font-size:19px!important}html body[data-ar-route] #view .ops-case-header{padding:18px!important}}
 @media(max-width:1000px){html body[data-ar-route] .nav-shell.open .top-links a{font-size:16px!important}}
+
+.ar-customer-portrait[class*="ar-portrait-"]{background-image:url('./customer-portraits.svg');background-size:200% 200%;background-repeat:no-repeat}.ar-portrait-0{background-position:0 0}.ar-portrait-1{background-position:100% 0}.ar-portrait-2{background-position:0 100%}.ar-portrait-3{background-position:100% 100%}
