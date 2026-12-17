@@ -81,11 +81,11 @@ makePage('<section class="wrap ar-academy-header"><div class="eyebrow">ACADEMY /
 function updateStudyFilter(){
  const search=$('#ar-study-search'),result=$('#ar-study-result');if(!search||!result)return;
  const q=search.value.trim().toLowerCase(),active=$('[data-study-filter][aria-pressed="true"]')?.dataset.studyFilter||'all';let count=0,lessons=0;
- $('[data-study-track]').forEach(card=>{const c=getCourse(card.dataset.studyTrack);const searchable=[c.name,c.desc,c.level,...c.lessons.map(l=>l[0])].join(' ').toLowerCase();const show=(active==='all'||active===c.id)&&(!q||searchable.includes(q));card.hidden=!show;if(show){count++;lessons+=c.lessons.length}});
+ $$('[data-study-track]').forEach(card=>{const c=getCourse(card.dataset.studyTrack);const searchable=[c.name,c.desc,c.level,...c.lessons.map(l=>l[0])].join(' ').toLowerCase();const show=(active==='all'||active===c.id)&&(!q||searchable.includes(q));card.hidden=!show;if(show){count++;lessons+=c.lessons.length}});
  result.textContent=count?count+' learning track'+(count===1?'':'s')+' · '+lessons+' lessons':'No matching learning tracks. Try another search or choose All tracks.';
 }
 document.addEventListener('input',e=>{if(e.target.id==='ar-study-search')updateStudyFilter()});
-document.addEventListener('click',e=>{const chip=e.target.closest('[data-study-filter]');if(!chip)return;$('[data-study-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===chip)));updateStudyFilter()});
+document.addEventListener('click',e=>{const chip=e.target.closest('[data-study-filter]');if(!chip)return;$$('[data-study-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===chip)));updateStudyFilter()});
 function course(id){
 const c=getCourse(id);if(!c)return notfound();
 makePage(publicIntro('ACADEMY / MODULE '+safe(c.tag),safe(c.name),safe(c.level+' · '+c.desc))+'<section class="wrap" style="padding-bottom:115px"><div class="well"><div class="well-head"><h2>Lesson index</h2><span>'+c.lessons.length+' topics / practice exercises</span></div>'+c.lessons.map((l,i)=>'<a class="ar-lesson-row" href="#lesson/'+safe(id)+'-'+i+'"><span class="eyebrow" style="color:#657080">'+String(i+1).padStart(2,'0')+'</span><span><strong style="font-size:21px;letter-spacing:-.04em;font-weight:550">'+safe(l[0])+'</strong><small style="display:block;color:#657080;margin-top:7px;font-size:12px">'+safe(l[1])+'</small></span><span class="ar-lesson-status">'+ (state.lessons[id+'-'+i]?'✓ Complete':'Open ↗')+'</span></a>').join('')+'</div><div style="display:flex;gap:10px;margin-top:30px">'+link('#learn','All modules')+link('#quiz','Knowledge check','primary')+(id==='investigations'?link('#sar-lab','SAR practice lab'): '')+'</div></section>','Course');
