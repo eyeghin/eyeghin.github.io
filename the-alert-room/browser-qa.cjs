@@ -86,7 +86,7 @@ async function fillEventEvidence(page,ids,decision){
   await page.goto(BASE+'#workspace',{waitUntil:'networkidle'});
   await page.waitForSelector('.ar-product-shell');
   const product=await page.evaluate(()=>({route:document.body.dataset.arRoute,nav:getComputedStyle(document.querySelector('.nav-shell')).backgroundColor,rail:getComputedStyle(document.querySelector('.ops-rail-link.active')).backgroundColor,card:getComputedStyle(document.querySelector('.ops-table-frame')).borderTopLeftRadius,overflow:document.documentElement.scrollWidth-innerWidth}));
-  assert.equal(product.route,'workspace');assert.equal(product.nav,'rgb(255, 255, 255)');assert.equal(product.rail,'rgb(241, 242, 250)');assert.equal(product.card,'12px');assert.ok(product.overflow<=2);
+  assert.equal(product.route,'workspace');assert.equal(product.nav,'rgb(255, 255, 255)');assert.equal(product.rail,'rgb(241, 242, 250)');assert.equal(product.card,'14px');assert.ok(product.overflow<=2);
   await page.goto(BASE+'#case/AR-3002/ledger',{waitUntil:'networkidle'});
   await page.waitForSelector('.ar-ledger-table');
   assert.equal(await page.locator('.ar-tx-row[data-scope="alert"]').count(),9);
