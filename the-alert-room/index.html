@@ -33,7 +33,7 @@
 <script defer src="./academy-curriculum.js?v=20261213-7"></script>
 <script defer src="./sar-lab.js?v=20261213-7"></script>
 
-<script defer src="./story-init.js?v=20261216-cinematic"></script>
+<script defer src="./story-init.js?v=20261217-approved"></script>
 <script defer src="./qa-engine.js?v=20261213-qa-v3"></script>
 <script defer src="./performance.js?v=20261214-session"></script>
 <script defer src="./frame.js?v=20261216-profiles"></script>
@@ -57,13 +57,158 @@
 <link rel="stylesheet" href="./centered-film-v4.css?v=20261105-3">
 <link rel="stylesheet" href="./product-system.css?v=20261216-cohesive">
 <link rel="stylesheet" href="./home-film.css?v=20261216-cinematic">
+<style>
+/* Release polish: shared Studio tokens and responsive editorial rhythm. */
+html body[data-ar-route] .nav-shell .nav-cta,html body[data-ar-route] #view .btn.btn-primary,html body[data-ar-route] #view a.ops-case-next.ops-case-next{background:var(--ar-action)!important;color:var(--ar-on-action)!important;border-color:var(--ar-action)!important}
+html body[data-ar-route] .nav-shell .nav-cta:hover,html body[data-ar-route] #view .btn.btn-primary:hover,html body[data-ar-route] #view a.ops-case-next.ops-case-next:hover{background:var(--ar-violet)!important;color:var(--ar-on-accent)!important;border-color:var(--ar-violet)!important}
+html body[data-ar-route] #view :is(.well-head,.sideblock,.ar-study-feature,.learning-tile){overflow-wrap:anywhere}
+html body[data-ar-route] #view :is(.well-head,.ar-study-feature,.learning-tile) :is(h2,h3){text-wrap:balance}
+html body[data-ar-route] #view .data-scroll{scrollbar-color:var(--ar-muted) var(--ar-soft)}
+html body[data-ar-route] #view .data-grid td small{line-height:1.55}
+html body[data-ar-route] #view .ar-customer-identity>div:last-child{min-width:0;overflow-wrap:anywhere}
+html body[data-ar-route="home"] #view .ar-home-hero{min-height:clamp(600px,77svh,820px)}
+html body[data-ar-route="home"] #view .ar-home #home-title,html body[data-ar-route="home"] #view .ar-home-sectionhead h2{text-wrap:balance}
+html body[data-ar-route="home"] #view .ar-home-hero .ar-home-lead{text-wrap:pretty}
+html body[data-ar-route="home"] #view .ar-home-metrics{padding:0 0 30px}
+html body[data-ar-route="home"] #view .ar-home-metrics p{font-size:15px;max-width:740px;margin:auto;line-height:1.7}
+html body[data-ar-route="home"] #view .ar-home-grid{border-top:0;gap:10px}
+html body[data-ar-route="home"] #view .ar-home .ar-home-card{margin:0;min-width:0}
+html body[data-ar-route="home"] #view .ar-home-card .ar-home-link{white-space:normal}
+html body[data-ar-route="home"] #view .ar-home .ar-home-card:focus-visible{border-color:var(--ar-violet)!important}
+html body[data-ar-route="home"] #view .ar-hero-motion{min-height:44px;padding:10px 16px}
+@media(min-width:900px){
+html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-card{display:grid;grid-template-columns:minmax(190px,1fr) minmax(240px,1.45fr) minmax(150px,auto);align-items:center;gap:28px;padding:24px 28px}
+html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-card:hover{padding:24px 28px}
+html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-card :is(h3,p,.ar-home-link){margin:0;padding:0}
+html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-link{justify-self:end}
+}
+@media(max-width:700px){
+html body[data-ar-route="home"] #view .ar-home-hero{min-height:0;padding-bottom:76px}
+html body[data-ar-route="home"] #view .ar-hero-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;max-width:360px}
+html body[data-ar-route="home"] #view .ar-hero-facts>div{padding:13px 8px;border-right:0;border-bottom:1px solid var(--ar-line)}
+html body[data-ar-route="home"] #view .ar-hero-facts>div:nth-child(odd){border-right:1px solid var(--ar-line)}
+html body[data-ar-route="home"] #view .ar-hero-facts>div:nth-child(n+3){border-bottom:0}
+html body[data-ar-route="home"] #view .ar-hero-facts span{font-size:13px}
+html body[data-ar-route="home"] #view .ar-home .ar-home-card,html body[data-ar-route="home"] #view .ar-home .ar-home-card:hover{padding:20px}
+html body[data-ar-route="home"] #view .ar-tour-row>div{min-width:0;overflow-wrap:anywhere}
+html body[data-ar-route="home"] #view .ar-tour-footer>div{flex-wrap:wrap}
+}
+@media(max-width:390px){
+html body[data-ar-route] .nav-inner{flex-wrap:wrap!important}
+html body[data-ar-route] .nav-shell .brand-word{font-size:clamp(14px,4vw,17px)!important}
+html body[data-ar-route] #view .ar-study-feature-row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+html body[data-ar-route] #view *,html body[data-ar-route] #view *::before,html body[data-ar-route] #view *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+<style id="ar-type-system">
+/* Canonical typography and spacing system, all routes. */
+:root{--ar-font:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ar-display:clamp(44px,5.5vw,76px);--ar-page-title:clamp(36px,3.35vw,48px);--ar-section-title:clamp(26px,2.5vw,32px);--ar-panel-title:22px;--ar-subtitle:18px;--ar-copy:16px;--ar-secondary:14px;--ar-meta:13px;--ar-space-1:8px;--ar-space-2:16px;--ar-space-3:24px;--ar-space-4:32px;--ar-space-5:48px}
+html body[data-ar-route]{font-family:var(--ar-font)!important;font-size:var(--ar-copy);line-height:1.6;font-optical-sizing:auto}
+html body[data-ar-route] :is(button,input,textarea,select){font-family:var(--ar-font)!important}
+html body[data-ar-route] #view :is(h1,h2,h3,h4,h5,h6){font-family:var(--ar-font)!important;font-style:normal;overflow-wrap:break-word}
+html body[data-ar-route]:not([data-ar-route="home"]) #view :is(h1,.inner-hero h1,.desk-pagehead h1,.console-top h1,.ops-case-header h1,.ar-academy-header h1){font-size:var(--ar-page-title)!important;font-weight:730!important;letter-spacing:-.045em!important;line-height:1.14!important;margin:12px 0 16px!important;text-wrap:balance}
+html body[data-ar-route] #view h2{font-size:var(--ar-section-title)!important;font-weight:700!important;line-height:1.22!important;letter-spacing:-.035em!important}
+html body[data-ar-route] #view h3{font-size:var(--ar-panel-title)!important;font-weight:680!important;line-height:1.3!important;letter-spacing:-.025em!important}
+html body[data-ar-route] #view h4{font-size:var(--ar-subtitle)!important;font-weight:650!important;line-height:1.4!important;letter-spacing:-.015em!important}
+html body[data-ar-route] #view :is(.well-head h2,.well-head h3,.ops-table-head h2,.sideblock h3,.ar-study-feature h2,.learning-tile h3,.ar-customer-identity h3,.ops-mobile-card h3,.ar-performance-rec h3){font-size:var(--ar-panel-title)!important;line-height:1.3!important;letter-spacing:-.025em!important}
+html body[data-ar-route] #view :is(.ops-case-stephead h2,.ar-study-heading,.section-title){font-size:var(--ar-section-title)!important;line-height:1.22!important}
+html body[data-ar-route] #view :is(p,li,dd,.body-copy,.learning-tile p,.ar-home-card p,.article-body>p,.ar-performance-rec p,.ar-sar-check p){font-size:var(--ar-copy)!important;line-height:1.65!important}
+html body[data-ar-route] #view :is(.desk-pagehead p,.console-top p,.ops-case-header p,.ar-academy-header .ar-academy-lead,.inner-hero .lead){font-size:var(--ar-subtitle)!important;line-height:1.55!important;max-width:72ch}
+html body[data-ar-route] #view :is(.eyebrow,.micro-label,.console-kicker,.private-note,.note-text,.form-help,.table-foot,.ops-disclaimer,.ar-level,.ar-lesson-status,.tile-number,.ar-scope,.ops-status,.ops-priority,.tag,.ar-home-index,.ar-home-eyebrow,.ar-tour-overline){font-size:var(--ar-meta)!important;line-height:1.45!important}
+html body[data-ar-route] #view :is(label,.field-control,.notice,.insight,.qa-finding,.context-grid dd,.score-row,.ar-performance-module,.ar-study-chip,.queue-segments button,.ops-case-steps a){font-size:var(--ar-secondary)!important;line-height:1.55!important}
+html body[data-ar-route] #view :is(.field-control,input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:var(--ar-copy)!important;line-height:1.5!important}
+html body[data-ar-route] #view :is(.data-grid td,.data-grid td strong){font-size:15px!important;line-height:1.5!important;font-variant-numeric:tabular-nums}
+html body[data-ar-route] #view :is(.data-grid th,.data-grid td small,.ops-open-case,.transaction-id){font-size:var(--ar-meta)!important;line-height:1.5!important}
+html body[data-ar-route] #view :is(.well-head,.ops-table-head){padding:var(--ar-space-2) var(--ar-space-3)!important;gap:var(--ar-space-2);align-items:center}
+html body[data-ar-route] #view :is(.well-head,.ops-table-head) :is(h2,h3){margin:0!important}
+html body[data-ar-route] #view :is(.well-head>span,.ops-table-head>span,.ar-lesson-row small,.tile-bottom,.ar-study-feature-action,.ar-customer-identity p){font-size:var(--ar-secondary)!important;line-height:1.45!important}
+html body[data-ar-route] #view :is(.desk-summary,.metric-strip,.ledger-summary,.case-summary-bar) span{font-size:var(--ar-meta)!important;line-height:1.45!important}
+html body[data-ar-route] #view :is(.desk-summary,.metric-strip,.ledger-summary) strong{font-size:clamp(26px,2.6vw,36px)!important;line-height:1.15!important;letter-spacing:-.045em!important;font-weight:720!important}
+html body[data-ar-route] #view :is(.btn,.button,.button-outline,.connect-button,.ops-case-next,.queue-pagination button,.exercise-choices button,.quiz-choice){font-size:var(--ar-copy)!important;line-height:1.35!important;font-weight:650!important}
+html body[data-ar-route] #view .ar-product-shell .console-main{padding:clamp(24px,3vw,40px);min-width:0}
+html body[data-ar-route] #view .ops-rail-link{font-size:var(--ar-secondary)!important;line-height:1.4!important;letter-spacing:0!important}
+html body[data-ar-route] #view .ops-rail-support button{font-size:var(--ar-secondary)!important}
+html body[data-ar-route] #view .ar-lesson-row strong{font-size:var(--ar-subtitle)!important;line-height:1.35!important}
+html body[data-ar-route] .nav-shell .brand-word{font-size:18px!important;line-height:1.2!important;font-weight:750!important;letter-spacing:-.04em!important}
+html body[data-ar-route] .nav-shell .top-links a{font-size:var(--ar-copy)!important;line-height:1.4!important;font-weight:600!important}
+html body[data-ar-route] .nav-shell :is(.nav-cta,.ar-theme-toggle){font-size:var(--ar-secondary)!important;line-height:1.35!important}
+html body[data-ar-route] .footer :is(a,p){font-size:var(--ar-secondary)!important;line-height:1.65!important}
+html body[data-ar-route] .footer :is(small,.footer-bottom){font-size:var(--ar-meta)!important;line-height:1.6!important}
+html body[data-ar-route="home"] #view .ar-home #home-title{font-size:var(--ar-display)!important;line-height:1.07!important;font-weight:750!important;letter-spacing:-.055em!important}
+html body[data-ar-route="home"] #view .ar-home #home-title em{font-size:var(--ar-section-title)!important;line-height:1.24!important;font-weight:600!important;letter-spacing:-.025em!important}
+html body[data-ar-route="home"] #view .ar-home-hero .ar-home-lead{font-size:var(--ar-subtitle)!important;line-height:1.65!important}
+html body[data-ar-route="home"] #view .ar-home :is(.ar-home-sectionhead h2,.ar-home-about h2){font-size:var(--ar-section-title)!important;line-height:1.22!important}
+html body[data-ar-route="home"] #view .ar-home :is(.ar-home-card h3,.ar-home-contact h2){font-size:var(--ar-panel-title)!important;line-height:1.3!important}
+html body[data-ar-route="home"] #view .ar-home :is(.ar-home-link,.ar-home-textlink){font-size:var(--ar-secondary)!important;line-height:1.5!important}
+html body[data-ar-route="home"] #view .ar-home-about{display:flex;flex-direction:column;align-items:stretch;gap:var(--ar-space-3)}
+html body[data-ar-route="home"] #view .ar-home-about-note{padding:var(--ar-space-3) 0 0;border-left:0;border-top:1px solid var(--ar-line)}
+html body[data-ar-route] #analyst-drawer :is(.analyst-message .content,.analyst-welcome p,#analyst-input){font-size:var(--ar-copy)!important;line-height:1.6!important}
+html body[data-ar-route] #analyst-drawer :is(.ag-quick button,.ag-context label,#analyst-clear){font-size:var(--ar-secondary)!important;line-height:1.45!important}
+html body[data-ar-route] #analyst-drawer .ag-disclosure{font-size:var(--ar-meta)!important;line-height:1.5!important}
+@media(max-width:740px){
+:root{--ar-display:clamp(40px,9vw,60px);--ar-page-title:clamp(32px,6vw,40px);--ar-section-title:26px;--ar-panel-title:20px;--ar-subtitle:17px}
+html body[data-ar-route] #view .ar-product-shell .console-main{padding:16px;min-width:0}
+html body[data-ar-route] #view :is(.well-head,.ops-table-head){padding:16px!important;gap:8px;flex-wrap:wrap}
+html body[data-ar-route] #view .ar-study-feature-row{grid-template-columns:minmax(0,1fr)}
+html body[data-ar-route] #view .ar-study-feature{min-height:0}
+html body[data-ar-route] #view :is(.data-grid td,.data-grid td strong){font-size:14px!important}
+html body[data-ar-route] #view :is(.desk-summary,.metric-strip,.ledger-summary) strong{font-size:26px!important}
+}
+
+</style>
+<style id="ar-editorial-system">
+/* Editorial homepage: a distinct introduction, no operational dashboard. */
+html body[data-ar-route] .nav-shell #site-back:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;flex:none;padding:8px 12px;background:var(--ar-paper);border:1px solid var(--ar-line);border-radius:9px;color:var(--ar-ink)!important;font:600 14px/1.3 var(--ar-font)!important;text-decoration:none}
+html body[data-ar-route] .nav-shell #site-back[hidden]{display:none!important}
+#site-back>span:first-child{font-size:22px;line-height:1}
+html body[data-ar-route] .nav-shell #site-back:hover{border-color:var(--ar-violet);background:var(--ar-soft)}
+html body[data-ar-route] .nav-shell .brand{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;flex:none}
+.ar-home-nav-icon{display:grid;place-items:center;width:27px;height:27px;color:var(--ar-violet)}
+.ar-home-nav-icon svg{width:23px;height:23px}
+html body[data-ar-route]:not([data-ar-route="home"]) .nav-shell .nav-cta{display:none!important}
+html body[data-ar-route] .nav-inner{gap:16px!important}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-hero{min-height:0;padding:70px 24px 62px;margin:0;border-bottom:1px solid var(--ar-line)}
+html body[data-ar-route="home"] #view .ar-editorial-opening{position:relative;z-index:1;max-width:880px;width:100%;margin:0 auto;text-align:center}
+html body[data-ar-route="home"] #view .ar-editorial-home #home-title{font-size:clamp(52px,6.9vw,98px)!important;letter-spacing:-.075em!important;margin:20px auto 20px!important}
+html body[data-ar-route="home"] #view .ar-editorial-home #home-title em{font-size:clamp(24px,3.1vw,42px)!important;letter-spacing:-.04em!important;margin-top:10px}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-lead{max-width:680px;font-size:20px!important;margin:0 auto 27px}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-actions{margin:0 auto;justify-content:center;gap:10px}
+.ar-editorial-art{position:relative;z-index:1;width:min(100%,1120px);margin:12px auto 0;padding:0}
+.ar-editorial-art svg{display:block;width:100%;height:auto;max-height:340px;margin:0 auto;filter:drop-shadow(0 20px 45px #080A1A55)}
+.ar-editorial-art figcaption{display:flex;justify-content:space-between;gap:12px;width:min(100%,740px);margin:0 auto;padding:12px 0 0;border-top:1px solid var(--ar-line);font-size:13px;line-height:1.5;color:var(--ar-muted);letter-spacing:.025em}
+.ar-art-trace{animation:ar-art-breathe 5s ease-in-out infinite alternate}
+@keyframes ar-art-breathe{from{opacity:.55}to{opacity:1}}
+.ar-home-hero[data-motion="paused"] .ar-art-trace{animation-play-state:paused!important}
+html[data-theme="light"] .ar-editorial-art svg{filter:drop-shadow(0 16px 24px #101D3426)}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-fine{margin-top:20px;font-size:13px!important}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-editorial-chapter{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.4fr);gap:clamp(30px,7vw,100px);width:min(1040px,calc(100% - 64px));margin:0 auto;padding:clamp(54px,8vw,108px) 0!important;border:0!important;border-bottom:1px solid var(--ar-line)!important;border-radius:0!important;background:transparent!important;align-items:start}
+.ar-editorial-chapter-label>span{font:650 38px/1 var(--ar-font);letter-spacing:-.055em;color:var(--ar-violet)}
+html body[data-ar-route="home"] #view .ar-editorial-chapter-label .ar-home-eyebrow{margin-top:14px;font-size:13px!important;letter-spacing:.12em}
+html body[data-ar-route="home"] #view .ar-editorial-copy h2{font-size:clamp(34px,4.2vw,59px)!important;line-height:1.08!important;margin:0 0 24px!important;letter-spacing:-.055em!important}
+html body[data-ar-route="home"] #view .ar-editorial-copy p{margin:0 0 20px!important;font-size:18px!important;line-height:1.7!important;max-width:67ch}
+html body[data-ar-route="home"] #view .ar-editorial-copy .ar-editorial-lead{font-size:clamp(21px,2.1vw,28px)!important;color:var(--ar-ink)!important;font-weight:550;line-height:1.5!important}
+html body[data-ar-route="home"] #view .ar-editorial-copy .ar-home-textlink{display:inline-flex;min-height:44px;align-items:center;font-size:16px!important}
+html body[data-ar-route="home"] #view .ar-editorial-principle{width:min(1040px,calc(100% - 64px));margin:64px auto;padding:clamp(32px,6vw,78px);background:var(--ar-paper);border:1px solid var(--ar-line);border-radius:24px;text-align:center}
+html body[data-ar-route="home"] #view .ar-editorial-principle h2{font-size:clamp(30px,4vw,51px)!important;line-height:1.15!important;margin:18px auto 20px!important}
+html body[data-ar-route="home"] #view .ar-editorial-principle p:not(.ar-home-eyebrow){max-width:680px;margin:0 auto 20px;font-size:17px!important;line-height:1.65!important}
+html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-contact{width:min(1040px,calc(100% - 64px));margin:0 auto;padding:28px 0 36px;display:flex;flex-direction:row;justify-content:space-between;align-items:center}
+@media(max-width:1150px){html body[data-ar-route] .nav-inner{gap:10px!important}html body[data-ar-route] #site-back-label{display:none}}
+@media(max-width:700px){html body[data-ar-route] .nav-shell .brand{gap:5px}html body[data-ar-route] .nav-shell .brand-word{font-size:14px!important}.ar-home-nav-icon{width:21px;height:21px}.ar-home-nav-icon svg{width:19px;height:19px}html body[data-ar-route] .nav-inner{gap:8px!important}html body[data-ar-route] .nav-shell #site-back:not([hidden]){padding:6px;min-width:40px;min-height:44px}html body[data-ar-route] .nav-shell .ar-theme-toggle{min-width:70px;padding:6px;font-size:13px!important}html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-hero{padding:53px 18px 67px}html body[data-ar-route="home"] #view .ar-editorial-home #home-title{font-size:clamp(42px,10vw,60px)!important}html body[data-ar-route="home"] #view .ar-editorial-home #home-title em{font-size:clamp(22px,5.5vw,30px)!important}html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-lead{font-size:17px!important}.ar-editorial-art{margin-top:24px}.ar-editorial-art figcaption{font-size:11px;flex-wrap:wrap}html body[data-ar-route="home"] #view .ar-editorial-home .ar-editorial-chapter{width:calc(100% - 36px);grid-template-columns:1fr;gap:16px;padding:48px 0!important}.ar-editorial-chapter-label{display:flex;align-items:center;gap:12px}.ar-editorial-chapter-label>span{font-size:25px}html body[data-ar-route="home"] #view .ar-editorial-chapter-label .ar-home-eyebrow{margin:0}html body[data-ar-route="home"] #view .ar-editorial-copy h2{font-size:34px!important}html body[data-ar-route="home"] #view .ar-editorial-copy p{font-size:16px!important}html body[data-ar-route="home"] #view .ar-editorial-copy .ar-editorial-lead{font-size:20px!important}html body[data-ar-route="home"] #view .ar-editorial-principle{width:calc(100% - 36px);margin:32px auto;padding:30px 20px}html body[data-ar-route="home"] #view .ar-editorial-home .ar-home-contact{width:calc(100% - 36px);align-items:flex-start;flex-direction:column}}
+@media(max-width:360px){html body[data-ar-route] .nav-shell .brand-word{font-size:12px!important}html body[data-ar-route] .nav-shell .brand{gap:3px}html body[data-ar-route] .nav-inner{gap:5px!important;padding-inline:9px!important}}
+@media(prefers-reduced-motion:reduce){.ar-art-trace{animation:none!important}}
+
+</style>
+<link rel="stylesheet" href="./approved-home-imagery.css?v=1">
+<link rel="stylesheet" href="./approved-home.css?v=20261217-1">
 </head>
 <body>
 <a href="#main" class="skip">Skip to main content</a>
 <header class="nav-shell">
  <div class="nav-inner">
   <a id="site-back" href="#home" class="site-back" aria-label="Back" hidden><span aria-hidden="true">←</span><span id="site-back-label">Back</span></a>
-  <a href="#home" class="brand" aria-label="The Alert Room home"><span class="brand-word">THE ALERT ROOM<span class="brand-dot">.</span></span></a>
+  <a href="#home" class="brand" aria-label="The Alert Room home"><span class="ar-home-nav-icon ar-brand-mark" aria-hidden="true"><svg viewBox="0 0 46 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 22 15 10 10 34 0 46Z"/><path d="M17 13 30 2 24 29 12 42Z" opacity=".87"/><path d="M32 9 45 0 39 23 27 35Z" opacity=".72"/></svg></span><span class="brand-word">The Alert Room</span></a>
   <nav class="top-links" id="site-navigation" aria-label="Main navigation">
    <a href="#home">Home</a><a href="#learn">Learn</a><a href="#workspace">Investigate</a><a href="#qa">Quality review</a><a href="#analyst">Analyst</a>
   </nav>
@@ -73,64 +218,66 @@
  </div>
 </header>
 <main id="main" class="page"><div id="view">
-<div class="ar-home">
+<div class="ar-home ar-editorial-home ar-approved-home">
  <section class="ar-home-hero" aria-labelledby="home-title">
-  <div class="ar-liquid-stage" aria-hidden="true"><div class="ar-satin-scene"></div></div>
-  <p class="ar-home-kicker"><span aria-hidden="true"></span> INDEPENDENT LEARNING ENVIRONMENT</p>
-  <h1 id="home-title">The Alert Room.<br><em>AML &amp; financial crime training.</em></h1>
-  <p class="ar-home-lead">An independent, free training platform for anti-money laundering and financial-crime investigations. Explore fictional customer profiles, examine transaction evidence, develop your case narrative and learn through transparent quality review.</p>
-  <div class="ar-home-actions"><a class="ar-home-primary" href="#workspace">Start investigating <span aria-hidden="true">→</span></a><a class="ar-home-secondary" href="#learn">Explore Academy <span aria-hidden="true">→</span></a></div>
-  <p class="ar-home-fine">Free access · No account required · All data fictional</p><div class="ar-hero-facts" aria-label="Platform content"><div><strong>40</strong><span>Training cases</span></div><div><strong>960</strong><span>Ledger records</span></div><div><strong>36</strong><span>Academy lessons</span></div><div><strong>8</strong><span>Case typologies</span></div></div>
- </section>
- <section class="ar-product-tour" aria-label="Interactive illustrative product tour">
- <div class="ar-tour-top"><strong>The Alert Room / Workspace</strong><span>Interactive product preview</span></div>
- <div class="ar-tour-layout">
-  <div class="ar-tour-rail" role="tablist" aria-label="Preview workflow">
-   <button type="button" class="ar-tour-tab" id="ar-tour-tab-0" role="tab" aria-selected="true" aria-controls="ar-tour-panel" data-tour-step="0"><span>01</span> Investigate</button>
-   <button type="button" class="ar-tour-tab" id="ar-tour-tab-1" role="tab" aria-selected="false" aria-controls="ar-tour-panel" tabindex="-1" data-tour-step="1"><span>02</span> Learn</button>
-   <button type="button" class="ar-tour-tab" id="ar-tour-tab-2" role="tab" aria-selected="false" aria-controls="ar-tour-panel" tabindex="-1" data-tour-step="2"><span>03</span> Review</button>
-   <button type="button" class="ar-tour-tab" id="ar-tour-tab-3" role="tab" aria-selected="false" aria-controls="ar-tour-panel" tabindex="-1" data-tour-step="3"><span>04</span> Improve</button>
+  <div class="ar-concept-ambient" aria-hidden="true"></div>
+  <div class="ar-concept-panels">
+   <article class="ar-concept-panel ar-concept-panel--investigate">
+    <div class="ar-concept-photo" aria-hidden="true"></div>
+    <div class="ar-panel-top"><span>The Alert Room</span><a href="#home/about" aria-label="Discover the story" class="ar-panel-round">↓</a></div>
+    <div class="ar-panel-copy">
+     <p class="ar-panel-kicker">INDEPENDENT · FREE · EDUCATIONAL</p>
+     <h1 id="home-title">Learn the art of <em>financial crime</em> investigation.</h1>
+     <p class="ar-home-lead">An independent training platform for AML, fraud, case review and evidence-led analysis.</p>
+     <div class="ar-home-actions"><a class="ar-home-primary" href="#workspace">Enter the workspace <span aria-hidden="true">↗</span></a><a class="ar-story-link" href="#home/about"><span aria-hidden="true">▷</span> Discover the story</a></div>
+    </div>
+   </article>
+   <article class="ar-concept-panel ar-concept-panel--evidence">
+    <div class="ar-concept-photo" aria-hidden="true"></div>
+    <div class="ar-panel-top"><span>The Alert Room</span><a href="#learn" aria-label="Explore the Academy" class="ar-panel-round">↗</a></div>
+    <div class="ar-panel-copy">
+     <h2><em>40</em> fictional cases<br><em>36</em> learning lessons</h2>
+     <p class="ar-panel-description">Independent. Free. Educational.</p>
+     <a class="ar-panel-outline" href="#learn">Built for curious analysts <span aria-hidden="true">↗</span></a>
+    </div>
+   </article>
+   <article class="ar-concept-panel ar-concept-panel--review">
+    <div class="ar-concept-photo" aria-hidden="true"></div>
+    <div class="ar-panel-top"><span>The Alert Room</span><a href="#qa" aria-label="Explore quality review" class="ar-panel-round">↗</a></div>
+    <div class="ar-panel-copy">
+     <h2>Evidence-led <em>review.</em></h2>
+     <p class="ar-panel-description">Practice. Investigate. Decide.</p>
+     <div class="ar-panel-topics">
+      <a href="#learn"><span aria-hidden="true">◇</span> AML &amp; financial crime</a>
+      <a href="#workspace"><span aria-hidden="true">▱</span> Case review &amp; analysis</a>
+      <a href="#qa"><span aria-hidden="true">◎</span> Risk, typologies &amp; red flags</a>
+     </div>
+    </div>
+   </article>
   </div>
-  <div class="ar-tour-main"><div id="ar-tour-panel" class="ar-tour-panel" role="tabpanel" aria-labelledby="ar-tour-tab-0">
-   <p class="ar-tour-overline">FICTIONAL CASEWORK</p><h2>Investigation desk</h2><p>Review the signal. Establish the facts. Record a defensible decision.</p>
-   <div class="ar-tour-stats"><div><strong>40</strong><span>Fictional cases</span></div><div><strong>960</strong><span>Ledger records</span></div><div><strong>8</strong><span>Typology scenarios</span></div></div>
-   <div class="ar-tour-row"><div><strong>AR-3002 · A busy weekend</strong><small>Payment velocity</small></div><a href="#case/AR-3002">Open ↗</a></div>
-   <div class="ar-tour-row"><div><strong>AR-3004 · Follow the cash</strong><small>Cash activity</small></div><a href="#case/AR-3004">Open ↗</a></div>
-   <div class="ar-tour-row"><div><strong>AR-3003 · A new destination</strong><small>Beneficiary change</small></div><a href="#case/AR-3003">Open ↗</a></div>
-  </div></div>
+  <div class="ar-home-wave" aria-hidden="true"><svg viewBox="0 0 1440 112" preserveAspectRatio="none"><path fill="#DAD0F7" d="M0 5C330 100 1010 116 1440 0V112H0Z"/><path fill="#fff" d="M0 29C340 112 1080 117 1440 24V112H0Z"/></svg></div>
+ </section>
+ <div class="ar-white-editorial">
+  <section id="about" class="ar-about-flow" aria-labelledby="about-title">
+   <div class="ar-about-intro"><p class="ar-home-eyebrow">ABOUT THE ALERT ROOM</p><h2 id="about-title">A training space for the <em>financially curious.</em></h2></div>
+   <div class="ar-about-column"><h3>Why it exists</h3><p>To make high-quality AML and financial crime training accessible, practical and genuinely engaging — without the paywall.</p></div>
+   <div class="ar-about-column"><h3>Learn through evidence</h3><p>Realistic fictional cases and structured lessons help build the judgment and investigative mindset used in financial crime work.</p></div>
+  </section>
+  <section class="ar-editorial-chapter ar-story-flow" aria-labelledby="story-title">
+   <div><p class="ar-home-eyebrow">THE STORY</p><h2 id="story-title">From knowledge to <em>judgment.</em></h2></div>
+   <div><p class="ar-editorial-lead">Behind every transaction is context. Behind every alert is a question that deserves a thoughtful investigation.</p><p>Created independently by Erik Yeghinyan, The Alert Room bridges the gap between studying financial crime prevention and practicing the work of an analyst. Explore customer profiles, follow transaction activity, develop a case narrative and learn from evidence-led review.</p><a class="ar-editorial-link" href="#story">Read the founder’s story ↗</a></div>
+  </section>
+  <section class="ar-editorial-chapter ar-editorial-principle" aria-labelledby="principle-title">
+   <div><p class="ar-home-eyebrow">OUR PRINCIPLE</p><h2 id="principle-title">Practice with responsibility.</h2></div>
+   <div><p class="ar-editorial-lead">An open learning environment, built around entirely fictional data.</p><p>The Alert Room is an educational simulator, not a bank system, a certification or a real SAR filing service. No account is required. Your training session resets on refresh.</p><a class="ar-editorial-link" href="#privacy">Privacy and limitations ↗</a></div>
+  </section>
+  <section id="contact" class="ar-home-contact ar-editorial-contact" aria-labelledby="contact-title"><div><p class="ar-home-eyebrow">BUILT TO KEEP LEARNING</p><h2 id="contact-title">Help shape The Alert Room.</h2><p id="contact-details" tabindex="-1">Share feedback about your learning and investigation experience.</p></div><a class="ar-editorial-link" href="#feedback">Share feedback ↗</a></section>
  </div>
- <div class="ar-tour-footer"><span id="ar-tour-status">01 / 04 · Investigation desk</span><div><button type="button" id="ar-tour-motion">Pause tour</button><button type="button" id="ar-tour-next">Next step →</button></div></div>
- <div class="ar-tour-progress" aria-hidden="true"><i></i></div>
- </section>
- <section class="ar-home-metrics" aria-label="Training platform features">
-  <p><strong>40 fictional cases</strong>, 960 ledger transactions and 36 Academy lessons.</p>
- </section>
- <section class="ar-home-section" aria-labelledby="resources-title">
-  <div class="ar-home-sectionhead"><div><p class="ar-home-eyebrow">YOUR WORKSPACE</p><h2 id="resources-title">Explore the training platform.</h2><p>Six connected areas let you learn the concepts, investigate fictional alerts, review your work and measure your progress during this visit.</p></div></div>
-  <nav class="ar-home-grid" aria-label="Training resources">
-   <a class="ar-home-card" href="#workspace"><h3>Investigation desk</h3><p>Review alerts, trace payments and document evidence.</p><span class="ar-home-link">Open workspace <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#learn"><h3>Academy</h3><p>Six learning tracks, practical exercises and knowledge checks.</p><span class="ar-home-link">Explore Academy <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#qa"><h3>Quality assurance</h3><p>Evaluate your investigation against an evidence-based rubric.</p><span class="ar-home-link">Open QA <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#analyst"><h3>Analyst</h3><p>Explore case evidence and AML concepts with local rule-based guidance.</p><span class="ar-home-link">Ask Analyst <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#sar-lab"><h3>SAR training</h3><p>Practice structured, fictional reporting decisions and narratives.</p><span class="ar-home-link">Open SAR lab <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#progress"><h3>My progress</h3><p>Track session learning and QA performance. Export your reports.</p><span class="ar-home-link">View progress <span aria-hidden="true">→</span></span></a>
-  </nav>
- </section>
- <section class="ar-home-section" aria-labelledby="cases-title">
-  <div class="ar-home-sectionhead"><div><p class="ar-home-eyebrow">INVESTIGATIONS</p><h2 id="cases-title">Sample cases</h2><p>Open a fictional investigation.</p></div><a class="ar-home-textlink" href="#workspace">View all 40 cases →</a></div>
-  <div class="ar-home-grid ar-home-cases">
-   <a class="ar-home-card" href="#case/AR-3002"><span class="ar-home-index">AR-3002 · PAYMENT VELOCITY</span><h3>A busy weekend</h3><p>Compare incoming ticket payments with venue and supplies invoices.</p><span class="ar-home-link">Open case <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#case/AR-3004"><span class="ar-home-index">AR-3004 · CASH ACTIVITY</span><h3>Follow the cash</h3><p>Assess cash deposits against a fictional restaurant's trading records.</p><span class="ar-home-link">Open case <span aria-hidden="true">→</span></span></a>
-   <a class="ar-home-card" href="#case/AR-3003"><span class="ar-home-index">AR-3003 · BENEFICIARY CHANGE</span><h3>A new destination</h3><p>Examine an unusual wire and unresolved customer authorization.</p><span class="ar-home-link">Open case <span aria-hidden="true">→</span></span></a>
-  </div>
- </section>
- <section id="about" class="ar-home-about" aria-labelledby="about-title"><div><p class="ar-home-eyebrow">ABOUT THE ALERT ROOM</p><h2 id="about-title">About The Alert Room.</h2><p>Created independently by Erik Yeghinyan to make hands-on AML and financial-crime education accessible. The platform brings learning, simulated transaction monitoring, evidence-based casework and quality assessment into one environment, without using real customer information or bank systems.</p><a class="ar-home-textlink" href="#story">Read my story →</a></div><div class="ar-home-about-note"><strong>Practice responsibly.</strong><p>All cases are fictional. This is an educational simulator, not a bank system, certification or real SAR filing service. Your work resets on refresh.</p><a class="ar-home-textlink" href="#privacy">Privacy and limitations →</a></div></section>
- <section id="contact" class="ar-home-contact" aria-labelledby="contact-title"><div><h2 id="contact-title">Help improve The Alert Room.</h2><p id="contact-details" tabindex="-1">Share feedback on the platform and its training experience.</p></div><a class="ar-home-secondary" href="#feedback">Send feedback →</a></section>
 </div>
 </div></main>
 <footer class="footer">
  <div class="wrap footer-main">
-  <div><a href="#home" class="brand"><span class="ar-logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="38" height="38" rx="10" stroke="#6483A3" stroke-width="1.5"/><path d="M10 28L18 12L26 28M13 23H23" stroke="#6483A3" stroke-width="2.7" stroke-linecap="square"/><circle cx="29" cy="13" r="3" fill="#6483A3"/></svg></span><span class="brand-word">THE ALERT ROOM.</span></a>
+  <div><a href="#home" class="brand"><span class="ar-logo ar-brand-mark" aria-hidden="true"><svg viewBox="0 0 46 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 22 15 10 10 34 0 46Z"/><path d="M17 13 30 2 24 29 12 42Z" opacity=".87"/><path d="M32 9 45 0 39 23 27 35Z" opacity=".72"/></svg></span><span class="brand-word">The Alert Room</span></a>
    <p class="footer-summary">Free, evidence-led financial crime training. Investigate fictional cases, write your findings and learn from review.</p>
    <small style="font-size:11px">Created independently by Erik Yeghinyan.</small></div>
   <div class="footer-col"><b>EXPLORE</b><a href="#learn">Academy</a><a href="#workspace">Investigations</a><a href="#qa">Quality review</a></div>
