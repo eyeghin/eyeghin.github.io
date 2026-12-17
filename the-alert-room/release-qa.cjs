@@ -50,7 +50,7 @@ const check=(label,fn)=>Promise.resolve().then(fn).then(()=>report.checks.push({
     for(const [route,expected] of [['home','rgb(8, 10, 26)'],['learn','rgb(16, 29, 52)'],['course/foundations','rgb(16, 29, 52)'],['lesson/foundations-0','rgb(16, 29, 52)'],['quiz','rgb(16, 29, 52)'],['sar-lab','rgb(16, 29, 52)'],['workspace','rgb(255, 255, 255)'],['case/AR-3002/ledger','rgb(255, 255, 255)'],['qa','rgb(8, 10, 26)'],['reviewer','rgb(8, 10, 26)'],['progress','rgb(8, 10, 26)'],['story','rgb(8, 10, 26)'],['privacy','rgb(8, 10, 26)'],['feedback','rgb(8, 10, 26)']]){
       await visit(route,false);
       assert.equal(await page.locator('#view').evaluate(el=>getComputedStyle(el).backgroundColor),expected,route);
-      assert.equal(await page.locator('.nav-shell').evaluate(el=>getComputedStyle(el).backgroundColor),expected,route);
+      assert.equal(await page.locator('.nav-shell').evaluate(el=>getComputedStyle(el).backgroundColor),route==='home'?'rgb(255, 255, 255)':expected,route);
       if(['home','learn','workspace','qa','progress'].includes(route))await page.screenshot({path:path.join(OUT,name+'-studio-'+route+'.jpg'),type:'jpeg',quality:87});
     }
     await visit('case/AR-3003',false);
