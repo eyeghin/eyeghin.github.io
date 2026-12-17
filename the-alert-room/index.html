@@ -57,6 +57,53 @@
 <link rel="stylesheet" href="./centered-film-v4.css?v=20261105-3">
 <link rel="stylesheet" href="./product-system.css?v=20261216-cohesive">
 <link rel="stylesheet" href="./home-film.css?v=20261216-cinematic">
+<style>
+/* Release polish: shared Studio tokens and responsive editorial rhythm. */
+html body[data-ar-route] .nav-shell .nav-cta,html body[data-ar-route] #view .btn.btn-primary,html body[data-ar-route] #view a.ops-case-next.ops-case-next{background:var(--ar-action)!important;color:var(--ar-on-action)!important;border-color:var(--ar-action)!important}
+html body[data-ar-route] .nav-shell .nav-cta:hover,html body[data-ar-route] #view .btn.btn-primary:hover,html body[data-ar-route] #view a.ops-case-next.ops-case-next:hover{background:var(--ar-violet)!important;color:var(--ar-on-accent)!important;border-color:var(--ar-violet)!important}
+html body[data-ar-route] #view :is(.well-head,.sideblock,.ar-study-feature,.learning-tile){overflow-wrap:anywhere}
+html body[data-ar-route] #view :is(.well-head,.ar-study-feature,.learning-tile) :is(h2,h3){text-wrap:balance}
+html body[data-ar-route] #view .data-scroll{scrollbar-color:var(--ar-muted) var(--ar-soft)}
+html body[data-ar-route] #view .data-grid td small{line-height:1.55}
+html body[data-ar-route] #view .ar-customer-identity>div:last-child{min-width:0;overflow-wrap:anywhere}
+html body[data-ar-route="home"] #view .ar-home-hero{min-height:clamp(600px,77svh,820px)}
+html body[data-ar-route="home"] #view .ar-home #home-title,html body[data-ar-route="home"] #view .ar-home-sectionhead h2{text-wrap:balance}
+html body[data-ar-route="home"] #view .ar-home-hero .ar-home-lead{text-wrap:pretty}
+html body[data-ar-route="home"] #view .ar-home-metrics{padding:0 0 30px}
+html body[data-ar-route="home"] #view .ar-home-metrics p{font-size:15px;max-width:740px;margin:auto;line-height:1.7}
+html body[data-ar-route="home"] #view .ar-home-grid{border-top:0;gap:10px}
+html body[data-ar-route="home"] #view .ar-home .ar-home-card{margin:0;min-width:0}
+html body[data-ar-route="home"] #view .ar-home-card .ar-home-link{white-space:normal}
+html body[data-ar-route="home"] #view .ar-home .ar-home-card:focus-visible{border-color:var(--ar-violet)!important}
+html body[data-ar-route="home"] #view .ar-hero-motion{min-height:44px;padding:10px 16px}
+@media(min-width:900px){
+html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-card{display:grid;grid-template-columns:minmax(190px,1fr) minmax(240px,1.45fr) minmax(150px,auto);align-items:center;gap:28px;padding:24px 28px}
+html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-card:hover{padding:24px 28px}
+html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-card :is(h3,p,.ar-home-link){margin:0;padding:0}
+html body[data-ar-route="home"] #view .ar-home-grid:not(.ar-home-cases) .ar-home-link{justify-self:end}
+html body[data-ar-route="home"] #view .ar-home .ar-home-about{display:grid;grid-template-columns:1.7fr 1fr;gap:40px;align-items:start}
+html body[data-ar-route="home"] #view .ar-home-about-note{padding:0 0 0 28px;border-top:0;border-left:1px solid var(--ar-line)}
+}
+@media(max-width:700px){
+html body[data-ar-route="home"] #view .ar-home-hero{min-height:0;padding-bottom:76px}
+html body[data-ar-route="home"] #view .ar-hero-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;max-width:360px}
+html body[data-ar-route="home"] #view .ar-hero-facts>div{padding:13px 8px;border-right:0;border-bottom:1px solid var(--ar-line)}
+html body[data-ar-route="home"] #view .ar-hero-facts>div:nth-child(odd){border-right:1px solid var(--ar-line)}
+html body[data-ar-route="home"] #view .ar-hero-facts>div:nth-child(n+3){border-bottom:0}
+html body[data-ar-route="home"] #view .ar-hero-facts span{font-size:13px}
+html body[data-ar-route="home"] #view .ar-home .ar-home-card,html body[data-ar-route="home"] #view .ar-home .ar-home-card:hover{padding:20px}
+html body[data-ar-route="home"] #view .ar-tour-row>div{min-width:0;overflow-wrap:anywhere}
+html body[data-ar-route="home"] #view .ar-tour-footer>div{flex-wrap:wrap}
+}
+@media(max-width:390px){
+html body[data-ar-route] .nav-inner{flex-wrap:wrap!important}
+html body[data-ar-route] .nav-shell .brand-word{font-size:clamp(14px,4vw,17px)!important}
+html body[data-ar-route] #view .ar-study-feature-row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+html body[data-ar-route] #view *,html body[data-ar-route] #view *::before,html body[data-ar-route] #view *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
 <a href="#main" class="skip">Skip to main content</a>
@@ -103,10 +150,10 @@
  <div class="ar-tour-progress" aria-hidden="true"><i></i></div>
  </section>
  <section class="ar-home-metrics" aria-label="Training platform features">
-  <p><strong>40 fictional cases</strong>, 960 ledger transactions and 36 Academy lessons.</p>
+  <p><strong>Practice the complete investigation workflow.</strong> Learn the concepts, work the evidence, document your decision and review the result.</p>
  </section>
  <section class="ar-home-section" aria-labelledby="resources-title">
-  <div class="ar-home-sectionhead"><div><p class="ar-home-eyebrow">YOUR WORKSPACE</p><h2 id="resources-title">Explore the training platform.</h2><p>Six connected areas let you learn the concepts, investigate fictional alerts, review your work and measure your progress during this visit.</p></div></div>
+  <div class="ar-home-sectionhead"><div><p class="ar-home-eyebrow">YOUR WORKSPACE</p><h2 id="resources-title">Explore the training platform.</h2><p>Move from learning to practical casework, reporting and quality review in one connected training environment.</p></div></div>
   <nav class="ar-home-grid" aria-label="Training resources">
    <a class="ar-home-card" href="#workspace"><h3>Investigation desk</h3><p>Review alerts, trace payments and document evidence.</p><span class="ar-home-link">Open workspace <span aria-hidden="true">→</span></span></a>
    <a class="ar-home-card" href="#learn"><h3>Academy</h3><p>Six learning tracks, practical exercises and knowledge checks.</p><span class="ar-home-link">Explore Academy <span aria-hidden="true">→</span></span></a>
