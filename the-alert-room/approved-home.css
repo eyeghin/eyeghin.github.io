@@ -67,3 +67,7 @@ html body[data-ar-route="home"] .footer :is(a,p,small,b,.footer-bottom,.brand-wo
 @media(max-width:600px){html body[data-ar-route] .nav-shell .brand-word{font-size:18px!important}.ar-brand-mark{width:23px;height:25px}html body[data-ar-route] .nav-shell .brand{gap:6px}.ar-concept-panel{padding:21px}.ar-panel-topics a{font-size:14px}}
 @media(max-width:360px){html body[data-ar-route] .nav-shell .brand-word{font-size:15px!important}.ar-concept-panel{padding:17px}}
 @media(prefers-reduced-motion:reduce){.ar-concept-photo{animation:none!important}}
+
+/* Preserve readable contrast on the approved light surfaces in every theme. */
+html body[data-ar-route="home"] .footer .footer-bottom>span{color:#4F5366!important}
+html body[data-ar-route="home"] #view .ar-approved-home .ar-concept-panel--evidence a.ar-panel-outline{color:#523299!important}
