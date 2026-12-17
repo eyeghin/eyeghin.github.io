@@ -144,3 +144,9 @@ html body[data-ar-route="home"] #view .ar-approved-home .ar-compact-editorial{pa
 html body[data-ar-route="home"]:not(:has(#ar-motion-stage)) .nav-shell{background:#fff!important;color:#10132e!important;border-bottom:1px solid #e5e3ef!important;z-index:1100!important}
 html body[data-ar-route="home"]:not(:has(#ar-motion-stage)) .nav-shell .top-links a{color:#10132e!important}
 html body[data-ar-route="home"]:not(:has(#ar-motion-stage)) .nav-shell .top-links a.active{color:#5932a4!important;background:#eee8fa!important}
+
+/* Override the legacy inset section rule so both rows share identical gutters. */
+html body[data-ar-route="home"] #view .ar-home.ar-approved-home>section.ar-welcome-opening,
+html body[data-ar-route="home"] #view .ar-home.ar-approved-home>section.ar-home-hero{box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important}
+html body[data-ar-route="home"] #view .ar-home.ar-approved-home :is(.ar-welcome-links,.ar-concept-panels){box-sizing:border-box;width:100%!important;max-width:1320px;margin-inline:auto!important}
+@media(max-width:800px){html body[data-ar-route="home"] #view .ar-home.ar-approved-home :is(.ar-welcome-links,.ar-concept-panels){max-width:490px}}
