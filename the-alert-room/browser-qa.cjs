@@ -355,6 +355,8 @@ async function fillEventEvidence(page,ids,decision){
   assert.ok(await mobile.locator('.ar-home-primary').isVisible(),'Mobile CTA available without waiting');
   assert.equal(await mobile.locator('video,.ar-film-screen,.ar5-trace-svg').count(),0);
   assert.ok(await mobile.evaluate(()=>{const r=document.querySelector('#home-title').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+2&&document.documentElement.scrollWidth<=innerWidth+2;}));
+  assert.ok(await mobile.locator('.ar-stat-sar').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Mobile SAR tile must not overflow');
+  assert.ok(await mobile.locator('.ar-stat-sar small').evaluate(el=>el.getBoundingClientRect().height<60),'Mobile SAR copy must not become a tall word stack');
   await mobile.screenshot({path:path.join(OUT,'00-opening-mobile.jpg'),type:'jpeg',quality:85,fullPage:false});
   await mobile.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   await mobile.screenshot({path:path.join(OUT,'05-home-mobile.jpg'),type:'jpeg',quality:70,fullPage:true,animations:'disabled'});
